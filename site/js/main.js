@@ -60,7 +60,7 @@ function resize() {
   L = layout(w, h, { order, figure: page.figure, nav, phone }); L.k = k; tree.lay(L); finish(L); sharpen();
   const m = L.mark, now = L.bandAt.now, size = Math.min(1240, L.her.w * Math.min(2, devicePixelRatio)); her.width = size; her.height = size * L.her.h / L.her.w; her.style.width = L.her.w + 'px'; her.style.height = L.her.h + 'px';
   for (const [k, v] of Object.entries({ mx: m.x, my: m.y, mu: m.u, rw1: L.plateAt.repos.w, rw3: L.plateW, su: L.small, rb: L.ruler, nh: L.navH, dt: now.cy - now.r * 1.06 })) stage.style.setProperty('--' + k, v.toFixed(1) + 'px');
-  name.lay(L, news.last); ship.lay(L); sheets.lay(L); pads.lay(space(L.bandAt.signal)); for (const c of $$('.asp-kit canvas[data-cover]')) c.painted ? paintLater(c) : paintCover(c);
+  name.lay(L, news.last); ship.lay(L); sheets.lay(L); pads.lay(space(L.bandAt.signal)); solar.lay(); for (const c of $$('.asp-kit canvas[data-cover]')) c.painted ? paintLater(c) : paintCover(c);
   L.navX = L.phone ? L.w : nav.offsetLeft; L.tip = 0; moonKey = ''; gadgetsAt = -1; wake();
 }
 
@@ -96,7 +96,7 @@ function frame(dt, time) {
   F.bodies = bodies(F.ms); F.ring = space(b); name.pose(F, L);
 
   const sky = clamp(1 - Math.abs(F.from('sky')) * 2.4, 0, 1), play = clamp(1 - Math.abs(F.from('signal')) * 2.6, 0, 1);
-  if (sky) solar.draw(g, v, F.ring, sky, F.ms, b.rot, L.phone); if (play) pads.draw(g, v, F.ring, play, dt, C);
+  if (sky) solar.draw(g, v, F.ring, sky, F, b.rot, L); if (play) pads.draw(g, v, F.ring, play, dt, C);
   drawBand(g, v, b, { w: L.w, h: L.h, time: F.time, colours: C, bodies: b.bodies > .5 ? F.bodies : [], dates: year });
   name.rail(g); g.end(); v.end(); drawFigure(F); drawPlate(F); name.draw(ink.getContext('2d'), F, L); name.star(F); drawMoon(F); drawGiant(F); ship.draw(F, L); words(F, now);
 }

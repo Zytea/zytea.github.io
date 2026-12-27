@@ -216,7 +216,8 @@
 .is-phone .asp-labels li { width: 142px; padding: 7px 9px 8px; font-size: 12px; }
 .is-phone .asp-labels .up { --p: 14px; }
 .is-phone .asp-datebox p { max-width: calc(var(--vw) * 100 - 72px - var(--su) * 36); }
-.is-phone .asp-tags span { font-size: 0; }
+.is-phone .asp-tags span { font-size: 0; line-height: 0; }
+.is-phone .asp-tags b { display: block; }
 .is-phone .asp-couplet { right: 12px; top: auto; bottom: 62px; font-size: min(21px, calc(var(--vh) * 2.55)); }
 .is-phone .asp-trans { right: 84px; left: 16px; width: auto; bottom: 60px; font-size: 12px; line-height: 1.45; }
 .is-phone .asp-red .side { font-size: 24px; bottom: 64px; }

@@ -30,7 +30,7 @@ export function space(b) {
   at.facing = a => { const c = Math.cos(B * a), s = Math.sin(B * a), k = flat ? 0 : (1 - c) / B; return (EYE * (sf * si + cf * c * ci) - cf * (k + c)) / Math.hypot(flat ? a : s / B, EYE * si, 1 - k - EYE * ci); };
   at.turn = Math.abs(cf) > 1e-6 ? (1 - B * EYE * sf * si / cf) / (B * (EYE * ci - 1) + 1) : 2;      // cosine of the angle where the side changes
   at.depth = a => flat ? 1 : (Math.cos(B * a) - 1) / B + 1;
-  at.bend = B; at.cx = b.cx; at.r = b.r;
+  at.bend = B; at.cx = b.cx; at.cy = b.cy; at.r = b.r; at.half = b.half;
   return at;
 }
 

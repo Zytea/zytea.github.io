@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RAD } from '../site/js/draw.js';
+import { space } from '../site/js/band.js';
 import { finish, layout, stageSize } from '../site/js/layout.js';
+import { standing } from '../site/js/orrery.js';
 import { latest, tidy, treeOf } from '../site/js/repos.js';
 import { bodies, house, sunAt } from '../site/js/sky.js';
 import { sound } from '../site/js/sound.js';
@@ -27,10 +29,19 @@ test('a long tree folds its oldest terms', () => {
   const many = []; for (let y = 20; y < 30; y++) for (const s of ['Spring', 'Fall']) for (let i = 0; i < 5; i++) many.push(repo(`ABC${1000 + i}-${s}-${y}`, { pushed_at: `20${y}-0${s === 'Fall' ? 9 : 2}-0${i + 1}T00:00:00Z` })); const tree = treeOf(tidy(many, rules), { ...rules, most: 26 }); assert.ok(tree.rows <= 26, String(tree.rows)); assert.ok(tree.nodes.some(n => n.more === 5)); assert.ok(tree.nodes.some(n => n.name === 'ABC1000-Fall-29'));
   assert.equal(treeOf([], rules).rows, 1); assert.equal(latest([]).last, undefined);
 });
+const laid = (s, order, src) => finish(layout(s.w, s.h, { order, figure: { w: 1240, h: 1524, x: .47, y: .615, src }, phone: s.phone, nav: { offsetHeight: 38, offsetLeft: s.w - 500, querySelectorAll: () => order.map((_, i) => ({ offsetLeft: 40 + i * 60, offsetWidth: 50 })) } }));
+test('the names of the planets keep clear of each other, for ten years', () => {
+  const long = { Mercury: 26, Venus: 26, Earth: 26, Mars: 26, Jupiter: 26, Saturn: 26, Uranus: 39, Neptune: 39 }, meet = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1;
+  for (const [W, H, few] of [[1440, 900, 0], [1024, 768, .01], [390, 844, .02]]) { // where it is narrow, a corner may touch when two planets pass each other
+    const s = stageSize(W, H), L = laid(s, ['home', 'repos', 'ship', 'signal', 'now', 'sky']), wide = Object.fromEntries(Object.entries(long).map(([n, w]) => [n, s.phone ? w : w + 5 + n.length * 7.6])), was = {}; let days = 0, bad = 0;
+    for (let d = 0; d < 3650; d += 10) { const ms = Date.UTC(2026, 11, 27) + d * 864e5, b = { ...L.bandAt.sky, rot: L.bandAt.sky.rot + sunAt(ms) }, list = standing(space(b), ms, b.rot, wide, L, was); days++; for (const p of list) was[p.name] = p.seat; if (list.some(p => list.some(q => q !== p && (meet(p.box, q.box) || meet(p.box, [q.x - q.r * .8, q.y - q.r * .8, q.x + q.r * .8, q.y + q.r * .8]))))) bad++; }
+    assert.ok(bad <= few * days, `${W}x${H}: ${bad} of ${days} days`);
+  }
+});
 test('nothing in the layout is lost, in any window, with any scenes', () => {
   const all = ['home', 'repos', 'ship', 'writing', 'signal', 'now', 'sky'], sound = o => { for (const v of Object.values(o)) if (typeof v === 'number') assert.ok(Number.isFinite(v)); else if (v && typeof v === 'object') sound(v); };
   for (const [W, H] of [[1440, 900], [2560, 1080], [1024, 768], [844, 390], [667, 375], [390, 844], [320, 480], [820, 1180], [721, 600]]) for (const order of [all, all.filter(s => s !== 'writing')]) for (const src of [undefined, 'her.webp']) {
-    const s = stageSize(W, H), nav = { offsetHeight: 38, offsetLeft: s.w - 500, querySelectorAll: () => order.map((_, i) => ({ offsetLeft: 40 + i * 60, offsetWidth: 50 })) }, L = finish(Object.assign(layout(s.w, s.h, { order, figure: { w: 1240, h: 1524, x: .47, y: .615, src }, nav, phone: s.phone })));
+    const s = stageSize(W, H), L = laid(s, order, src);
     for (const list of [L.band, L.plate, L.sign, L.ship.stops]) { assert.equal(list.length, order.length + 1); sound(list); assert.ok(list.every(Boolean)); } assert.ok(s.h >= 519 && L.mark.u > 0);
   }
 });
