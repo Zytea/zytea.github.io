@@ -1,6 +1,13 @@
-_site
-.sass-cache
-.jekyll-cache
-.jekyll-metadata
-vendor
-Gemfile.lock
+# built
+dist/
+.preview/
+.cache/
+
+# only on this computer: drafts and pictures that must not be public (yet)
+private/
+
+# the design drafts
+design-system/
+
+.DS_Store
+Thumbs.db

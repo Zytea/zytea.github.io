@@ -1,0 +1,252 @@
+/* The stage: one screen, and every scene on it. layout.js decides where the large things stand and hands over a few measures:
+   --mx --my --mu    corner and grid unit of the signature at home        --su      its grid unit in the corner
+   --rw1 --rw3       width of the red plate, thin and wide                --rb      lower edge of the ruler
+   --nh              height of the list of scenes                         --dt      top of the dial at Now
+
+   Labels are small and calm, names one step up, figures large. Nothing is heavier than the lines of the signature. */
+.js, .js body { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+.js .asp { --stroke: calc(var(--mu) * .7); position: relative; height: 100%; font-size: clamp(13px, calc(var(--vw) * .84), 17px); transform-origin: 0 0; overflow: hidden; overflow: clip; touch-action: pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
+.js .asp.is-drag { cursor: grabbing; }
+
+/* ---------- the actors, back to front */
+.asp > canvas, .asp-moon, .asp-ship, .asp-giant, .asp-red { position: absolute; left: 0; top: 0; pointer-events: none; }
+.asp > canvas { width: 100%; height: 100%; }
+.asp-moon { z-index: 1; will-change: transform; }
+.asp-moon canvas { width: 100%; height: 100%; display: block; }
+.asp-red { z-index: 2; }
+.asp > .asp-back { z-index: 3; }
+.asp-giant, .asp-ship { z-index: 4; will-change: transform; }
+.asp > .asp-her { z-index: 5; will-change: transform; }
+.asp > .asp-front { z-index: 6; }
+.asp > .asp-ink { z-index: 7; }
+
+.asp-red b { opacity: 0; transition: opacity .16s; }
+.asp-red.is-on b.on { opacity: 1; transition: opacity .4s .05s; }
+.asp-red .han { top: calc(var(--my) + var(--stroke) + 14px); transform: translateX(-50%); font: 900 min(calc(var(--rw3) * .58), calc((var(--vh) * 36 - var(--my)) / 4.45))/1 var(--song); letter-spacing: .02em; }
+.is-moon:not(.is-phone) .asp-red .han { height: 2.2em; white-space: normal; line-height: 1.04; font-size: min(calc(var(--rw3) * .445), calc((var(--vh) * 25.5 - var(--my)) / 2.3)); }       /* the ring stands higher round the Moon: two by two, like a seal */
+.asp-red .drop { bottom: 16px; transform: translateX(-50%) rotate(180deg); font-size: min(calc(var(--rw3) * .66), calc(var(--vh) * 10.4)); line-height: 1; }
+.asp-red .top { bottom: auto; top: 24px; }
+
+.asp-ship { transform-origin: 0 0; }
+.asp-ship img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.asp-ship b { position: absolute; display: grid; place-items: center; font: 640 calc(var(--sh) * .0268)/1 var(--wide); letter-spacing: 0; opacity: .92; }
+.asp-ship .dark { color: var(--paper); }
+.asp-ship i { position: absolute; left: 95.6%; top: 26.2%; height: 14.2%; width: 32%; background: linear-gradient(90deg, var(--paper), var(--blue) 16%); clip-path: polygon(0 0, 100% 50%, 0 100%); transform-origin: 0 50%; transform: scale(var(--fire, 0), calc(.35 + var(--fire, 0) * .65)); }
+.asp-ship i:nth-child(2) { left: 98.4%; top: 39.2%; height: 22.4%; width: 50%; }
+.asp-ship i:nth-child(3) { top: 59.9%; }
+
+/* ---------- scenes: only the one you are in can be seen, heard and clicked */
+.js .asp-s { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; }
+.js .asp-s.is-on { opacity: 1; visibility: visible; transition: opacity .32s; }
+.js .asp-s :is(a, button, input) { pointer-events: auto; }
+
+/* Home. The sentence is the top line of the Z going on: it stands on the same height and ends where the A's horizon ends */
+.js .asp-lead { position: absolute; left: calc(var(--mx) + var(--mu) * 12.75); top: calc(var(--my) - var(--stroke) / 2); width: calc(var(--mu) * 24.6); margin-top: -.285em; font-size: max(14px, calc(var(--mu) * .985)); line-height: 1.3; font-weight: 440; letter-spacing: -.006em; text-wrap: balance; }
+.asp-lead a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color .2s; }
+.asp-lead a:hover, .asp-lead a:focus-visible { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+
+/* the gadgets hang on the line that runs down from the Y */
+.js .asp-kit { --s: calc(var(--mu) * 9); --d: min(37cqw, 55cqh); position: absolute; left: var(--mx); right: 1.3%; top: calc(var(--my) + var(--mu) * 19.6); bottom: max(58px, 11%); container-type: size; }
+.g { position: absolute; text-decoration: none; transition: translate .5s var(--glide), rotate .5s var(--glide); }
+.g b { display: block; font-size: 1.34em; line-height: 1.1; }
+.g:hover, .g:focus-within, a.g:focus-visible { translate: 0 -6px; }
+.g-signal { left: calc(var(--s) - var(--d) / 2); top: 8cqh; width: var(--d); }
+.g-signal canvas { display: block; width: 100%; aspect-ratio: 1; }
+.g-play { display: block; width: 100%; border-radius: 50%; }
+.g-go { position: absolute; right: calc(50% + 16px); top: calc(100% + 12px); width: max-content; text-align: right; line-height: 1.35; text-decoration: none; }
+.g-go b { margin-bottom: 3px; }
+.g-repos { left: calc(var(--s) + var(--d) * .33); top: 1cqh; width: min(58cqw, 100cqw - var(--s) - var(--d) * .33 - 14px); height: min(56cqh, 40cqw); color: var(--paper); padding: 17px 26px 14px 44px; isolation: isolate; }
+.g-repos::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); clip-path: polygon(9% 0, 100% 7%, 96.5% 100%, 0 91%); }
+.g-repos span { position: absolute; right: 28px; top: 24px; }
+.g-repos canvas { display: block; width: 100%; height: calc(100% - 34px); margin-top: 10px; }
+.g-now { left: calc(var(--s) + 34px); top: 66cqh; width: min(24cqw, 35cqh); aspect-ratio: 1; background: var(--blue); color: var(--paper); padding: 11px 13px 12px; rotate: -3deg; display: flex; flex-direction: column; }
+.g-now i { font: 560 min(6.5cqw, 9.5cqh)/1 var(--wide); letter-spacing: -.055em; margin: auto 0 0 -.03em; }
+.g-now span { margin-top: 6px; font-size: clamp(12px, 2.75cqh, .93em); line-height: 1.25; }
+.g-card { right: 0; top: 38cqh; width: min(33cqw, 49cqh); height: 61cqh; background: var(--paper); rotate: 4deg; padding: 9px 9px 12px; display: flex; flex-direction: column; box-shadow: 0 1px 0 rgba(19, 20, 24, .35); }
+.g-card :is(canvas, img) { display: block; width: 100%; flex: 1; min-height: 0; object-fit: cover; }
+.g-card b { margin-top: 11px; }
+.g-card span { margin-top: 5px; line-height: 1.3; font-size: .95em; }
+
+.js .asp-tip-moon { position: absolute; left: 20px; top: calc(var(--my) - var(--stroke) / 2 - 1.45em - 7px); white-space: nowrap; }
+.asp-tip-moon a, .asp-corner { text-decoration: none; }
+.asp-tip-sun { position: absolute; left: 0; top: 0; z-index: 1; }
+.asp-tip-sun > div { position: absolute; left: var(--tx, 34px); top: var(--ty, 45px); background: var(--paper); padding: 8px 12px 9px; white-space: nowrap; line-height: 1.3; }
+.asp-tip-sun b { display: block; font-size: 1.24em; margin-bottom: 2px; }
+.asp-tip-sun span { display: block; }
+.asp-tip-sun::before { content: ""; position: absolute; left: 0; top: 0; width: 56px; height: 3px; background: var(--red); transform-origin: 0 50%; transform: rotate(53.13deg); }
+
+/* Repos. --pit is the distance between two rows */
+.asp-node { position: absolute; left: 0; top: 0; white-space: nowrap; font: 560 clamp(12.5px, calc(var(--pit) * .33), 17px)/1 var(--wide); }
+.asp-node.d0 { display: none; }      /* the name itself is the root */
+.asp-node.leaf { display: flex; align-items: baseline; gap: 13px; text-decoration: none; font-size: clamp(14px, calc(var(--pit) * .43), 24px); padding: .3em 0; }
+.asp-node.leaf b { font-weight: 600; letter-spacing: -.02em; }
+.asp-node.leaf i { font: 430 clamp(12.5px, calc(var(--pit) * .31), 16px)/1.1 var(--wide); color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
+.asp-node.leaf time { margin-left: auto; font: 450 clamp(12.5px, calc(var(--vw) * .84), 16px)/1 var(--wide); }
+.asp-node.leaf:is(:hover, :focus-visible) b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; text-decoration-color: var(--red); }
+.asp-node :is(s, u) { text-decoration: inherit; }
+.is-tight .asp-node s, .is-tight .asp-node time u { display: none; }
+
+/* Ship. Each note stands on a pole at its place along the ship */
+.js .asp-labels { position: absolute; left: 0; top: 0; }
+.js .asp-labels li { position: absolute; width: 14.4em; padding: 9px 12px 10px; background: var(--paper); line-height: 1.34; text-wrap: pretty; transition: opacity .25s; }
+.js .asp-labels li.off { opacity: 0; }
+.asp-labels b { display: block; margin-bottom: 3px; font-size: 1.16em; }
+.js .asp-labels li::before { content: ""; position: absolute; left: 0; width: 1.5px; height: var(--p, 44px); background: var(--ink); }
+.js .asp-labels .up { transform: translateY(calc(-100% - var(--p, 44px))); }
+.js .asp-labels .up::before { top: 100%; }
+.js .asp-labels .down { transform: translateY(var(--p, 44px)); }
+.js .asp-labels .down::before { bottom: 100%; }
+.js .asp-labels .up.left { transform: translate(-100%, calc(-100% - var(--p, 44px))); }
+.js .asp-labels .down.left { transform: translate(-100%, var(--p, 44px)); }
+.js .asp-labels .left::before { left: auto; right: 0; }
+
+/* Writing. writing.js hands each sheet its width --cw, its place --x --y, the length of its string --s and its tilt --a */
+.js .asp-line li { display: contents; }
+.js .asp-card { position: absolute; left: var(--x); top: var(--y); transform-origin: 50% 0; transform: rotate(var(--a)); text-decoration: none; pointer-events: none; }
+.js .asp-card > span { position: absolute; left: 0; right: 0; top: var(--s); bottom: 0; background: var(--paper); display: flex; flex-direction: column; padding: 16px 10px 12px; pointer-events: auto; transition: translate .35s var(--glide); box-shadow: 0 1px 0 rgba(19, 20, 24, .35); }
+.js .asp-card > span::before { content: ""; position: absolute; left: 50%; top: 5px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--ink); }
+.asp-card :is(canvas, img) { display: block; width: 100%; height: 0; flex: 1; object-fit: cover; }
+.asp-card b { font-size: clamp(14px, calc(var(--cw) * .066), 30px); font-weight: 600; line-height: 1.16; letter-spacing: -.02em; margin-top: 12px; text-wrap: balance; }
+.asp-card small { display: none; }
+.asp-card.is-new small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; font: 430 clamp(13px, calc(var(--cw) * .039), 17px)/1.5 var(--wide); margin-top: 11px; }
+.asp-card.is-new b { font-size: clamp(18px, calc(var(--cw) * .078), 38px); line-height: 1.08; letter-spacing: -.028em; }
+.asp-card i { font-style: normal; padding-top: 11px; display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.asp-card em { font-style: normal; color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
+.asp-card:is(:hover, :focus-visible) { z-index: 9; }
+.asp-card:is(:hover, :focus-visible) > span { translate: 0 10px; }
+.asp-card:focus-visible { outline: 0; }
+.asp-card:focus-visible > span { outline: 3px solid var(--focus); outline-offset: 3px; }
+.js .asp-all { position: absolute; right: calc(var(--rw1) + 22px); bottom: calc(var(--nh) + 16px); }
+
+/* Signal */
+.asp-pads, .asp-pads [role=row] { display: contents; }
+.asp-pad { position: absolute; left: 0; top: 0; border-radius: 50%; }
+.asp-desk { position: absolute; left: 73.5%; right: 2.4%; top: 44.5%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.asp-play { justify-self: start; background: var(--ink); color: var(--paper); font-size: 1.9em; font-weight: 600; line-height: 1; letter-spacing: -.02em; padding: .62em 1.5em .64em 1em; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); min-width: 5.6em; }
+.asp-play[aria-pressed=true] { background: var(--red); }
+.asp-sets { display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 560; }
+.asp-set[aria-pressed=true] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .38em; text-decoration-color: var(--red); }
+.asp-tempo { display: flex; align-items: center; gap: 12px; }
+.asp-tempo b { font-size: 2em; font-weight: 560; line-height: 1; letter-spacing: -.04em; min-width: 2.5em; }
+.asp-tempo input { flex: 1; min-width: 0; max-width: 230px; accent-color: var(--red); height: 24px; cursor: pointer; }
+.asp-tracks { display: grid; gap: 3px; }
+.asp-tracks li { display: flex; align-items: center; gap: 10px; }
+.asp-tracks li::before { content: ""; width: 24px; height: 9px; background: var(--c); border: 1.5px solid var(--ink); }
+.asp-share { justify-self: start; border-bottom: 2px solid var(--red); font-weight: 580; }
+
+/* Now */
+.js .asp-col { position: absolute; left: 2.4%; top: 4.4%; bottom: calc(var(--su) * 11 + var(--nh) + 34px); width: 37%; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.asp-time { position: relative; align-self: flex-start; margin-left: -.045em; font: 500 min(calc((var(--vh) * 100 - 390px) / 1.62), calc(var(--vw) * 20.4))/.81 var(--wide); letter-spacing: -.065em; }
+.asp-time span { display: block; }
+.asp-ss { position: absolute; left: calc(100% + .5em); bottom: .5em; font: 500 max(15px, calc(var(--vw) * 1.4))/1 var(--wide); letter-spacing: 0; }
+.asp-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; }
+.asp-list dt { color: var(--soft); white-space: nowrap; }
+.asp-list dd { font-weight: 580; }
+.asp-list .many { display: flex; flex-wrap: wrap; gap: 3px 16px; font-weight: 450; }
+.asp-list .many li { white-space: nowrap; color: var(--soft); }
+.asp-list .many a { font-weight: 580; color: var(--ink); }
+.asp-list a { text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.js .asp-corner { position: absolute; right: 1.6%; top: 22px; text-align: right; }
+
+/* Sky */
+.asp-tags span { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 18px; text-shadow: 0 0 3px var(--ground), 0 0 3px var(--ground), 0 0 3px var(--ground), 0 0 2px var(--ground); }
+.asp-tags b { font: 900 13px/18px var(--song); }
+.js .asp-couplet { position: absolute; right: 2.2%; top: 5.5%; writing-mode: vertical-rl; font: 900 clamp(24px, calc(var(--vh) * 5.1), 50px)/1.24 var(--song); letter-spacing: .04em; }
+.js .asp-trans { position: absolute; right: 2.2%; bottom: 78px; width: min(322px, 25%); line-height: 1.52; }
+.asp-datebox { position: absolute; left: 2.4%; top: 30px; }
+.asp-datebox b { display: block; font-size: clamp(22px, calc(var(--vh) * 3.7), 36px); font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+.asp-datebox p { margin: 11px 0 9px; max-width: 29ch; }
+.asp-days { display: block; width: 210px; height: 24px; margin: 0 0 6px; accent-color: var(--red); cursor: pointer; }
+.asp-today { border-bottom: 2px solid var(--red); font-weight: 580; }
+
+.js .asp-tag { position: absolute; visibility: hidden; transform: translateY(102%); transition: transform .35s var(--glide), visibility .35s; }
+.js .asp-tag.is-on { visibility: visible; transform: none; }
+
+/* ---------- low and narrow windows */
+@container (max-height: 262px) {
+  .g-now span, .g-go span, .g-card :is(canvas, img) { display: none; }
+  .g-now { padding: 9px 10px; top: 58cqh; width: min(25cqw, 42cqh); }
+  .g-card { height: auto; width: min(33cqw, 62cqh); padding: 6px 10px 10px; }
+  .g-card b { margin-top: 4px; }
+}
+@container (max-width: 560px) {
+  .g-repos span, .g-now span, .g-go span { display: none; }
+}
+.is-tight .asp-hint { display: none; }
+@media (max-height: 690px) {
+  .asp-datebox p, .asp-hint, .is-phone .asp-tracks { display: none; }
+  .asp-datebox b { margin-bottom: 8px; }
+  .asp-desk { gap: 10px; }
+}
+@media (max-height: 600px) {
+  .asp:not(.is-phone) .asp-desk { top: 43%; gap: 8px; }
+  .asp:not(.is-phone) .asp-tracks { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+  .asp:not(.is-phone) .asp-couplet { font-size: calc(var(--vh) * 4.2); }
+  .asp:not(.is-phone) .asp-corner { display: none; }
+}
+
+/* ---------- phones, and anything else that is taller than wide */
+.is-phone .asp-lead { width: calc(var(--mu) * 24); font-size: clamp(13px, calc(var(--vw) * 3.95), 17px); }
+.is-phone .asp-kit { left: 16px; right: 16px; top: calc(var(--my) + var(--mu) * 19.4); bottom: calc(var(--nh) + 12px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; container-type: normal; }
+.is-phone .asp-kit .g { position: relative; left: auto; top: auto; right: auto; width: auto; height: auto; min-height: 0; rotate: 0deg; padding: 8px; aspect-ratio: auto; }
+.is-phone .g b { font-size: 13px; letter-spacing: -.02em; }
+.is-phone :is(.g-repos span, .g-now span, .g-card span, .g-go, .asp-tip-sun) { display: none; }
+.is-phone .g-repos canvas { height: calc(100% - 21px); margin-top: 5px; }
+.is-phone .g-repos::before { clip-path: none; }
+.is-phone .asp-kit .g-signal { display: grid; place-items: center; container-type: size; padding: 0; }
+.is-phone .g-signal canvas { height: 100%; width: auto; }
+.is-phone .g-play { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+.is-phone .g-card b { margin-top: 7px; }
+.is-phone .g-now i { font-size: min(21px, calc(var(--vw) * 5)); }
+.is-phone .asp-tip-moon { left: 110px; top: 9px; font-size: clamp(10.5px, calc(var(--vw) * 3.05), 12.5px); }
+.is-phone .asp-node { font-size: clamp(12.5px, min(calc(var(--vw) * 1.9), calc(var(--pit) * .34)), 20px); }
+.is-phone .asp-node.leaf { gap: .65em; font-size: clamp(14.5px, min(calc(var(--vw) * 2.6), calc(var(--pit) * .46)), 24px); }
+.is-phone .asp-node.leaf i { font: 430 .93em/1.1 var(--read); }
+.is-phone .asp-node.leaf time, .is-phone .asp-node :is(s, u) { display: none; }
+.is-phone .asp-desk { left: 62px; right: 14px; top: 62%; gap: 10px; }
+.is-phone .asp-play { font-size: 17px; min-width: 104px; padding: 11px 26px 12px 16px; }
+.is-phone .asp-sets { font-size: 13.5px; gap: 5px 14px; }
+@media (min-height: 691px) { .is-phone .asp-tracks { display: flex; flex-wrap: wrap; gap: 2px 12px; } }
+.is-phone .asp-hint { display: none; }
+.is-phone .asp-col { left: 62px; right: 14px; width: auto; top: 16px; bottom: calc(var(--nh) + 12px); }
+.is-phone .asp-time { font-size: min(calc(var(--vw) * 34), calc((var(--dt) - 34px) / 1.62)); }
+.is-phone .asp-list { margin-left: -46px; font-size: 12px; gap: 2px 12px; }
+.is-phone .asp-list .many li:not(.today) { display: none; }
+.is-phone .asp-corner { display: none; }
+.is-phone .asp-labels li { width: 142px; padding: 7px 9px 8px; font-size: 12px; }
+.is-phone .asp-labels .up { --p: 14px; }
+.is-phone .asp-datebox p { max-width: calc(var(--vw) * 100 - 72px - var(--su) * 36); }
+.is-phone .asp-tags span { font-size: 0; }
+.is-phone .asp-couplet { right: 12px; top: auto; bottom: 62px; font-size: min(21px, calc(var(--vh) * 2.55)); }
+.is-phone .asp-trans { right: 84px; left: 16px; width: auto; bottom: 60px; font-size: 12px; line-height: 1.45; }
+.is-phone .asp-red .side { font-size: 24px; bottom: 64px; }
+.is-phone .asp-red .han { font-size: 30px; top: 12px; }
+.is-phone .asp-red .drop { font-size: 27px; bottom: 56px; }
+.is-phone .asp-red .top { bottom: auto; }
+.is-phone .asp-card.is-new small, .is-short .asp-card :is(canvas, img), .is-thin .asp-card :is(canvas, img), .is-phone .asp-card > span::before, .is-short .asp-card em { display: none; }
+.is-phone .asp-card :is(canvas, img) { position: absolute; right: 0; top: 0; width: 70px; height: 100%; }
+.is-phone .asp-card > span { padding: 10px 80px 8px 12px; }
+.is-short .asp-card > span, .is-thin .asp-card > span { padding: 9px 11px 7px; }
+.is-phone .asp-card b, .is-phone .asp-card.is-new b { margin-top: 0; font-size: clamp(13px, calc(var(--vw) * 2.7), 24px); line-height: 1.18; letter-spacing: -.02em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; flex: none; padding-bottom: .1em; }
+.is-phone .asp-card i { margin-top: auto; padding-top: 3px; font-size: 12px; }
+.is-short .asp-card > span { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.is-short .asp-card b, .is-short .asp-card.is-new b { font-size: 13px; flex: 0 1 auto; }
+.is-short .asp-card i { margin: 0; padding: 1px 0 0; white-space: nowrap; }
+.is-phone .asp-all { right: auto; left: 16px; bottom: calc(var(--nh) + 8px); }
+
+/* ---------- without JavaScript the same page is a plain document: the name, then every scene as a short chapter.
+   Under /repos/ and the others only that chapter shows */
+html:not(.js) :is(.asp-moon, .asp-ship, .asp-red, .asp-giant, .asp > canvas, .asp-star, .asp-tag, .asp-kit, .asp-tip-moon, .asp-tip-sun, .asp-corner, .asp-time, .asp-datebox, .asp-tags, .live, [data-scene=signal]) { display: none; }
+html:not(.js) .asp { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 7rem; font: 400 17px/1.65 var(--read); }
+html:not(.js) .asp h1 svg { display: block; fill: var(--ink); width: 15rem; max-width: 100%; overflow: visible; }
+html:not(.js) .asp h2 { margin: 3.2rem 0 1rem; font: 600 1.6rem/1.1 var(--wide); letter-spacing: -.03em; }
+html:not(.js) .asp-lead { margin-top: 1.6rem; font: 450 1.2rem/1.4 var(--wide); }
+html:not(.js) .asp-tree ul { padding-left: 1.4rem; border-left: 2px solid var(--ink); }
+html:not(.js) .asp-tree li { margin: .35rem 0; }
+html:not(.js) :is(.asp-labels li, .asp-line li) { margin: .8rem 0; }
+html:not(.js) .asp-card { text-decoration: none; }
+html:not(.js) .asp-card :is(canvas, img), html:not(.js) .asp-card em { display: none; }
+html:not(.js) .asp-card b { display: block; font-size: 1.15rem; margin: 0; text-decoration: underline; }
+html:not(.js) .asp-couplet { font: 900 1.5rem/1.5 var(--song); }
+html:not(.js) .asp:not([data-first=home]) .asp-s:not(.is-first) { display: none; }
+.js h1 svg { display: none; }

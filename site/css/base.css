@@ -1,0 +1,62 @@
+/* Colours, faces and the things every page has: the list of scenes, the name in the corner, the red plate.
+   The scripts read the colours from here too, so this is the only place to change them. */
+:root {
+  --ground: #d1d4d6;      /* the page: cold daylight, never white and never black */
+  --paper: #f5f7f8;       /* sheets, and light things on dark ones */
+  --ink: #131418;         /* letters, lines, objects */
+  --soft: #474b54;        /* letters that step back */
+  --red: #d1121e;         /* the plate, the Sun, and one line that points at something */
+  --blue: #2f57e0;        /* stars, and one square */
+  --grey: #8b9199;
+  --focus: #1d3fd1;
+  --wide: "Zalando Sans Expanded", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;      /* labels, names, figures */
+  --read: "Zalando Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;               /* anything longer than two lines */
+  --song: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --glide: cubic-bezier(.2, .8, .2, 1);
+  --vw: 1vw; --vh: 1vh;   /* a hundredth of the window. The stage has its own when it is shown smaller */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font: 450 clamp(13px, calc(var(--vw) * .84), 17px)/1.45 var(--wide); }
+a { color: inherit; }
+b { font-weight: 620; letter-spacing: -.012em; }
+:where(h1, h2, p, ul, ol, dl, dd) { margin: 0; padding: 0; list-style: none; }
+:where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.soft { color: var(--soft); }
+.js .vh, .vh.always { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the list of scenes */
+.asp-nav { position: fixed; right: 0; bottom: 0; z-index: 6; display: flex; background: var(--paper); color: var(--soft); padding: 0 12px 0 40px; clip-path: polygon(27px 0, 100% 0, 100% 100%, 0 100%); }
+.asp-nav a { padding: .86em .95em; line-height: 1.1; text-decoration: none; transition: color .2s; }
+.asp-nav a:hover { color: var(--ink); }
+.asp-nav a[aria-current] { color: var(--ink); -webkit-text-stroke: .35px currentColor; }
+.asp-nav a:focus-visible { outline-offset: -5px; }
+
+/* the paper under the name in the corner; a line of the name runs from here to the scene you are in */
+.asp-tag { position: fixed; left: 0; bottom: 0; z-index: 6; width: calc(var(--su) * 50 + 34px); height: calc(var(--su) * 11 + var(--nh) + 13px); background: var(--paper); clip-path: polygon(0 0, calc(100% - (var(--su) * 11 + var(--nh) + 13px) * .75) 0, 100% 100%, 0 100%); }
+
+/* the star of the name */
+.asp-star { position: fixed; left: 0; top: 0; z-index: 21; width: 20px; height: 60px; margin: -30px 0 0 -10px; pointer-events: none; fill: var(--red); overflow: visible; }
+.asp-star path { transform-origin: 10px 30px; animation: twinkle 3.2s ease-in-out infinite; }
+@keyframes twinkle { 50% { transform: scale(.82, .74); } }
+
+/* one scene's name, large and upright, on the red plate */
+.asp-red { background: var(--red); color: var(--paper); }
+.asp-red b { position: absolute; left: 50%; writing-mode: vertical-rl; white-space: nowrap; font-weight: 600; letter-spacing: -.025em; }
+.asp-red .side { bottom: clamp(56px, calc(var(--vh) * 12.4), 112px); transform: translateX(-50%) rotate(180deg); font-size: min(calc(var(--rw1) * .62), calc(var(--vh) * 6.4)); line-height: 1; }
+
+@media (max-width: 719px) and (min-height: 521px), (max-aspect-ratio: 5/6) {
+  .asp-nav { left: 0; padding: 0 4px; clip-path: none; justify-content: space-between; }
+  .asp-nav a { padding: 13px 2px 14px; font-size: clamp(9.5px, calc(var(--vw) * 2.85), 12px); letter-spacing: -.02em; flex: 1; text-align: center; }
+  .asp-tag { display: none; }
+}
+
+/* going from one page to another: whatever stands still on both stays, the rest fades. Browsers without this simply change the page */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--glide); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  @view-transition { navigation: none; }
+}
