@@ -178,9 +178,10 @@ export function drawOrbit(back, front, at, o) {
     });
     names.push({ k, S, pen, show, s });
   }
-  // their names, each where there is room beside its figure
+  // their names, each where there is room beside its figure. A name can be read, or it is not there
   const written = [];
   for (const { k, S, pen, show, s } of names) {
+    if (show < .4) continue;
     const tall = Math.max(o.least || 0, 12.5 * s),
       text = `${k.han} ${k.name}`,
       wide = tall * (2.6 + k.name.length * .68),
@@ -206,7 +207,7 @@ export function drawOrbit(back, front, at, o) {
     if (seat < 0) continue;
     written.push([...seats[seat], wide]);
     const [x, y] = seats[seat], lit = dusk > .5 || pen === front && over(x, y) > .5;
-    pen.alpha = show * (lit ? 1 : .85);
+    pen.alpha = smooth(.4, .8, show) * (lit ? 1 : .85);
     pen.text(
       text,
       400,

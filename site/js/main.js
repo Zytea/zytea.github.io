@@ -143,13 +143,16 @@ function resize() {
   }
   if (scene('repos')) { tree.lay(L); L.list.forEach(p => { p.sign = L.signs[p.scene]; }); }
   sharpen();
+  // the list of scenes is one word for the line, or it would shine through between the names
+  const list = $$('a', nav).flatMap(linesOf), end = L.h - L.navH,
+    names = [[Math.min(...list.map(b => b[0])), end + L.navH * .3, Math.max(...list.map(b => b[2])), L.h]];
   L.words = Object.fromEntries(order.map((n, i) => [
     n,
     // what Sky says changes with every step, and stands far from the line. Only its scale is near
     [
       ...$$(n === 'sky' ? '.asp-ruler button > *' : '.asp-title > *', scenes[i]),
       ...by && page.figures[n] ? [by] : []
-    ].flatMap(linesOf)
+    ].flatMap(linesOf).concat(names)
   ]));
   // in Writing only as many posts as have room above the line
   stage.style.setProperty('--shelf', (L.h - L.shelf).toFixed(1) + 'px');
@@ -409,6 +412,10 @@ function free(F, x, y, behind) {
     const { jx, jy, u, y: bar } = name.now, right = x - jx + (9 - edge((y - jy) / u + 11)) * u;
     if (L.phone ? y > jy - 5.6 * u || y > bar && Math.abs(right) < 15 : right > -15) return false;
     if (Math.abs(y - bar) < 13 && x < jx + 60) return false;
+  }
+  if (F.name === 'home') {                    // in the corner of the painting stands a machine, too dark for ink
+    const hall = L.look.home, u = (x - hall.x) / hall.w;
+    if (u < .3 && (y - hall.y) / hall.h > .69 + .72 * u) return false;
   }
   const [from, to] = L.column[F.name] || [];
   if (x > from && x < to) return false;

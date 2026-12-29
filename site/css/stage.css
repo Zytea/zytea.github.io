@@ -160,7 +160,13 @@ html:not(.js) .asp .letters path, .asp-s:not(.is-on) .letters path { animation: 
 .g a { display: block; text-decoration: none; }
 .g b { display: block; margin-top: .5em; font-size: 1.08em; font-weight: 560; }
 .g i { display: block; font-style: normal; font-size: max(var(--least), .9em); color: var(--fg-soft); }
-.g :is(b, i) { width: max-content; min-width: 100%; margin-inline: 50%; translate: -50% 0; }
+.g :is(b, i) {
+  width: max-content;
+  min-width: 100%;
+  margin-inline: 50%;
+  translate: -50% 0;
+  text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 12px var(--paper);    /* a painted dial may lie behind */
+}
 .g:is(:hover, :focus-within, :focus-visible) b {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;

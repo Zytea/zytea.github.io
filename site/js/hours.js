@@ -43,33 +43,39 @@ export function hours(section) {
         h = (+c.hh % 12) + m / 60,
         { LIGHT, RED } = F,
         up = v => Math.PI - v * TAU;
-      const shine = { base: LIGHT, light: LIGHT, dusk: 1 };
+      const shine = { base: LIGHT, light: LIGHT, dusk: 1 },
+        // in a low window the rim reaches down to the names of the scenes. There it sinks into the mist
+        seen = p => smooth(L.h - L.navH * .62, L.h - L.navH * 1.15, p[1]),
+        lit = p => [...LIGHT.slice(0, 3), seen(p)];
       back.alpha = alpha;
       veil(back, L, [46, 28, 36], .66, .3);
       // where the light has been in this hour
       const P = Array.from({ length: 80 }, (_, i) => at(up(m / 60 * i / 79), 0, 1));
       back.alpha = alpha * .9;
-      back.ribbon(P, i => 26 * i / 79, i => [255, 226, 176, .55 * i / 79], true);
-      back.ribbon(P, i => .6 + 2.4 * i / 79, LIGHT);
+      back.ribbon(P, i => 26 * i / 79, i => [255, 226, 176, .55 * i / 79 * seen(P[i])], true);
+      back.ribbon(P, i => .6 + 2.4 * i / 79, i => lit(P[i]));
       back.alpha = alpha;
       for (let i = 0; i < 60; i++)
         if (i % 5) {
           const a = up(i / 60), p = at(a, 0, .975), q = at(a, 0, .955);
-          back.alpha = alpha * .7;
+          back.alpha = alpha * .7 * seen(p);
           back.line([p, q], 1.1, LIGHT);
         }
       // two hands from the middle, which lies behind her, each with its star
       const big = clamp(L.h * .05, 26, 60), hub = at(0, 0, 0);
       for (const [turn, far, wide, high, thin] of [[h / 12, .62, 7, big, .24], [m / 60, 1, 4.4, big * .82, .2]]) {
-        const a = up(turn), hand = [hub, at(a, 0, far * .5), at(a, 0, far)], w = wide * clamp(L.h / 900, .7, 1.5);
+        const a = up(turn),
+          end = at(a, 0, far),
+          hand = [hub, at(a, 0, far * .5), end],
+          w = wide * clamp(L.h / 900, .7, 1.5);
         back.alpha = alpha;
-        back.ribbon(hand, w * 5, [255, 226, 176, .5], true);
-        back.ribbon(hand, i => [w * .5, w, w * .22][i], LIGHT);
-        star(back, at(a, 0, far), high, alpha, { ...shine, thin });
+        back.ribbon(hand, w * 5, i => [255, 226, 176, .5 * seen(hand[i])], true);
+        back.ribbon(hand, i => [w * .5, w, w * .22][i], i => lit(hand[i]));
+        star(back, end, Math.min(high, L.h - L.navH * .68 - end[1]), alpha, { ...shine, thin });
       }
       // the second runs round the rim and draws a short tail
       const now = (F.calm ? Math.floor(s) : s) / 60, q = at(up(now), 0, 1);
-      back.alpha = alpha;
+      back.alpha = alpha * seen(q);
       if (!F.calm)
         back.ribbon(
           Array.from({ length: 13 }, (_, i) => at(up(now - .05 * (1 - i / 12)), 0, 1)),
