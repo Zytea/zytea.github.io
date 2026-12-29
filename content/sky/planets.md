@@ -11,7 +11,7 @@ The true gaps hold a surprise. Taken over the years, the planet nearest to the E
 
 Nothing made by people is farther away than Voyager 1. In November 2026, after 49 years of flight, it was one light day out. The next star is 1,551 light days away.
 
-| With a Sun of 1 m | Size | Distance |
+| With a Sun of 1 m | Size | Distance |
 |---|--:|--:|
 | Mercury | 3.5 mm | 42 m |
 | Earth | 9 mm | 108 m |

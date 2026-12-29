@@ -49,9 +49,10 @@ export function models(section, wake, linesOf) {
         }
         b.x = X;
       }
-      // names that would touch each other: every second one hangs a little lower
+      // names that would touch each other: every second one hangs a little lower, counted from both ends, where the
+      // line climbs
       if (!L.phone && beads.some((b, i) => i && b.x - beads[i - 1].x < b.half + beads[i - 1].half + 6))
-        for (const b of beads) if (b.i % 2) b.low = Math.max(b.low, 34) + 17;
+        for (const b of beads) if (Math.min(b.i, beads.length - 1 - b.i) % 2) b.low = Math.max(b.low, 34) + 17;
       shown = -1;
       if (!say) return;
       // where a year would lie on the line that runs from the name, there are none. The words in the ring say it, too

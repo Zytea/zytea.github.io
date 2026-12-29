@@ -165,4 +165,4 @@ export function house(lon) {
   for (const [n, from] of BORDERS.slice(1)) if (a >= from) name = n;
   return a >= BORDERS[0][1] ? 'Pisces' : name;
 }
-export const moonLine = b => `Moon in ${house(b[1].lon)}, ${(b.lit * 100).toFixed(0)}% lit, ${b.phase < 180 ? 'waxing' : 'waning'}`;
+export const moonLine = b => `Moon in ${house(b[1].lon)}, ${(b.lit * 100).toFixed(0)}%\u00a0lit, ${b.phase < 180 ? 'waxing' : 'waning'}`;

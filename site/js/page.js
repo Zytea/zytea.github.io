@@ -74,7 +74,7 @@ function measure() {
     // the name is as large as on the stage: L.small in layout.js, and k, how much smaller the stage is shown
     k = top ? size.k : 1,
     u = (phone ? 2.2 * Math.min(1, innerWidth / k / 390) : clamp(innerWidth / k / 460, 2.7, 4)) * k,
-    s = phone ? innerWidth / 390 : Math.min(innerWidth / 1440, innerHeight / 900);
+    s = size.s * size.k;
   root.style.setProperty('--su', u.toFixed(2) + 'px');
   root.style.setProperty('--s', s.toFixed(4));
   const left = phone ? 14 - 9 * u : 26 * s;
@@ -85,13 +85,20 @@ function measure() {
     to = (words ? words.getBoundingClientRect().left : 60) - gap,
     box = read.getBoundingClientRect(),
     y0 = scrollY;                                       // not before: a page that gets shorter is moved up meanwhile
+  // the drawing that stands between the line and this heading
+  const between = e => {
+    const drawing = !phone && $('.asp-plate', e.closest('.is-left') || e);
+    return drawing && drawing.getBoundingClientRect().left < e.getBoundingClientRect().left - 40 && drawing;
+  };
   const knots = $$('h2, h3, [data-knot]', read)
-    .filter(e => e.offsetParent && !e.closest('.asp-no-knot, details:not([open])'))
+    .filter(e => e.offsetParent && !e.closest('.asp-no-knot, details:not([open])') &&
+      !(e.tagName === 'H3' && between(e)))
     .map(e => {
       // a repo stands where there is room: the branch goes there, or to its drawing when that comes first
       const place = e.closest('.asp-place'),
-        plate = !phone && place?.matches('.is-left') && $('.asp-plate', place),
-        r = (plate || e).getBoundingClientRect(),
+        plate = between(e),
+        // a drawing that stays while its text goes by counts where it starts
+        r = (plate && plate.closest('.asp-part') || plate || e).getBoundingClientRect(),
         size = parseFloat(getComputedStyle(e).fontSize),
         // the middle of a drawn letter is 2.6 units below the edge of its picture
         lines = !plate && $('.letters', e),
@@ -99,7 +106,7 @@ function measure() {
       return {
         y: y0 + (lines
           ? drawn.top + drawn.height / lines.style.getPropertyValue('--h') * 2.6
-          : r.top + (plate || e.dataset.knot === 'middle' ? r.height : Math.min(r.height, size * 1.2)) / 2),
+          : r.top + (plate ? plate.offsetHeight : e.dataset.knot === 'middle' ? r.height : Math.min(r.height, size * 1.2)) / 2),
         to: plate ? r.left + 4 : place ? r.left - gap : to,
         deep: e.tagName === 'H3' && !place ? 1 : 0
       };
@@ -332,10 +339,10 @@ function travel() {
   // can one read words in the window? The first and the last 60 pixels of a piece are empty, and a line has half its
   // strength 146 pixels above the lower edge and 137 under the upper one (--veil in page.css). Under the ring of a phone
   // the words are in nobody's way: one looks at the picture together with the title
-  const low = P.phone ? P.h * .42 : 146;
+  const [low, high] = P.phone ? [P.h * .42, 137] : P.low ? [80, 67] : [146, 137];
   document.body.classList.toggle(
     'is-over',
-    soft.some(s => s.y + 66 < scrollY + P.h - low && s.y + s.h - 66 > scrollY + 137)
+    soft.some(s => s.y + 66 < scrollY + P.h - low && s.y + s.h - 66 > scrollY + high)
   );
   if (!stops.length || !aspera.scroll) { if (!aspera.scroll) setTimeout(soon, 120); return; }
   const eye = scrollY + P.h * (P.phone ? .9 : .8);
@@ -349,7 +356,7 @@ function travel() {
       if (eye < next[0]) {
         // while its words are there one stays where they are about. The journey begins when the last line has left
         const way = next[0] - to, k = (eye - to) / way;
-        t = mix(b, next[3], walks ? smooth(.4, .96, k) : smooth((eye - scrollY - 120) / way, 1, k));
+        t = mix(b, next[3], walks ? smooth(.4, .96, k) : smooth((eye - scrollY - high + 17) / way, 1, k));
         break;
       }
     }
@@ -495,11 +502,15 @@ function hang() {
 }
 // the door after Sky leads home, and the name is written while you go through it, where it stands on the front page
 function home(open, across) {
-  const m = aspera.layout?.mark, k = clamp((open - .42) / .56, 0, 1), c = fit(trunk, innerWidth, P.h, 2);
+  const { mark: m, stem, k: z } = aspera.layout || {}, k = clamp((open - .42) / .56, 0, 1),
+    c = fit(trunk, innerWidth, P.h, 2);
   if (!m || !k) return;
-  // writeMark counts in units of the name
-  c.fillStyle = k < 1 ? across(c, LIGHT, INK, y => (y - m.y) / m.u) : INK;
-  writeMark(c, { ...m, w: .52 }, { l: -20, r: innerWidth + 20, b: aspera.layout.stem }, k);
+  // writeMark counts in units of the name. In a small window all of the stage is shown smaller
+  c.fillStyle = k < 1 ? across(c, LIGHT, INK, y => (y / z - m.y) / m.u) : INK;
+  c.save();
+  c.scale(z, z);
+  writeMark(c, { ...m, w: .52 }, { l: -20, r: innerWidth / z + 20, b: stem }, k);
+  c.restore();
 }
 // whoever goes on scrolling walks in, as soon as the wheel or the finger rests. Not after a jump to the end, with the
 // End key or the scroll bar, and not when somebody wants nothing to move by itself: then it is a link
@@ -557,14 +568,14 @@ if (door) {
   back();
 }
 
-// ---------- a name or a frame further down is drawn when you get there
+// ---------- a name further down is drawn when you get there, and a picture on the wall is hung up
 const arrives = new IntersectionObserver(list => {
   for (const { target: e, isIntersecting } of list)
     if (isIntersecting) { e.classList.remove('is-ahead'); arrives.unobserve(e); }
 }, { rootMargin: '0px 0px -9%' });
 
 function dress(root) {
-  for (const e of $$('.asp-read .letters, .asp-frame', root))
+  for (const e of $$('.asp-read .letters, .asp-wall li', root))
     if (!still && e.getBoundingClientRect().top > innerHeight) { e.classList.add('is-ahead'); arrives.observe(e); }
 
   // ---------- topics: a line from star to star, as far as they stand in one row

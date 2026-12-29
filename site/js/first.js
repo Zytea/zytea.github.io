@@ -23,14 +23,14 @@ export const page = JSON.parse($('#page').textContent),
 // ---------- how large the window is, and where everything stands in it
 export function measure() {
   const box = only ? stage.parentElement : document.body,
-    size = stageSize(box.clientWidth, box.clientHeight),
+    size = stageSize(box.clientWidth, box.clientHeight, innerWidth),
     { w, h, k, phone, low, least } = size,
     tell = (name, value) => stage.style.setProperty('--' + name, value);
   if (!w || !h) return null;
   Object.assign(stage.style, { width: w + 'px', height: h + 'px', transform: k < 1 ? `scale(${k})` : '' });
   tell('vw', w / 100 + 'px');
   tell('vh', h / 100 + 'px');
-  tell('s', phone ? w / 390 : Math.min(w / 1440, h / 900));
+  tell('s', size.s);
   tell('least', least.toFixed(2) + 'px');
   stage.classList.toggle('is-phone', phone);
   stage.classList.toggle('is-low', low);

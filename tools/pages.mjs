@@ -283,11 +283,12 @@ function reposBelow(site) {
   return html`<div class="asp-places">${groups.map(term)}</div>`;
 }
 
-// ---------- models
-const modelsBelow = site => site.models.map(m => part({
+// ---------- models. Every second one has its drawing on the other side
+const modelsBelow = site => site.models.map((m, i) => part({
   id: m.plate || m.name,
+  cls: i % 2 ? 'is-left' : '',
   head: html`
-    <p class="asp-way"><span>${esc(m.when)}</span><span>${esc(m.who)}</span></p>
+    <p class="asp-way"><span>${esc(m.when)}</span></p>
     <h2 class="asp-name">${esc(m.title)}</h2>
     <p class="asp-han" lang="zh">${esc(m.han)}</p>
     ${lede(m.summary)}`,
@@ -366,11 +367,11 @@ function walk(site) {
   };
 }
 
-/* Favourite pictures by other people, in the cabin. They are never shown here: what hangs on the wall are empty
-   frames, and each leads to where its picture was published. The pictures themselves are listed in content/now.md.
-   FRAMES has their size in pixels, by the number in the link, as pixiv gives it; so a frame has the proportions of
-   the picture that belongs in it. One that is not in the list gets a usual size */
-const FRAMES = {
+/* Favourite pictures by other people, in the cabin. They are not ours to show, so they hang with their faces to the
+   wall: of each one sees the back of its canvas, with a label, and each leads to where the picture was published. They
+   are listed in content/now.md. SIZES has their size in pixels, by the number in the link, as pixiv gives it; so a
+   canvas has the proportions of its picture. One that is not in the list gets a usual size */
+const SIZES = {
   114248039: [5600, 3150],
   95499772: [4000, 1714],
   110937066: [6874, 4664],
@@ -379,40 +380,43 @@ const FRAMES = {
   76877538: [2450, 1144]
 };
 const USUAL = [[16, 9], [3, 2], [4, 3], [3, 4], [5, 7]];
-/* One line from the nail down the wire, round the frame and back up. All frames are equally large in area: 1 is a
-   hundredth of the side of a square one. The wire and the light on the glass have the slope of the name, 3 to 4 */
-function frame([across, down]) {
-  const w = +(Math.sqrt(across / down) * 100).toFixed(1), h = +(1e4 / w).toFixed(1), b = 4.4, up = 13.5, m = w / 2,
-    high = +(h + up).toFixed(1),
-    fine = `M0 0L${b} ${b}V${h - b}H${w - b}V${b}H${b}M${w} 0l-${b} ${b}M${w} ${h}l-${b} -${b}M0 ${h}l${b} -${b}`;
-  return html`
-    <svg class="asp-frame" viewBox="0 -${up} ${w} ${high}" style="--w:${w};--h:${high}" aria-hidden="true">
-      <path pathLength="1" d="M${m} -${up}L${m - 18} 0H${w}V${h}H0V0H${m + 18}L${m} -${up}"/>
-      <path pathLength="1" class="is-fine" d="${fine}"/>
-      <path class="is-nail" transform="translate(${m} -${up})" d="M0-3.6.6-.6 3.6 0 .6.6 0 3.6-.6.6-3.6 0-.6-.6Z"/>
-      <path pathLength="1" class="is-glass" d="M${w - b - 12} ${b + 7}l-18 24M${w - b - 7} ${b + 11}l-10.5 14"/>
-    </svg>`;
-}
+// all are equally large in area: 1 is a hundredth of the side of a square one
+const spread = ([across, down]) => {
+  const w = Math.sqrt(across / down) * 100;
+  return `--w:${w.toFixed(1)};--h:${(1e4 / w).toFixed(1)}`;
+};
+// it has the slope of the name, 3 to 4
+const WIRE = html`
+  <svg class="asp-wire" viewBox="-18 -13.5 36 13.5" aria-hidden="true">
+    <path pathLength="1" d="M0-13.5-18 0M0-13.5 18 0"/>
+    <path class="is-nail" d="M0-17.1l.6 3 3 .6-3 .6-.6 3-.6-3-3-.6 3-.6Z"/>
+  </svg>`;
 const onTheWall = site => site.now.rows.find(r => r.label === 'Pictures')?.items;
 function wall(site) {
-  const pictures = onTheWall(site);
+  const pictures = onTheWall(site), { img } = site.assets;
   if (!pictures) return '';
-  const picture = text => {
+  const picture = (text, i) => {
     const [, name, href, who] = /^\[(.+)\]\((\S+)\)\s*(.*)$/.exec(text) || [, text, '', ''],
-      roll = chance(seedOf(text)), size = FRAMES[href.match(/\d+$/)] || USUAL[Math.floor(roll() * USUAL.length)];
+      roll = chance(seedOf(text)), size = SIZES[href.match(/\d+$/)] || USUAL[Math.floor(roll() * USUAL.length)];
     return html`
-      <li style="--y:${Math.round(roll() * 40)}px">
+      <li${i % 2 > 0 && ' class="is-old"'} style="${spread(size)};--y:${Math.round(roll() * 40)}px;--r:${(roll() * 3 - 1.5).toFixed(1)}deg">
         <a href="${esc(href)}">
-          ${frame(size)}<b>${esc(name)}</b> <span>${esc(who)}</span>
-          ${href && `<small>on view at ${esc(new URL(href).hostname.replace(/^www\.|\.\w+$/g, ''))}</small>`}
+          ${WIRE}
+          <span class="asp-canvas"><span class="asp-label"><b>${esc(name)}</b> <span>${esc(who)}</span></span></span>
         </a>
       </li>`;
   };
+  const n = pictures.length;
   return html`
-    <section class="asp-wall" aria-labelledby="on-the-wall">
+    <section class="asp-wall" aria-labelledby="on-the-wall" style="${
+      ['canvas', 'canvas-old', 'label', 'label-old'].map(f => `--${f}:url(${img}${f}.avif)`).join(';')}">
       <h2 class="asp-name" id="on-the-wall">On the wall</h2>
       <p class="asp-lede">
-        Pictures by other people. Each hangs where it was published: tap a frame to see it.
+        ${n > 1
+          ? `${inWords(n)} pictures by other people, turned to the wall: they are not mine to show.
+        Tap one to see it where its painter hung it.`
+          : `A picture by somebody else, turned to the wall: it is not mine to show.
+        Tap it to see it where its painter hung it.`}
       </p>
       <ol>${pictures.map(picture)}</ol>
     </section>`;
@@ -727,8 +731,9 @@ export const HAN = (pages, scripts) => [
   + han(scripts);
 
 // ---------- for machines
-export function feed({ settings: s, posts, today }) {
-  const midnight = date => `${date}T00:00:00+08:00`;
+export function feed({ settings: s, posts }) {
+  const midnight = date => `${date}T00:00:00+08:00`,
+    changed = p => p.updated || p.date;
   // a feed reader knows neither the addresses of this site nor its live drawings
   const plain = text => text.replace(/(src|href)="\//g, `$1="${s.address}/`)
     .replace(/<a class="here"[^]*?<\/a>/g, '')
@@ -738,7 +743,7 @@ export function feed({ settings: s, posts, today }) {
 <link href="${s.address}${p.url}"/>
 <id>${s.address}${p.url}</id>
 <published>${midnight(p.date)}</published>
-<updated>${midnight(p.updated || p.date)}</updated>
+<updated>${midnight(changed(p))}</updated>
 <summary>${esc(p.summary)}</summary>
 <content type="html">${esc(plain(p.html))}</content>
 </entry>`;
@@ -749,7 +754,7 @@ export function feed({ settings: s, posts, today }) {
 <link href="${s.address}/feed.xml" rel="self"/>
 <link href="${s.address}/"/>
 <id>${s.address}/</id>
-<updated>${midnight(posts[0]?.updated || posts[0]?.date || today)}</updated>
+<updated>${midnight(posts.map(changed).sort().at(-1) || '2026-12-29' /* when this site began */)}</updated>
 <author><name>${esc(s.name)}</name></author>
 ${posts.slice(0, 20).map(entry).join('\n')}
 </feed>

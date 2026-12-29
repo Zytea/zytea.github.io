@@ -51,7 +51,9 @@ const LETTERS = {
   '\'': [[[0, 1], [.7, 0]]]
 };
 // where the shapes are compared; how far letters stand apart on average, and at least
-const ROWS = 17, APART = 1.95, LEAST = .95;
+const ROWS = 17, APART = 1.95, LEAST = .95,
+  // under the bar of a T these two would leave a hole. So they join it, like the Y in the name
+  JOINED = new Set(['TY', 'TW', 'YT']);
 
 // how far a letter reaches to the left and to the right at each of a few heights
 const edges = new Map();
@@ -87,10 +89,11 @@ function apart(a, b) { // how far b must start from the start of a
       }
       return [sum / ROWS, least];
     };
+  const most = JOINED.has(a + b) ? 0 : LEAST;
   let lo = 0, hi = 16;
   for (let i = 0; i < 24; i++) {
     const s = (lo + hi) / 2, [mean, least] = at(s);
-    if (mean >= APART && least >= LEAST) hi = s; else lo = s;
+    if (mean >= APART && least >= most) hi = s; else lo = s;
   }
   return hi;
 }

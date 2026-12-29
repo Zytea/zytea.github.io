@@ -130,7 +130,7 @@ if (/[?&]plain/.test(location.search)) {
 } else if (CSS.supports('color', 'color-mix(in srgb, red, blue)')) {
   html.className = '${styles.includes('page') ? 'js is-waking' : 'js'}';
   const w = innerWidth, h = innerHeight;
-  html.style.setProperty('--s', w < 720 && h > 520 || h > w * 1.2 ? w / 390 : Math.min(w / 1440, h / 900));
+  html.style.setProperty('--s', w < 640 && h > 520 || w * 6 <= h * 5 ? Math.min(w / 390, h / 500) : Math.min(w / 1440, h / 900));
   if (window.name === 'through') { html.classList.add('is-through'); window.name = ''; }${path === pathOf('cabin') ? `
   if ((new Date().getUTCHours() + 14) % 24 < 12) {
     html.classList.add('is-evening');

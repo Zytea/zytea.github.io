@@ -13,6 +13,8 @@
      haze       where that haze lies: a direction (right, down), where it begins and where it is full, both in parts
                 of the window, and how thick it is
      tall       the same for tall windows
+     narrow     the same for windows in which the words reach into what one looks at. How far they do (reach, 0..1)
+                is for main.js to say
      walk       the same on the page of her paintings, where the words stand beside her
      dusk       1 when the lines and letters in front of it must be light
      deep       what one sees when one leaves the room upwards, as in Sky: one night after the other, and from which
@@ -88,6 +90,7 @@ export const ROOMS = {
     mist: [84, 56, 58],
     haze: [-1, 0, -.47, -.17, .74],
     tall: [0, 1, .46, .7, .86],
+    narrow: [-1, 0, -.6, -.3, .94],
     walk: [-1, 0, -.52, -.2, .72],
     dusk: 1
   },
@@ -281,8 +284,12 @@ export function rooms(pen, folder, changed = () => {}) {
   const paper = [247, 250, 254],
     number = v => [v].flat(),
     TALL = [0, 1, 0, 1, 0],
+    // the haze in this window, and the same in its pixels
+    hazeIn = (r, o) => o.phone ? r.tall || TALL
+      : r.narrow && r.reach ? r.haze.map((v, i) => mix(v, r.narrow[i], r.reach))
+      : r.haze,
     hazeOf = (r, o) => {
-      const [x, y, from, to] = o.phone ? r.tall || TALL : r.haze, s = Math.abs(x) * o.w + Math.abs(y) * o.h;
+      const [x, y, from, to] = hazeIn(r, o), s = Math.abs(x) * o.w + Math.abs(y) * o.h;
       return [x, y, from * s, to * s];
     };
 
@@ -353,7 +360,7 @@ export function rooms(pen, folder, changed = () => {}) {
         boxYoung: boxB,
         hazeOne: hazeOf(o.one, o),
         hazeTwo: hazeOf(o.two, o),
-        thick: [o.one, o.two].map(r => (o.phone ? r.tall || TALL : r.haze)[4]),
+        thick: [o.one, o.two].map(r => hazeIn(r, o)[4]),
         mistOne: o.one.mist.map(v => v / 255),
         mistTwo: o.two.mist.map(v => v / 255)
       };
@@ -388,7 +395,7 @@ export function rooms(pen, folder, changed = () => {}) {
       };
       fade(o.h - 150, 150, 0, .74);
       // the haze behind the words, as in the shader
-      const [x, y, from, to] = hazeOf(r, o), l = x * x + y * y, much = (o.phone ? r.tall || TALL : r.haze)[4] * clear,
+      const [x, y, from, to] = hazeOf(r, o), l = x * x + y * y, much = hazeIn(r, o)[4] * clear,
         g = c.createLinearGradient(x * from / l, y * from / l, x * to / l, y * to / l);
       for (let i = 0; i < 5; i++) g.addColorStop(i / 4, `rgba(${r.mist},${much * smooth(0, 1, i / 4)})`);
       c.fillStyle = g;

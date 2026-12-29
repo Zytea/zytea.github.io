@@ -111,7 +111,7 @@ Object.assign(parts[4], {
   turnTo: scroll.turnTo
 });
 
-if (gallery) for (const r of Object.values(room.all)) if (r.walk) r.haze = r.walk;
+if (gallery) for (const r of Object.values(room.all)) if (r.walk) Object.assign(r, { haze: r.walk, narrow: null });
 
 // ---------- repos: the list that came with the page, then the newest one from GitHub
 function showRepos(list) {
@@ -144,7 +144,8 @@ function resize() {
   if (scene('repos')) { tree.lay(L); L.list.forEach(p => { p.sign = L.signs[p.scene]; }); }
   sharpen();
   // the list of scenes is one word for the line, or it would shine through between the names
-  const list = $$('a', nav).flatMap(linesOf), end = L.h - L.navH,
+  const list = $$('a', nav).flatMap(linesOf), end = L.h - L.navH, clock = L.list[L.first.now]?.orbit,
+    facts = $$('.asp-list :is(dt, dd:not(.many), li)', stage).flatMap(linesOf),
     names = [[Math.min(...list.map(b => b[0])), end + L.navH * .3, Math.max(...list.map(b => b[2])), L.h]];
   L.words = Object.fromEntries(order.map((n, i) => [
     n,
@@ -152,8 +153,10 @@ function resize() {
     [
       ...$$(n === 'sky' ? '.asp-ruler button > *' : '.asp-title > *', scenes[i]),
       ...by && page.figures[n] ? [by] : []
-    ].flatMap(linesOf).concat(names)
+    ].flatMap(linesOf).concat(names, n === 'now' ? facts : [])
   ]));
+  // in a narrow window the facts of Now reach into the clock, and need more haze
+  if (clock) room.all.now.reach = smooth(-.02, .07, (Math.max(...facts.map(b => b[2])) - clock.cx + clock.r) / L.w);
   // in Writing only as many posts as have room above the line
   stage.style.setProperty('--shelf', (L.h - L.shelf).toFixed(1) + 'px');
   const posts = $('.asp-posts');
@@ -425,7 +428,7 @@ function free(F, x, y, behind) {
 // light lies on the floor, so that the names of the scenes can be read, and she herself dissolves in it
 function haze(g, v, F) {
   const { mist, floor } = room.all[F.name],
-    k = smooth(.08, .4, Math.abs(F.f - .5)),
+    k = smooth(.42, .1, F.rest),                               // not on the way from one room to the next
     from = L.h - L.navH * 3.1,
     n = 12;
   g.ribbon(Array.from({ length: n + 1 }, (_, i) => [L.w / 2, Math.round(mix(from, L.h, i / n))]), L.w + 4, i => [
@@ -531,7 +534,7 @@ function words(F, now) {
     second = c.ss;
     captions($('.asp-kit'), news, now);
     for (const e of $$('.asp-moonline')) setText(e, moonLine(F.bodies));
-    setText($('.asp-date'), c.date + ', UTC+8');
+    setText($('.asp-date'), c.date.replace(/ /g, '\u00a0') + ', UTC+8');
     if (face && face.ariaLabel !== c.hm) face.ariaLabel = c.hm;
   }
 }

@@ -65,7 +65,7 @@ And then the words, as many as you like.
 
 `plate: paths` puts the live drawing `site/js/plates/paths.js` beside the text and may be left out. The top of `site/js/plates/kit.js` explains how a drawing is made. The top of `tools/content.mjs` says which lines each folder knows. When one is missing, the build names it.
 
-A new picture on the wall, a painting among the credits, a part of the ship: the tables `FRAMES`, `TOGETHER`, `DECKS` and `KIT` in `tools/pages.mjs` say where each one hangs.
+A new picture on the wall, a painting among the credits, a part of the ship: the tables `SIZES`, `TOGETHER`, `DECKS` and `KIT` in `tools/pages.mjs` say where each one hangs.
 
 ## Whose pictures these are
 

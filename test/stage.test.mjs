@@ -131,9 +131,9 @@ const high = Object.fromEntries(Object.entries(figures.scenes).map(([n, f]) => [
 const laid = (W, H, order, more) => {
   const s = stageSize(W, H);
   return layout(s.w, s.h, {
+    ...s,
     order,
     high,
-    phone: s.phone,
     navH: 46,
     stops: order.map((_, i) => s.w * .56 + i * 60),
     ...more

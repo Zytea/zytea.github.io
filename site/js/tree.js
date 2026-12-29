@@ -69,7 +69,7 @@ export function repoTree(box, stage, rules, changed) {
       weight = d => weights[Math.min(3, d)];
     const kids = i => nodes[i].kids,
       leaf = i => !kids(i).length,
-      x0 = phone ? 20 : w * mix(.05, .075, smooth(1200, 1440, w));
+      x0 = phone ? 20 : w * mix(.03, .075, smooth(900, 1440, w));
     T = { lines: [], way: [], length: 0, u, X, Y };
     const add = (P, d, start) => {
       let n = 0;
@@ -83,10 +83,15 @@ export function repoTree(box, stage, rules, changed) {
       els[i].style.width = width ? width.toFixed(0) + 'px' : '';
     };
     let pitch;
+    // the letters are as large as the rows allow. Nothing is measured before they are
+    const size = () => stage.style.setProperty('--pit', pitch.toFixed(1) + 'px');
 
     if (phone) { // too narrow for four columns: the same tree, and its trunk is the line that runs down from the Y
       const y0 = from;
       pitch = Math.min(46, (to - y0) / nodes.length);
+      size();
+      box.classList.remove(...LESS);
+      box.classList.add('is-shorter', 'is-bare');
       X[0] = x0 + 9 * u - 4;
       Y[0] = y0;
       L.signs.repos = { jx: x0 + 9 * u, jy: y0, u, w: .66, l: x0, r: x0 + 36 * u, b: y0 + 7 * u };
@@ -97,37 +102,55 @@ export function repoTree(box, stage, rules, changed) {
         X[i] = xp + 14;
         T.way[i] = [[xp, Y[n.parent]], [xp, Y[i] - 13.3], [xp + 10, Y[i]], [X[i] + 9, Y[i]]];
         S[i] = add(T.way[i], n.depth, S[n.parent]);
-        put(i, X[i] + 17, Y[i], w - X[i] - 30, true);
       });
-      box.classList.remove(...LESS);
-      box.classList.add('is-shorter', 'is-bare');
+      // a tablet has room for the drawing, too, under the link on the right. The names end before it
+      for (const e of els) e.style.width = '';
+      const names = Math.max(...els.map((e, i) => i ? X[i] + 17 + e.offsetWidth : 0)),
+        side = Math.min(400, w - 20 - names - 36),
+        end = side < 190 ? w - 13 : w - 20 - side - 18;
+      if (side >= 190) L.inside = { x: w - 20 - side, y: y0 + 62, w: side, h: (to - y0) * .5 };
+      nodes.forEach((n, i) => i && put(i, X[i] + 17, Y[i], end - X[i] - 17, true));
     } else {
-      const gaps = Math.max(1, tree.rows - 1);
-      pitch = Math.min(Math.max(56 * s + 6, L.low ? 27 : 0), (to - from) / gaps);
-      const y0 = (from + to - pitch * gaps) / 2;
-      nodes.forEach((n, i) => { Y[i] = y0 + n.row * pitch; });
+      const gaps = Math.max(1, tree.rows - 1), names = i => leaf(i) && (nodes[i].repo || nodes[i].more);
+      pitch = Math.min(Math.max(56 * s + 6, L.low ? 27 : 0), (to - from) / gaps, wide ? w * .0266 : 99);
+      size();
       // a level run is as long as the name on it
       const run = [22, 118, 84].map((v, d) => Math.max(
         v * k,
         d ? 18 + Math.max(0, ...nodes.map((n, i) => n.depth === d && !leaf(i) ? els[i].offsetWidth : 0)) : 0
       ));
       X[0] = x0 + 36 * u;
-      L.signs.repos = { jx: x0 + 9 * u, jy: Y[0], u, w: .60, l: -20, r: X[0] + 1, b: Y[0] + 7 * u };
       const spread = i => {
         const rise = kids(i).map(c => Math.abs(Y[c] - Y[i]));
         return { rise, column: X[i] + (run[nodes[i].depth] ?? 84 * k) + Math.max(...rise) * .75 };
       };
       // all names of repos stand in one column
-      let edge = 0;
-      (function reach(i) {
+      let edge;
+      const reach = i => {
         if (leaf(i)) return;
         const { column } = spread(i);
         for (const c of kids(i)) {
           X[c] = column + (leaf(c) ? 24 * k : 0);
-          if (leaf(c) && (nodes[c].repo || nodes[c].more)) edge = Math.max(edge, X[c]);
+          if (names(c)) edge = Math.max(edge, X[c]);
           reach(c);
         }
-      })(0);
+      };
+      const rows = () => {
+        const y0 = (from + to - pitch * gaps) / 2;
+        nodes.forEach((n, i) => { Y[i] = y0 + n.row * pitch; });
+        edge = 0;
+        reach(0);
+      };
+      rows();
+      // the higher it is, the wider it gets, for its slope is always the same. In a narrow window its rows move closer
+      // until the titles have room
+      if (!wide) {
+        box.classList.add(...LESS);
+        for (const e of els) e.style.width = '';
+        const spare = () => right - edge - 17 * k - Math.max(...els.map((e, i) => names(i) ? e.offsetWidth : 0));
+        while (pitch > L.least * 1.4 && spare() < 1) { pitch--; size(); rows(); }
+      }
+      L.signs.repos = { jx: x0 + 9 * u, jy: Y[0], u, w: .60, l: -20, r: X[0] + 1, b: Y[0] + 7 * u };
       (function grow(i) {
         const d = nodes[i].depth, own = kids(i);
         if (!own.length) return;
@@ -135,7 +158,7 @@ export function repoTree(box, stage, rules, changed) {
         add([[X[i], Y[i]], [last + weight(d) * .2, Y[i]]], d, S[i]);
         own.forEach((c, j) => {
           const fork = column - rise[j] * .75,
-            end = !leaf(c) ? column : nodes[c].repo || nodes[c].more ? edge : column + 24 * k,
+            end = !leaf(c) ? column : names(c) ? edge : column + 24 * k,
             P = rise[j] < 1
               ? [[fork, Y[i]], [end, Y[c]]]
               : [[fork, Y[i]], [column, Y[c]], [end + (leaf(c) ? 0 : 1), Y[c]]];
@@ -159,7 +182,7 @@ export function repoTree(box, stage, rules, changed) {
       box.classList.remove(...LESS);
       for (const less of LESS) {
         const room = pitch * (less === 'is-bare' ? 4 : 10);
-        if (nodes.some((n, i) => leaf(i) && (n.repo || n.more) && tight(i, room))) box.classList.add(less);
+        if (nodes.some((n, i) => names(i) && tight(i, room))) box.classList.add(less);
       }
       // the number of stars is there as a whole or not at all
       for (const el of els) el.classList.remove('is-bare');
@@ -176,7 +199,6 @@ export function repoTree(box, stage, rules, changed) {
         L.inside.w -= long + 1;
       }
     }
-    stage.style.setProperty('--pit', pitch.toFixed(1) + 'px');
   }
 
   return {

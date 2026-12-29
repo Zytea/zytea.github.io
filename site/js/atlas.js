@@ -143,10 +143,8 @@ export function atlas(section, { wake, dive, soon }) {
       fetchSky();
       // where something is written no name of the sky may stand
       const full = dive && F.at > .5
-        // on the long page the words pass by on the right. On a phone they come from below and leave at the top
-        ? L.phone
-          ? [[0, 0, L.w, 140], [L.w * .88, 0, L.w, L.h], [0, L.h * .45, L.w, L.h]]
-          : [[L.w * .655, 0, L.w, L.h], [0, L.h - L.navH * 2.2, L.w, L.h]]
+        // on the long page the words pass by
+        ? [...L.passing]
         // on a phone there is room for one line below the ring, about what was touched
         : [...words, ...i > 5 ? verse : [], [0, L.phone ? p.cy + p.r + 28 + 8 * L.type : L.h - L.navH - 8, L.w, L.h]];
       // on the way the rings of ten, a hundred, a thousand pass by

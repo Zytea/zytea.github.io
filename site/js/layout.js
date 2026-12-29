@@ -15,15 +15,15 @@ import { orbit } from './orbit.js';
 
 export const STEPS = 7;                                              // how often you can move away in Sky
 
-/* o = { order: the scenes on this page, high: { name: height for its width } of the paintings, phone, low, least,
-   navH,
+/* o = { order: the scenes on this page, high: { name: height for its width } of the paintings,
+         s, phone, low, least, slim, over: see stageSize() in draw.js, navH: how high the list of scenes is,
          stops: where the names of the scenes stand in the list,
          top: how far down the title of each scene reaches,
          only: a page, with one scene at the top and the way down under it
          dive: on the page of Sky. There the universe steps aside for the text, and every chapter of it is one step
          gallery: on the page of her paintings. Only she, the rooms and the line; she stands on one side, and the
          words on the other } */
-export function layout(w, h, { order, high, phone, low, least, navH, stops, top = {}, only, dive, gallery }) {
+export function layout(w, h, { order, high, s, phone, low, least, slim, over, navH, stops, top = {}, only, dive, gallery }) {
   const L = {
       w,
       h,
@@ -36,10 +36,9 @@ export function layout(w, h, { order, high, phone, low, least, navH, stops, top 
       navH,
       stops,
       top,
-      s: phone ? w / 390 : Math.min(w / 1440, h / 900)
+      s
     },
     pick = (a, b) => phone ? a : b,
-    s = L.s,
     // on a phone: how large the letters are, as in stage.css
     em = clamp(13 * s, 12.5, 22);
   // how much larger than at first the names in the universe are
@@ -62,7 +61,9 @@ export function layout(w, h, { order, high, phone, low, least, navH, stops, top 
   }
 
   // ---------- she
-  const pw = phone ? Math.min(w * 1.42, h * .74) : Math.min(w * .75, h * 1.2), her = {};
+  const pw = phone ? Math.min(w * 1.42, h * .74) : Math.min(w * .75, h * 1.2), her = {},
+    // 1: a window that is hardly wider than it is high, such as half of a screen
+    half = phone ? 0 : smooth(1.25, .98, w / h);
   her.home = phone
     ? { x: w * .5 - pw * .37, y: h * .03, w: pw }
     : { x: w * -.007 + Math.max(0, w - h * 1.7) * .16, y: h * 1.089 - pw * high.home, w: pw };
@@ -78,10 +79,12 @@ export function layout(w, h, { order, high, phone, low, least, navH, stops, top 
       : { x: w * .385 - v * .46, y: h * 1.03 - v * high.signal, w: v };
   }
   {
-    const [cx, cy] = paint('now', .708, .455), v = phone ? Math.min(w * 1.02, h * .52) : Math.min(h * .90, w * .56);
+    // in half of a screen she steps aside for the words
+    const [cx, cy] = paint('now', .708, .455),
+      v = phone ? Math.min(w * 1.02, h * .52) : Math.min(h * .90, w * mix(.56, .52, half));
     her.now = phone
       ? { x: w * .5 - v * .42, y: L.clock.y - v * .30, w: v }
-      : { x: cx - v * .40, y: cy - v * .30, w: v };
+      : { x: cx - v * .40 + half * w * .085, y: cy - v * .30, w: v };
   }
   {
     const v = phone ? Math.min(w * 1.2, h * .56) : Math.min(w * .47, h * mix(.64, .75, smooth(600, 880, h)));
@@ -143,7 +146,7 @@ export function layout(w, h, { order, high, phone, low, least, navH, stops, top 
   poses.ship = {
     ...plain,
     cx: w * pick(.5, .55),
-    cy: h * pick(.36, .47),
+    cy: h * pick(.36, .47 + half * .018),
     r: w * pick(.78, .56),
     inc: 13 * D,
     roll: 9 * D,
@@ -226,12 +229,19 @@ export function layout(w, h, { order, high, phone, low, least, navH, stops, top 
     wide: 1.8,
     rot: -300 * D
   };
-  poses.dive = {
-    ...poses.sky,
-    cx: w * pick(.48, .345),
-    cy: h * pick(.36, .485),
-    r: phone ? Math.min(w * .44, h * .27) : Math.min(h * .445, w * .30)
-  };
+  {
+    // on the page of Sky the words pass by on the right of the ring. In a narrow window they run over it, as on a phone,
+    // and in one that is low, too, the ring stands at the left edge. page.css puts the words there
+    const edge = 24 * least / 11,
+      r = phone ? Math.min(w * .44, h * .27)
+        : over ? Math.min(w * .40, h * .40)
+        : Math.min(h * .445, w * (slim ? .235 : .30)),
+      cx = slim ? edge + r : w * (phone ? .48 : over ? .43 : .345);
+    poses.dive = { ...poses.sky, cx, cy: h * pick(.36, .485), r };
+    // no name of the sky stands where words may stand while the ring is bright
+    L.passing = phone ? [[0, 0, w, 140], [w * .88, 0, w, h], [0, h * .45, w, h]]
+      : [[over ? w * .86 : slim ? cx + r + edge : w * .655, 0, w, h], [0, h - navH * 2.2, w, h]];
+  }
   if (gallery) { // here the line goes round her in every room
     const round = (n, u, v, r, inc, roll, more) => {
       const f = her[n];
@@ -328,8 +338,9 @@ export function layout(w, h, { order, high, phone, low, least, navH, stops, top 
     if (n !== 'ship' && foot < h - 8) L.hem[n] = [foot - f.w * .24, foot];
   }
   {
+    // on a phone and a tablet ship.js fits it in between the title and the notes
     const v = phone ? w * 2.5 : Math.min(w * .82, h * 1.36);
-    L.vessel = phone ? { x: w * -.42, y: h * .17, w: v } : { x: w * .985 - v, y: h * .075, w: v };
+    L.vessel = { x: w * .985 - v, y: h * (.075 + half * .03), w: v };
   }
 
   // ---------- the stops in their order

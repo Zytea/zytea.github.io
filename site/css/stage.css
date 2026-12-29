@@ -191,7 +191,21 @@ html:not(.js) .asp .letters path, .asp-s:not(.is-on) .letters path { animation: 
 .asp-by a { color: inherit; text-decoration: underline 1px var(--hair); text-underline-offset: .28em; }
 .asp-by a:hover { color: var(--fg); }
 /* here the list of scenes is as wide as the window, see base.css */
-@media (max-width: 599px) { .js .asp:not(.is-phone) .asp-by { bottom: calc(var(--nh) + 7px); } }
+@media (max-width: 659px) {
+  .js .asp:not(.is-phone) .asp-by { bottom: calc(var(--nh) + 7px); }
+  /* where the name lies in that corner, it stands behind the name and on its line */
+  body:not(.is-page) .asp:not(.is-phone, :has([data-scene=home].is-on)) .asp-by {
+    left: calc(26px * var(--s) + var(--su) * 40);
+    bottom: calc(var(--nh) + 14px);
+  }
+}
+/* in Signal her dress lies in that corner. In a low window the other one is full, too: it goes up to the light */
+@media (max-width: 659px) and (min-height: 400px) {
+  body:not(.is-page) .asp:not(.is-phone):has([data-scene=signal].is-on) .asp-by { left: auto; right: 26px; }
+}
+@media (max-height: 399px) {
+  body .asp:not(.is-phone):has([data-scene=signal].is-on) .asp-by { left: 26px; right: auto; top: 16px; bottom: auto; }
+}
 
 /* Repos. --pit is the distance between two rows */
 [data-scene=repos] .asp-title { left: 38.5%; top: 7.2%; }
@@ -256,8 +270,16 @@ html:not(.js) .asp .letters path, .asp-s:not(.is-on) .letters path { animation: 
 
 /* Ship. ship.js puts each note over or under its place and draws the line to it */
 [data-scene=ship] .asp-title { right: 4%; bottom: calc(var(--nh) + 34px * var(--s)); }
-.js .asp-notes li { position: absolute; left: 0; top: 0; width: 15.6em; line-height: 1.42; text-wrap: pretty; }
-.js .asp:not(.is-phone) .asp-notes .is-flat { width: max-content; }
+/* in a narrow window four of them still stand side by side */
+.js .asp-notes li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(15.6em, calc(var(--vw) * 22.4));
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.js .asp:not(.is-phone) .asp-notes .is-flat { width: max-content; max-width: calc(var(--vw) * 22.4); }
 .js .asp:not(.is-phone) .asp-notes .is-right { text-align: right; }
 .asp-notes b { display: block; font-size: 1.1em; }
 
@@ -684,6 +706,7 @@ html:not(.js) .asp .letters path, .asp-s:not(.is-on) .letters path { animation: 
 /* the way to the page of Repos stands beside the root of the tree */
 .is-phone [data-scene=repos] .asp-open { position: absolute; right: 0; top: calc(100% + 9px); margin: 0; }
 .is-phone .asp-node { font-size: clamp(12px, min(calc(var(--vw) * 3.2), calc(var(--pit) * .4)), 20px); }
+.is-phone .asp-inside { font-size: clamp(13px, calc(var(--pit) * .46), 18px); }
 .is-phone .asp-node.leaf { font-size: clamp(11.4px, min(calc(var(--vw) * 3.45), calc(var(--pit) * .44)), 23px); }
 .is-phone .asp-notes li {
   width: 47%;
@@ -776,7 +799,7 @@ html:not(.js) .asp .letters path, .asp-s:not(.is-on) .letters path { animation: 
 
 /* phones have no room for the instruments. Said here once more, so that their pictures are not even fetched before
    the script runs */
-@media (max-width: 719px) and (min-height: 521px), (max-aspect-ratio: 5/6) { .js .asp-kit { display: none; } }
+@media (max-width: 639px) and (min-height: 521px), (max-aspect-ratio: 5/6) { .js .asp-kit { display: none; } }
 
 /* ---------- without JavaScript the same page is a plain document: the name, then every scene as a short chapter */
 html:not(.js) :is(
@@ -829,13 +852,29 @@ html:not(.js) :is(.asp-tree li, .asp-notes li, .asp-beads a, .asp-things li) { d
 .js .is-low .asp-show::before { inset: -3em -4em -2em 0; }
 .js .is-low .asp-couplet { left: 25%; top: 37%; font-size: max(1.1 * var(--least), calc(22px * var(--s))); }
 /* a window that is not much wider than it is high */
-@media (min-width: 720px) and (max-aspect-ratio: 3/2) {
-  .js .asp-face { width: 23.5%; }
-  .js .asp-list .many li:not(.today) { display: none; }                  /* the bright clock is too close */
+@media (max-aspect-ratio: 3/2) {
+  .js .asp:not(.is-phone) .asp-face { width: 23.5%; }
+  .js .asp:not(.is-phone) .asp-list .many li:not(.today) { display: none; }                  /* the bright clock is too close */
   .asp:not(.is-phone) .asp-sets { display: grid; grid-template-columns: repeat(2, max-content); }
   .asp:not(.is-phone) .asp-tracks { display: grid; grid-template-columns: repeat(3, max-content); }
 }
+@media (max-width: 1020px) {
+  /* in a narrow one the second lines under the instruments would run into each other */
+  .asp:not(.is-phone) .g i { display: none; }
+  /* and the steps of the sky into its ring */
+  .asp:not(.is-phone) .asp-ruler :is(span, i) { display: block; margin: 0; text-align: right; }
+  .asp:not(.is-phone) .asp-ruler i { font-size: max(var(--least), .8em); line-height: 1.3; }
+}
+/* a very small one has room for one name of each model */
+@media (max-width: 619px), (max-height: 309px) { .asp:not(.is-phone) .asp-bead b { display: none; } }
+@media (max-height: 329px) {
+  .asp:not(.is-phone) :is(.asp-share, .asp-show > span) { display: none; }
+}
+@media (max-height: 399px) { .is-page .asp:not(.is-phone) .asp-desk { top: 30%; } }     /* there no link leads further */
 /* in a small one the clock would shine through the facts of the day: shorter lines */
-@media (min-width: 720px) and (max-width: 1100px) and (min-aspect-ratio: 5/6) and (max-aspect-ratio: 3/2) {
-  .js .asp-list dd.live { max-width: 12vw; }
+@media (max-width: 1100px) and (min-aspect-ratio: 5/6) and (max-aspect-ratio: 3/2) {
+  .js .asp:not(.is-phone) .asp-list dd.live { max-width: calc(var(--vw) * 12); }
+}
+@media (min-aspect-ratio: 5/6) and (max-aspect-ratio: 21/20) {
+  .js .asp:not(.is-phone) .asp-list dd.live { max-width: calc(var(--vw) * 16.5); }                      /* there she steps aside */
 }

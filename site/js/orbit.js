@@ -43,6 +43,13 @@ const blend = (a, b, k) => [
   a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, mix(a[3] ?? 1, b[3] ?? 1, k)
 ];
 
+// how far it is to the nearest of these words, and how much of the line is left there
+const toWords = (words, x, y, high = 0) => Math.min(
+  99,
+  ...words.map(([l, t, r, b]) => Math.hypot(Math.max(l - x, x - r, 0), Math.max(t - y - high, y - high - b, 0)))
+);
+export const stepBack = (words, [x, y], much = 1) => 1 - .86 * much * smooth(15, 3, toWords(words, x, y));
+
 /* back, front: the pens behind her and before her
    o = { pose, rot, ink, light, brass, red, alpha, time, dt, s, bodies
          dusk             1: the room is dark, so everything is drawn in light
@@ -57,12 +64,7 @@ export function drawOrbit(back, front, at, o) {
     side = (a, c = Math.cos(a)) => flat || c < 0 ? back : front,
     base = blend(ink, light, dusk),
     width = pose.wide;
-  // how far it is to the nearest word, and how much of the line is left there
-  const apart = (x, y, high = 0) => Math.min(
-      99,
-      ...words.map(([l, t, r, b]) => Math.hypot(Math.max(l - x, x - r, 0), Math.max(t - y - high, y - high - b, 0)))
-    ),
-    left = p => 1 - .86 * quiet * smooth(15, 3, apart(p[0], p[1]));
+  const apart = (x, y, high = 0) => toWords(words, x, y, high), left = p => stepBack(words, p, quiet);
   const over = (x, y) => shade ? smooth(.34, .62, shade(x, y)) : 0,
     tone = (x, y, pen) => pen === front ? blend(base, light, over(x, y)) : base;
 

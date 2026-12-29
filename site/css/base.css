@@ -260,7 +260,7 @@ html:not(.js) .asp-shut { display: none; }
 .asp-star path { transform-origin: 10px 30px; animation: twinkle 3.2s ease-in-out infinite; }
 @keyframes twinkle { 50% { transform: scale(.82, .74); } }
 
-@media (max-width: 599px), (max-width: 719px) and (min-height: 521px), (max-aspect-ratio: 5/6) {
+@media (max-width: 659px), (max-aspect-ratio: 5/6) {
   .asp-nav {
     left: 0;
     padding: 0 9px;

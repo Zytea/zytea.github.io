@@ -1,7 +1,7 @@
 /* Ship: how this site runs, as parts of a starship. The ship is one painted picture; its notes are ordinary HTML and
    hang on it by thin lines. Where a note points is written in the HTML: data-x and data-y, in hundredths of the
    picture. */
-import { $, $$, TAU, clamp, smooth } from './draw.js';
+import { $, $$, TAU, clamp, mix, smooth } from './draw.js';
 import { orbit } from './orbit.js';
 
 // where the engines end, and how wide they are, in parts of the picture
@@ -38,25 +38,35 @@ export function vessel(section, img) {
     get boxes() { return notes.map(n => [n.left, n.top, n.left + n.w, n.top + n.h]); },
     lay(L) {
       if (!section) { if (img) img.style.display = 'none'; return; }
-      own = L.vessel;
-      img.style.width = own.w.toFixed(1) + 'px';
-      const h = own.w * HIGH;
+      own = { ...L.vessel };
       slide = null;
       on = -1;
+      for (const n of notes) {
+        n.w = n.e.offsetWidth;
+        n.h = n.e.offsetHeight;
+      }
+      const head = $('.asp-title', section);
       if (L.phone) {
+        // the ship flies under the title. On a phone its great wheel stands beside the notes. On a tablet they are
+        // wider, and it ends over them, next to the name of the part
+        const wide = smooth(.6, .68, L.w / L.h),
+          end = L.h - L.navH - 8,
+          top = Math.min(L.h * mix(.765, .8, wide), end - Math.max(...notes.map(n => n.h))),
+          name = $('b', notes[0].e).offsetHeight;
+        own.y = head.offsetTop + head.offsetHeight - 12;
+        own.w = Math.min(own.w, (mix(end, top + name, wide) - own.y) / HIGH);
+        img.style.width = own.w.toFixed(1) + 'px';
         notes.sort((a, b) => a.x - b.x);
         for (const n of notes) {
-          n.w = n.e.offsetWidth;
-          n.h = n.e.offsetHeight;
-          n.top = L.h * .765;
+          n.top = top;
           n.left = L.w * .47;
           n.e.style.transform = `translate(${n.left.toFixed(1)}px,${n.top.toFixed(1)}px)`;
         }
         return;
       }
+      img.style.width = own.w.toFixed(1) + 'px';
+      const h = own.w * HIGH;
       for (const n of notes) {
-        n.w = n.e.offsetWidth;
-        n.h = n.e.offsetHeight;
         n.px = own.x + n.x * own.w;
         n.py = own.y + n.y * h;
         n.e.classList.add('is-on');
@@ -74,8 +84,7 @@ export function vessel(section, img) {
           most = row[i].left - 18;
         }
       }
-      const head = $('.asp-title', section),
-        low = head.offsetTop > L.h / 2,
+      const low = head.offsetTop > L.h / 2,
         at = orbit(L.orbits.ship),
         line = Array.from({ length: 360 }, (_, i) => at(i * TAU / 360));
       for (const n of notes) {

@@ -12,7 +12,7 @@ All five are by [Immeasurable](https://www.pixiv.net/users/27457584), who allows
 
 ## The rooms
 
-The rooms, the starship, the cabin and the six instruments were painted by an image model from OpenAI, after descriptions written for this site. So were the three deep nights behind [Sky](/sky/): the Milky Way from inside, the depth between the galaxies, and the cosmic web. The paintings of Astesia were not given to it.
+The rooms, the starship, the six instruments, the cabin and the backs of the canvases on its wall were painted by an image model from OpenAI, after descriptions written for this site. So were the three deep nights behind [Sky](/sky/): the Milky Way from inside, the depth between the galaxies, and the cosmic web. The paintings of Astesia were not given to it.
 
 ## The code, the texts and the live drawings
 

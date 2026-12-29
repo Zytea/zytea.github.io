@@ -11,9 +11,9 @@
               Barnard's Galaxy and the Sagittarius Irregular: Karachentsev et al. 2004. The gas round Andromeda:
               Lehner et al. 2020. Our own arms: see galaxy.js, and the bar: Wegg et al. 2015. How Andromeda and
               Triangulum are tilted: Corbelli et al. 2010, Kam et al. 2017. Groups and clusters: Kourkchi & Tully
-              2017, Tully 2015, Abell et al. 1989. Laniakea: Tully et al. 2014. The voids: Tully et al. 2019,
-              Kirshner et al. 1987 and the list on Wikipedia. The Sloan Great Wall: Gott et al. 2005. What else has
-              a name: its page on Wikipedia, December 2026
+              2017, Tully 2015, Abell et al. 1989. Laniakea: Tully et al. 2014. The voids: Tully et al. 2008
+              and 2019, Kirshner et al. 1987 and the list on Wikipedia. The Sloan Great Wall: Gott et al. 2005. What
+              else has a name: its page on Wikipedia, December 2026
    By rule    The arms of Andromeda and Triangulum, only the sense in which they wind is true; the dots that fill a
               galaxy or a swarm; the globe of gas round our own galaxy; the threads between the clusters and the
               small dots on them; and all of the web in the last step
@@ -233,7 +233,7 @@ const CLUSTERS = [
    Each of them was laid over the groups above: it is empty there too. Kirshner et al. took 50 km/s for every
    megaparsec, which makes everything too large; with about 70 the Boötes Void has the radius it has here */
 const VOIDS = [
-  '本地巨洞|Local Void|54,-20,86|85|2|We leave it at about 250 km a second',
+  '本地巨洞|Local Void|54,-20,86|85|2|We leave it at about 260 km a second',
   '玉夫座巨洞|Sculptor Void|-8,-235,33|78|3|No group on this map lies in it',
   '武仙座巨洞|Hercules Void|-60,200,220|120|3|It would reach from here to Perseus',
   '飞马座巨洞|Pegasus Void|91,-146,175|65|4|No group on this map lies in it',

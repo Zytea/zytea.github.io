@@ -22,13 +22,30 @@ export function make(tag, cls, text) {
 export function place(el, x, y) { el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
 
 // How large the stage is in a window of W by H. A window that is too low or too narrow for the scenes gets the whole
-// stage smaller, not squeezed. The style sheets decide what a phone is by the same rule: max-width: 719px and
+// stage smaller, not squeezed. The style sheets decide what a phone is by the same rule: max-width: 639px and
 // min-height: 521px, or max-aspect-ratio: 5/6. Only the list of scenes gets narrow earlier
+//   wide     the window with its scroll bar, which the style sheets count as well
+//   s        how large things are, next to a phone of 390 pixels or a window of 1440 by 900
 //   low      it is much lower than wide, like a phone on its side
 //   least    letters of this size are 11 px high on the glass, and none is smaller
-export function stageSize(W, H) {
-  const phone = W < 720 && H > 520 || H > W * 1.2, k = Math.min(1, H / (phone ? 520 : 460), phone ? 1 : W / 900);
-  return { w: Math.round(W / k), h: Math.round(H / k), k, phone, low: !phone && H / k < 600, least: 11 / k };
+//   slim, over   where the words of the page of Sky go in a narrow window, see layout.js and page.css
+export function stageSize(W, H, wide = W) {
+  const phone = wide < 640 && H > 520 || wide * 6 <= H * 5,
+    k = Math.min(1, H / (phone ? 520 : 460), phone ? 1 : W / 900),
+    w = Math.round(W / k),
+    h = Math.round(H / k),
+    slim = !phone && wide < 1100 && wide * 2 >= H * 3;
+  return {
+    w,
+    h,
+    k,
+    s: phone ? Math.min(w / 390, h / 500) : Math.min(w / 1440, h / 900),
+    phone,
+    low: !phone && h < 600,
+    least: 11 / k,
+    slim,
+    over: !phone && !slim && wide < 1000
+  };
 }
 
 // a picture, unpacked away from the main thread so that nothing stutters. Gives null when it cannot be had. Whoever

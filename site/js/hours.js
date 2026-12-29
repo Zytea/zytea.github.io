@@ -1,7 +1,7 @@
 /* Now: the hands of the great clock are light, with a star at the end of each, and the time stands beside it in the
    line alphabet. */
 import { $, TAU, clamp, clock, mix, smooth } from './draw.js';
-import { star } from './orbit.js';
+import { star, stepBack } from './orbit.js';
 import { lettering } from './letters.js';
 import { veil } from './rooms.js';
 
@@ -28,7 +28,8 @@ export function hours(section) {
   let box = null;
   return {
     lay(L) {
-      // the digits end above the list, however long that is: on a phone they move up, on a computer they get smaller
+      // the digits end above the list, however long that is: on a phone they move up, on a computer they get smaller,
+      // and on a phone that lies on its side there may be no room for them at all: the clock and its hands stay
       const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = face,
         end = $('.asp-list', section).offsetTop;
       box = L.phone ? { x, y: Math.min(y, end - h - 12), w, h } : { x, y, w, h: Math.min(h, end - y - 18) };
@@ -43,9 +44,21 @@ export function hours(section) {
         h = (+c.hh % 12) + m / 60,
         { LIGHT, RED } = F,
         up = v => Math.PI - v * TAU;
+      // where the four digits stand: in a row, or two by two
+      const text = c.hh + c.mm,
+        rows = L.phone || box.w > box.h * 3 ? 1 : 2,
+        u = Math.min(box.w / (rows === 1 ? 41 : 19.4), box.h / (rows === 1 ? 4.6 : 11)),
+        at1 = second(text[0], text[1]),
+        at2 = second(text[2], text[3]),
+        colon = at1 + DIGIT[text[1]].w + 1.6,
+        left = rows === 1 ? [0, at1, colon + 3.4, colon + 3.4 + at2] : [0, at1, 0, at2],
+        end = Math.max(...left.map((x, i) => x + DIGIT[text[i]].w)),
+        room = box.h > 16,
+        words = [...L.words.now, ...room ? [[box.x, box.y, box.x + end * u, box.y + (rows === 1 ? 4.6 : 11) * u]] : []];
       const shine = { base: LIGHT, light: LIGHT, dusk: 1 },
-        // in a low window the rim reaches down to the names of the scenes. There it sinks into the mist
-        seen = p => smooth(L.h - L.navH * .62, L.h - L.navH * 1.15, p[1]),
+        // in a low window the rim reaches down to the names of the scenes. There it sinks into the mist. In a narrow
+        // one it runs behind the words, and steps back
+        seen = p => smooth(L.h - L.navH * .62, L.h - L.navH * 1.15, p[1]) * stepBack(words, p),
         lit = p => [...LIGHT.slice(0, 3), seen(p)];
       back.alpha = alpha;
       veil(back, L, [46, 28, 36], .66, .3);
@@ -71,7 +84,9 @@ export function hours(section) {
         back.alpha = alpha;
         back.ribbon(hand, w * 5, i => [255, 226, 176, .5 * seen(hand[i])], true);
         back.ribbon(hand, i => [w * .5, w, w * .22][i], i => lit(hand[i]));
-        star(back, end, Math.min(high, L.h - L.navH * .68 - end[1]), alpha, { ...shine, thin });
+        const size = Math.min(high, L.h - L.navH * .68 - end[1]),
+          clear = Math.min(...[-.7, -.35, 0, .35, .7].map(v => stepBack(words, [end[0], end[1] + v * size])));
+        star(back, end, size, alpha * clear, { ...shine, thin });
       }
       // the second runs round the rim and draws a short tail
       const now = (F.calm ? Math.floor(s) : s) / 60, q = at(up(now), 0, 1);
@@ -89,13 +104,7 @@ export function hours(section) {
       // the time in lines. A digit that changes is unwritten and written anew
       const pen = L.phone ? front : back;
       pen.alpha = alpha;
-      const text = c.hh + c.mm,
-        rows = L.phone || box.w > box.h * 3 ? 1 : 2,
-        u = Math.min(box.w / (rows === 1 ? 41 : 19.4), box.h / (rows === 1 ? 4.6 : 11)),
-        at1 = second(text[0], text[1]),
-        at2 = second(text[2], text[3]),
-        colon = at1 + DIGIT[text[1]].w + 1.6;
-      [...text].forEach((ch, i) => {
+      if (room) [...text].forEach((ch, i) => {
         const e = cells[i];
         if (e.now !== ch) {
           e.was = e.now;
@@ -103,7 +112,7 @@ export function hours(section) {
           e.t = F.calm || !e.was ? 1 : 0;
         }
         e.t = Math.min(1, e.t + F.dt / 1.1);
-        const x = box.x + (rows === 1 ? [0, at1, colon + 3.4, colon + 3.4 + at2][i] : [0, at1, 0, at2][i]) * u,
+        const x = box.x + left[i] * u,
           y = box.y + (rows === 1 ? .3 : [.3, 6.5][i >> 1]) * u,
           wide = u * (L.phone ? .3 : .22);
         const write = (lines, k) => {
@@ -130,7 +139,7 @@ export function hours(section) {
           if (e.t < .5) write(DIGIT[e.was].lines, 1 - e.t * 2); else write(DIGIT[ch].lines, e.t * 2 - 1);
         }
       });
-      if (rows === 1)
+      if (rows === 1 && room)
         for (const k of [.32, .72])
           star(
             pen,

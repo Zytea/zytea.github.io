@@ -91,6 +91,7 @@ test('without a post there is no Writing, and nothing leads to it', async () => 
   ])
     assert.ok(fs.existsSync(into('none/' + f)), f);
   assert.ok(!fs.existsSync(into('none/repos/zytea.github.io')), 'this site needs no page about itself');
+  assert.match(read('none/feed.xml'), /<updated>2026-12-29T/, 'a feed without posts does not change every night');
 });
 test('posts become pages', async () => {
   write(
@@ -98,7 +99,7 @@ test('posts become pages', async () => {
     post(
       'The first <one>',
       '2026-01-02',
-      'kind: Note\ncover: name\n',
+      'kind: Note\ncover: name\nupdated: 2026-05-06\n',
       'Words.\n\n![](plate:name "The name")\n\n## A part\n\nEnd.'
     )
   );
@@ -130,6 +131,7 @@ test('posts become pages', async () => {
   assert.match(first, /<h1[^>]*>The first &lt;one&gt;<\/h1>/);
   assert.equal(first.split('data-plate="name"').length - 1, 2, 'one drawing beside the text and one in it');
   assert.match(read('some/feed.xml'), /<entry>[^]*<entry>/);
+  assert.match(read('some/feed.xml'), /<id>[^<]*<\/id>\s*<updated>2026-05-06T/, 'an old post was changed last');
   assert.ok(!read('some/feed.xml').includes('plate:'));
   assert.ok(read('some/index.html').includes('data-scene="writing"'));
   assert.ok(!fs.existsSync(into('some/writing/true')), 'True and yes hold a post back, too');
@@ -192,7 +194,7 @@ test('what is written in content/ fits together', async () => {
     parts = site.about.pages.find(p => p.name === 'ship').headings.length,
     wall = site.now.rows.find(r => r.label === 'Pictures')?.items?.length || 0;
   assert.equal(count('ship', 'class="asp-hull"'), parts, 'a piece of the painting for each part of the ship');
-  assert.equal(count('about', 'class="asp-frame"'), wall, 'a frame for each picture on the wall');
+  assert.equal(count('about', 'class="asp-canvas"'), wall, 'a canvas for each picture on the wall');
 });
 test('every room has a door to the next one, and the clock has the courses of the newest term', () => {
   const at = path => read(`real${path}index.html`), way = ['/repos/'];

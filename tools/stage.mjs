@@ -28,20 +28,21 @@ const SEEN = {
   now: 'Astesia in blue silk with golden plum blossoms, in front of a great clock.',
   sky: 'Astesia looks up in wonder, and the universe turns before her.'
 };
-// what is written on the way from a scene to its page
+// what is written on the way from a scene to its page. It leads to the words there: whoever comes from a scene has
+// just seen what is over them
 const OPEN = {
   repos: 'Inside each repo',
   writing: 'All posts',
   ship: 'How it is built',
   signal: 'How it works',
   now: 'What is on the desk',
-  sky: 'All seven steps, with numbers'
+  sky: 'All the way out'
 };
 
 const capital = text => text[0].toUpperCase() + text.slice(1);
 const courses = n => `${inWords(n)} ${n === 1 ? 'course' : 'courses'}`;
 
-const way = (name, text = OPEN[name]) => `<a class="asp-open" href="${pathOf(name)}">${text}</a>`;
+const way = (name, text = OPEN[name]) => `<a class="asp-open" href="${pathOf(name)}#read">${text}</a>`;
 const title = (name, say, { only, more, open } = {}) => html`
   <header class="asp-title">
     ${letters(SCENES[name])}
@@ -265,7 +266,7 @@ const vessel = ({ assets, pictures }, late) => {
   return html`
     <img class="asp-vessel"
       ${late ? 'data-' : ''}srcset="${at}vessel-small.avif ${small}w, ${at}vessel.avif ${width}w"
-      sizes="(max-width: 719px) 210vw, min(82vw, 136vh)"
+      sizes="(max-width: 639px) 210vw, min(82vw, 136vh)"
       width="${width}" height="${height}" alt="" draggable="false" aria-hidden="true">`;
 };
 const CANVAS = {
