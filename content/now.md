@@ -1,6 +1,6 @@
 On repeat: [Diverse System](https://diverse.jp/)
-Favourite: Astesia
-On the wall:
+Favourite: [Astesia](/astesia/)
+Pictures:
 - [MULE](https://www.pixiv.net/artworks/114248039) ああもんど
 - [月面ツアー](https://www.pixiv.net/artworks/95499772) 卜卜
 - [A little color and an hour.](https://www.pixiv.net/artworks/110937066) UooR

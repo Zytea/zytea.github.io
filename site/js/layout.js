@@ -1,92 +1,349 @@
 /* Where everything stands in each scene, for a window of any size.
    To move something, change its pose here. Everything between two poses is worked out from them.
 
-     band    see band.js
-     plate   { x, y, w, h, round }        the red plate; round 1 is a circle, the Sun
-     sign    { jx, jy, u, w, l, r, b }    the signature: the point where its lines meet, its grid unit, its weight, where its three open lines end
-     ship    { x, y, far }                left edge and top edge; far: a speck in front of the Moon
+     orbit   the line round her, see orbit.js
+     sign    the signature: { jx, jy the point where its lines meet, u its grid unit, w its weight, l, r, b where its
+             three open lines end }
+     her     { x, y, w } the painting of her, in px
+     look    where the room is seen from, see rooms.js
 
-   A scene that is missing from the page is simply skipped. */
-import { RAD as D, clamp } from './draw.js';
+   A scene that is missing from the page is simply skipped. Sky is one scene with seven steps, from the planets to
+   everything. */
+import { RAD as D, TAU, clamp, mix, smooth } from './draw.js';
+import { roomAt } from './rooms.js';
+import { orbit } from './orbit.js';
 
-// How large the stage is in a window of W by H. A window that is too low or too narrow for the scenes gets the whole stage smaller, not squeezed.
-// The style sheets decide what a phone is by the same rule: max-width: 719px and min-height: 521px, or max-aspect-ratio: 5/6
-export function stageSize(W, H) {
-  const phone = W < 720 && H > 520 || H > W * 1.2, k = Math.min(1, H / 520, phone ? 1 : W / 900);
-  return { w: Math.round(W / k), h: Math.round(H / k), k, phone };
-}
+export const STEPS = 7;                                              // how often you can move away in Sky
 
-export function layout(w, h, { order, figure, nav, phone }) {
-  const pick = (a, b) => phone ? a : b, two = (o, more) => ({ ...o, ...more });
-  const L = { w, h, phone, order, navH: nav.offsetHeight || 38 };
-
-  // her. The ring goes round figure.x, figure.y of the picture. Without a picture the Moon takes her place inside it
-  const [navX, stops] = [nav.offsetLeft, [...nav.querySelectorAll('a')].map(a => nav.offsetLeft + a.offsetLeft + a.offsetWidth / 2)];
-  const ratio = figure.w / figure.h, unit = Math.min((w - 32) / 36, h * .0145);
-  const ph = phone ? Math.min(h * .55, w * 1.2, h * .98 - 152 - unit * 18.4) : Math.min(h * .965, w * .53 / ratio), pw = ph * ratio;
-  const her = L.her = phone ? { x: w - pw * .997, y: h * .02, w: pw, h: ph } : { x: Math.max(w * .012, w * .285 - pw * figure.x), y: h - ph * .988, w: pw, h: ph };
-  const cut = L.cut = her.x + pw * .985;                             // she ends here, at the right side of the plate
-  const plate = clamp(w * .078, phone ? 46 : 60, 132), thin = phone ? 40 : plate * .72;
-  L.plateW = plate;
-
-  // ---------- the band
-  const near = 4.2 / 3.2;                                            // how much larger the front of a ring looks
-  const rr = (phone ? w * 1.25 : w * .414) / near, rh = phone ? 22 : clamp(h * .034, 24, 34), ry = phone ? 40 : rh + clamp(h * .03, 14, 30), today = phone ? 22 : 50;
-  const ring = { inc: 21 * D, roll: 23.44 * D, bend: 1, flare: 0, half: 7 * D, figures: 1, deg: 1, days: 1, bodies: 1 };
-  const ruler = { cx: w / 2, cy: ry, r: rr, inc: 0, roll: 0, bend: 0, flare: 0, half: rh / (rr * near), figures: 0, deg: 1, days: 1, bodies: 1 };
-  L.ruler = ry + rh; L.perRadian = rr * near;                        // its lower edge, and px for each radian of the sky
-  const band = {
-    home: two(ring, figure.src
-      ? { cx: her.x + pw * figure.x, cy: her.y + ph * figure.y, r: pw * pick(.52, .594), rot: 0 }
-      : { cx: her.x + pw * pick(.47, .50), cy: pick(her.y + ph * .52, h * .535), r: pick(Math.min(w * .43, ph * .5), Math.min(h * .455, w * .292)), rot: 0 }),
-    repos: two(ruler, { rot: -today * D }),
-    ship: two(ring, { cx: w * pick(.5, .60), cy: h * pick(.48, .50), r: Math.min(h * pick(.27, .405), w * .60), inc: 25 * D, roll: 90 * D, half: 8.5 * D, rot: -(today + 3) * D }),
-    writing: two(ruler, { rot: -(today + 6) * D }),
-    signal: { cx: w * pick(.5, .362), cy: h * pick(.33, .53), r: phone ? Math.min(w * .455, h * .27) : Math.min(w * .315, h * .56), inc: 61 * D, roll: -13 * D, bend: 1, flare: 90 * D, half: 3.6 * D, rot: -140 * D, figures: 0, deg: 0, days: 1, bodies: 0 },
-    now: two(ring, { cx: w * pick(.5, .715), cy: phone ? h - 194 - Math.min(w * .41, h * .215) : h * .5, r: phone ? Math.min(w * .41, h * .215) : Math.min(h * .43, w * .262), inc: 90 * D, roll: 0, flare: -90 * D, half: 6.4 * D, rot: -180 * D }),
-    sky: two(ring, { cx: w * pick(.5, .425), cy: h * pick(.40, .505), r: phone ? w * .47 : Math.min(w * .312, h * .54), inc: pick(50, 61) * D, roll: 10 * D, half: 6 * D, rot: -300 * D, bodies: 0 })
+/* o = { order: the scenes on this page, high: { name: height for its width } of the paintings, phone, low, least,
+   navH,
+         stops: where the names of the scenes stand in the list,
+         top: how far down the title of each scene reaches,
+         only: a page, with one scene at the top and the way down under it
+         dive: on the page of Sky. There the universe steps aside for the text, and every chapter of it is one step
+         gallery: on the page of her paintings. Only she, the rooms and the line; she stands on one side, and the
+         words on the other } */
+export function layout(w, h, { order, high, phone, low, least, navH, stops, top = {}, only, dive, gallery }) {
+  const L = {
+      w,
+      h,
+      phone,
+      low,
+      least,
+      order,
+      only,
+      gallery,
+      navH,
+      stops,
+      top,
+      s: phone ? w / 390 : Math.min(w / 1440, h / 900)
+    },
+    pick = (a, b) => phone ? a : b,
+    s = L.s,
+    // on a phone: how large the letters are, as in stage.css
+    em = clamp(13 * s, 12.5, 22);
+  // how much larger than at first the names in the universe are
+  L.type = phone ? clamp(w / 520, 1, 1.5) : Math.max(1, Math.min(1.6, s), least / 12 || 0);
+  const plain = { wide: 1.6, lead: 0, ticks: .8, figures: 0, stars: 1, bodies: 1, rot: 0, tall: 1, there: 1 };
+  L.look = Object.fromEntries(order.map(n => [n, roomAt(n, w, h, phone)]));
+  // where something in the painted room is on the stage
+  const paint = (n, u, v) => {
+    const b = L.look[n] || roomAt(n, w, h, phone);
+    return [b.x + u * b.w, b.y + v * b.h];
   };
-  L.bandAt = band;
 
-  // ---------- the plate
-  const sun = pick(10, 17), plates = {
-    home: { x: cut - plate, y: 0, w: phone ? w - cut + plate : plate, h, round: 0 },
-    repos: { x: 0, y: 0, w: thin, h, round: 0 },
-    ship: { x: w * pick(.12, .335), y: 0, w: plate, h, round: 0 },
-    writing: { x: w - thin, y: 0, w: thin, h, round: 0 },
-    signal: phone ? { x: 0, y: h * .61, w: 46, h: h * .39, round: 0 } : { x: w * .735, y: 0, w: plate, h: h * .40, round: 0 },
-    now: phone ? { x: 0, y: 0, w: 46, h: h * .40, round: 0 } : { x: w * .405, y: 0, w: plate, h, round: 0 },
-    sky: { x: band.sky.cx - sun, y: band.sky.cy - sun, w: sun * 2, h: sun * 2, round: 1 }
-  };
-  L.plateAt = plates;
+  // On a phone the clock of Now has the room between the title and the time to itself: the painter's name above it and
+  // the digits below it stay clear of the ring
+  const digits = h - navH - (only ? 46 : 16) - 11.4 * em - h * .07;                         // .asp-face in stage.css
+  if (phone) {
+    const above = gallery ? h * .105 : Math.max(top.now || 0, 88 * Math.min(1, s)) + 14,
+      below = gallery ? h * .585 : digits - 10;
+    L.clock = { x: w * .5, y: (above + below) / 2, r: Math.min(w * .44, (below - above) / 2) };
+  }
 
-  // ---------- the signature. Large at home, the root of the tree at Repos (tree.js puts it there), small in the corner elsewhere.
-  // Its open lines always run to an edge, or to the thing they point at
-  const x = phone ? 16 : cut + clamp(w * .042, 26, 64), u = phone ? unit : Math.min((w - x - w * .012) / 36, h * .40 / 18), us = phone ? 2.1 : clamp(w / 440, 2.9, 4.4), top = L.ruler + 16;
-  const sign = (x, y, u, weight, l, r, b) => ({ jx: x + 9 * u, jy: y + 11 * u, u, w: weight, l, r, b });
-  const mark = L.mark = { x, y: phone ? her.y + ph + 16 : h * .085, u }, signs = { home: sign(x, mark.y, u, .7, -9, w + 9, x + 9 * u > navX + 26 ? h - L.navH : h + 9) };
-  for (const [i, name] of order.entries()) if (name !== 'home') signs[name] = phone ? sign(w - 36 * us - 12, top, us, .95, w - 36 * us - 12, w + 9, top + 18 * us) : sign(24, h - L.navH - 11 * us, us, .92, -9, stops[i], h + 9);
-  L.signAt = signs; L.small = us; L.stops = stops;
-
-  // ---------- the Moon and the ship, which is longer than the screen
-  L.moon = figure.src
-    ? phone ? { x: 8, y: 6, d: 96 } : { x: her.x + pw * .035, y: mark.y + u * .35, d: h * .27 }
-    : (d => ({ x: band.home.cx - d / 2, y: band.home.cy - d / 2, d }))(band.home.r * pick(1.5, 1.52));
-  const sh = phone ? h * .34 : Math.min(h * .52, w * .40), sw = sh * 6420 / 1424, low = h * pick(1.02, .79), m = L.moon;
-  L.ship = {
-    w: sw, h: sh, room: Math.max(0, sw - w) / 2 + w * .04, far: m.d * (figure.src ? 1.34 : .46) / sw,
-    at: {
-      home: figure.src ? { x: m.x - m.d * .17, y: m.y + m.d * .10, far: 1 } : { x: m.x + m.d * .30, y: m.y + m.d * .30, far: 1 },
-      repos: { x: -.08 * sw, y: low }, ship: { x: (w - sw) / 2, y: h * pick(.48, .50) - sh * .5 }, writing: { x: -.55 * sw, y: low }, signal: { x: -1.2 * sw, y: h * 1.02, gone: 1 }
+  // ---------- she
+  const pw = phone ? Math.min(w * 1.42, h * .74) : Math.min(w * .75, h * 1.2), her = {};
+  her.home = phone
+    ? { x: w * .5 - pw * .37, y: h * .03, w: pw }
+    : { x: w * -.007 + Math.max(0, w - h * 1.7) * .16, y: h * 1.089 - pw * high.home, w: pw };
+  {
+    const v = phone ? Math.min(w * 1.75, h * .84) : Math.min(w * .69, h * 1.12);
+    // she is there from head to foot, and stands on the line that runs from the name
+    her.ship = { x: w * (phone ? -.16 : .015), y: h - navH - (phone ? 10 : -3) - v * high.ship, w: v };
+  }
+  {
+    const v = phone ? Math.min(w * 1.15, h * .52) : Math.min(w * .60, h * .96);
+    her.signal = phone
+      ? { x: w * .5 - v * .43, y: h * .455 - v * high.signal * .62, w: v }
+      : { x: w * .385 - v * .46, y: h * 1.03 - v * high.signal, w: v };
+  }
+  {
+    const [cx, cy] = paint('now', .708, .455), v = phone ? Math.min(w * 1.02, h * .52) : Math.min(h * .90, w * .56);
+    her.now = phone
+      ? { x: w * .5 - v * .42, y: L.clock.y - v * .30, w: v }
+      : { x: cx - v * .40, y: cy - v * .30, w: v };
+  }
+  {
+    const v = phone ? Math.min(w * 1.2, h * .56) : Math.min(w * .47, h * mix(.64, .75, smooth(600, 880, h)));
+    her.sky = { x: w * (phone ? -.22 : -.025), y: h - v * high.sky, w: v };
+  }
+  if (gallery) {
+    // how wide, where its middle is, where it ends below
+    const put = (n, wide, middle, foot) => { her[n] = { x: middle - wide / 2, y: foot - wide * high[n], w: wide }; };
+    if (phone) {
+      const v = w * 1.5;
+      put('home', Math.min(w * 1.42, h * .72), w * .62, h * .66);
+      her.ship = { x: w * .5 - v * .30, y: h * .10, w: v };
+      put('sky', Math.min(w * 1.25, h * .66), w * .54, h * .63);
+    } else {
+      put('home', Math.min(w * .69, h * 1.14), w * .315, h * 1.07);
+      her.ship = { x: w * -.022, y: h * .07, w: Math.min(w * 1.02, h * 1.66) };
+      put('signal', Math.min(w * .64, h * 1.04), w * .70, h * 1.04);
+      put('sky', Math.min(w * .60, h * .98), w * .29, h * 1.0);
     }
-  };
-  return L;
-}
+  }
+  L.her = her;
 
-// the poses in the order of the scenes, and home once more at the end, one turn of the sky later
-export function finish(L) {
-  const list = (poses, last = o => o) => [...L.order.map(n => poses[n]), last(poses.home)];
-  L.band = list(L.bandAt, o => ({ ...o, rot: -360 * D })); L.plate = list(L.plateAt); L.sign = list(L.signAt);
-  L.ship.stops = [...L.order.map(n => L.ship.at[n] || L.ship.at.signal), L.ship.at.home];
+  // ---------- the orbit
+  const poses = {};
+  {
+    const f = her.home;
+    poses.home = {
+      ...plain,
+      cx: f.x + f.w * .3537,
+      cy: f.y + f.w * .5444,
+      r: f.w * .4352,
+      inc: 24 * D,
+      roll: 23.44 * D,
+      wide: 2.4,
+      lead: 10,
+      figures: .8,
+      rot: -24 * D
+    };
+  }
+  // on the floor of the archive
+  poses.repos = {
+    ...plain,
+    cx: w * pick(.5, .60),
+    // its highest point stays under the last line of the tree
+    cy: phone ? h * 1.06 : Math.max(h * 1.04, h * .805 + 26 + w * .1145),
+    r: w * pick(1.05, .66),
+    inc: 9.5 * D,
+    roll: -3 * D,
+    rot: -70 * D,
+    // on a phone the list of scenes stands there
+    there: pick(0, 1)
+  };
+  poses.writing = { ...poses.repos, rot: -80 * D };
+  {
+    // down to here there is room on the right of these two scenes: there the line begins
+    const at = orbit(poses.writing), P = Array.from({ length: 90 }, (_, i) => at(i * TAU / 90));
+    L.shelf = Math.min(h - navH, ...P.filter(p => p[0] > w * .5 && p[0] < w).map(p => p[1])) - 14 * Math.max(1, s);
+  }
+  poses.ship = {
+    ...plain,
+    cx: w * pick(.5, .55),
+    cy: h * pick(.36, .47),
+    r: w * pick(.78, .56),
+    inc: 13 * D,
+    roll: 9 * D,
+    stars: 1,
+    rot: -100 * D
+  };
+  {
+    const f = her.signal;
+    poses.signal = {
+      ...plain,
+      cx: f.x + f.w * .45,
+      cy: phone ? f.y + f.w * .50 : (h - navH) * .51,         // the lowest step stands above the list of scenes
+      r: phone ? f.w * .404 : Math.min(w * .31, (h - navH) * .48),
+      inc: 63 * D,
+      roll: -9 * D,
+      ticks: 0,
+      stars: 0,
+      bodies: 0,
+      rot: -140 * D
+    };
+  }
+  {
+    const [x, y] = paint('now', .708, .455), r = L.look.now ? L.look.now.h * .462 : h * .46,
+      { x: cx, y: cy, r: ring } = L.clock || { x, y, r };
+    poses.now = {
+      ...plain,
+      cx,
+      cy,
+      r: ring,
+      inc: 90 * D,
+      roll: 0,
+      stars: 0,
+      bodies: 0,
+      ticks: 0,
+      wide: 1.2,
+      rot: -180 * D
+    };
+  }
+  {
+    const r = phone ? w * .52 : Math.min(w * .53, h * .85),
+      // on a phone it hangs between the words above it, and the names and the words below it. Where there is less
+      // room it is flatter
+      over = (top?.models || 0) + 16,
+      under = h - navH - (only ? 44 : 10) - 9.4 * em - 28,
+      flat = phone ? Math.asin(clamp((under - over) / 2 / r, .22, .454)) : 21 * D,
+      tall = r * Math.hypot(Math.sin(flat), Math.sin(5 * D));
+    poses.models = {
+      ...plain,
+      cx: w * .5,
+      cy: phone
+        ? Math.min(Math.max(h * .54, over + tall), under - tall)
+        : Math.min(h * .60, h - navH - 26 - 84 * clamp(s, .8, 1.5) - r * .37),
+      r,
+      inc: flat,
+      roll: 5 * D,
+      stars: 0,
+      bodies: 0,
+      ticks: .7,
+      wide: 2,
+      rot: -230 * D
+    };
+  }
+  // on a phone the ring hangs below the words, and does not go lower than her eyes. FLAT: how far it reaches up and
+  // down for its radius
+  const FLAT = .795,
+    words = top?.sky || 224 * clamp(L.s, .93, 1.34),
+    ring = phone
+      ? Math.min(w * .45, h * .27, (her.sky?.y + .22 * her.sky?.w - words) / FLAT / 2 || 1e9)
+      : Math.min(h * .415, w * .272);
+  poses.sky = {
+    ...plain,
+    cx: phone ? Math.min(w * .54, w - 22 - ring) : w * .597,
+    cy: phone ? Math.max(h * .43, words + 4 + ring * FLAT) : h * .455,
+    r: ring,
+    inc: 52 * D,
+    roll: 10 * D,
+    stars: 0,
+    bodies: 0,
+    ticks: .8,
+    wide: 1.8,
+    rot: -300 * D
+  };
+  poses.dive = {
+    ...poses.sky,
+    cx: w * pick(.48, .345),
+    cy: h * pick(.36, .485),
+    r: phone ? Math.min(w * .44, h * .27) : Math.min(h * .445, w * .30)
+  };
+  if (gallery) { // here the line goes round her in every room
+    const round = (n, u, v, r, inc, roll, more) => {
+      const f = her[n];
+      poses[n] = {
+        ...poses.home,
+        cx: f.x + u * f.w,
+        cy: f.y + v * f.w,
+        r: r * f.w,
+        inc: inc * D,
+        roll: roll * D,
+        ...more
+      };
+    };
+    round('ship', .225, .235, .20, 26, -17, { rot: -90 * D });
+    round('signal', .42, .50, .43, 20, 14, { rot: -150 * D });
+    round('sky', .39, .47, .42, 22, -15, { rot: -300 * D });
+    for (const n in poses) poses[n].lead = 0;
+    poses.now = { ...poses.now, ticks: .7, wide: 2 };
+  }
+  // no orbit in here: the line goes to the things
+  poses.cabin = { ...plain, cx: w * .5, cy: h * .5, r: w * .5, inc: 20 * D, roll: 0, stars: 0, bodies: 0, there: 0 };
+  L.orbits = poses;
+
+  // ---------- the signature
+  // Large at home, where the line that hangs from the Y flows into the orbit; small in the corner elsewhere.
+  // Its open lines run out into the light, or to the thing they point at
+  const at = orbit(poses.home),
+    us = L.small = phone ? 2.2 * Math.min(1, s) : clamp(w / 460, 2.7, 4),
+    edge = phone ? w - 14 : w * .985;
+  const u = phone ? Math.min((w - 32) / 36, h * .0135) : Math.min((edge - at.stemX) / 28.6, h * .0218),
+    x = phone ? (w - 36 * u) / 2 : at.stemX - 9 * u,
+    y = phone
+      // under it stand the words, and under them who painted her
+      ? Math.min(h * .665, h - navH - 18.8 * u - 5.4 * em - 8)
+      : Math.max(h * .085, 34);
+  const sign = (x, y, u, w, l, r, b) => ({ jx: x + 9 * u, jy: y + 11 * u, u, w, l, r, b });
+  poses.home.lead = phone || gallery ? 0 : u * .52;
+  L.mark = { x, y, u };
+  L.stem = phone ? y + 18 * u : at.stemY + 1.5;
+  const signs = { home: sign(x, y, u, .52, -20, w + 20, L.stem) },
+    small = i => phone
+      ? sign(w - 15.5 * us - 36 * us, 20, us, .72, w - 15.5 * us - 33 * us, w + 12, 20 + 18 * us)
+      : sign(26 * s, h - navH - 11 * us, us, .66, -12, stops[i] ?? w * .5, h + 12);
+  order.forEach((name, i) => { if (name !== 'home' || gallery) signs[name] = small(i); });
+  L.signs = signs;
+
+  // ---------- the instruments at home, and the ship
+  // They circle her like everything else, each on its orbit round the same middle: its name, the number of its orbit,
+  // how far to the right and how far down in the free space, and how wide it is. kit.js does the rest
+  L.kit = null;
+  if (!phone) {
+    const k = clamp(s, .60, 1.5),
+      left = at.stemX + 44 * k,
+      right = w - 30 * k,
+      top = y + 12.4 * u,
+      foot = h - navH - 4,
+      // where the free space is tall and narrow they stand in two columns
+      tall = right - left < (foot - top) * .72;
+    L.kit = {
+      k: tall ? clamp((right - left) / 430, .6, 1.5) : k,
+      left,
+      right,
+      top,
+      foot,
+      all: tall
+        ? [
+          ['display', 0, .2, 0, 184],
+          ['tape', 1, .84, .13, 160],
+          ['sphere', 1, .2, .54, 104],
+          ['chronometer', 2, .88, .54, 106],
+          ['model', 2, .27, .98, 160],
+          ['notes', 3, .88, .95, 122]
+        ]
+        : [
+          ['display', 0, .235, 0, 184],
+          ['tape', 1, .645, 0, 160],
+          ['sphere', 1, .365, .8, 104],
+          ['chronometer', 2, .905, .4, 106],
+          ['model', 2, .59, .82, 160],
+          ['notes', 3, .885, .94, 122]
+        ]
+    };
+  }
+  // Most paintings end in a straight edge below. Where that lies inside the window she dissolves above it, from here
+  // to there. The violinist is there from head to foot. On a phone the clock of Now stands under her
+  L.hem = {};
+  // and the long ribbon of the violinist ends where the words of the gallery begin
+  L.side = gallery && !phone ? { ship: [w * .52, w * .63] } : {};
+  // these stand on the one side of her or on the other, and no constellation there: .asp-chapter in page.css
+  const right = [w * .64, w], left = [0, w * .345];
+  L.column = gallery && !phone ? { home: right, ship: right, signal: left, now: left, sky: right } : {};
+  for (const [n, f] of Object.entries(her)) {
+    const foot = Math.min(f.y + f.w * high[n], phone && n === 'now' && !gallery ? digits + 6 : h);
+    if (n !== 'ship' && foot < h - 8) L.hem[n] = [foot - f.w * .24, foot];
+  }
+  {
+    const v = phone ? w * 2.5 : Math.min(w * .82, h * 1.36);
+    L.vessel = phone ? { x: w * -.42, y: h * .17, w: v } : { x: w * .985 - v, y: h * .075, w: v };
+  }
+
+  // ---------- the stops in their order
+  // Sky has several, and home comes once more at the end, one turn of the sky later.
+  L.list = [];
+  for (const scene of order)
+    for (let step = 0; step < (gallery ? (scene === 'home' ? 3 : 1) : scene === 'sky' ? STEPS : 1); step++)
+      L.list.push({ scene, step, orbit: poses[dive ? 'dive' : scene], sign: signs[scene] });
+  if (dive) L.list.unshift({ ...L.list[0], orbit: poses.sky });
+  L.first = Object.fromEntries(order.map(n => [n, L.list.findIndex(p => p.scene === n)]));
+  L.last = Object.fromEntries(order.map(n => [n, L.list.findLastIndex(p => p.scene === n)]));
+  L.count = L.list.length;
+  if (order.length > 1 && !gallery)
+    L.list.push({ ...L.list[0], orbit: { ...L.list[0].orbit, rot: L.list[0].orbit.rot - TAU } });
+  else L.list.push(L.list.at(-1));
   return L;
 }

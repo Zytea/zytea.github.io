@@ -2,8 +2,9 @@
    Nothing here draws. All angles are in radians, all times in milliseconds. */
 import { RAD as D, TAU, mod } from './draw.js';
 
-// Star positions (J2000). Add a constellation by adding a line:
-// name | Han name | stars as name,hours,minutes,degrees,minutes,magnitude ; ... | lines between them, by position in the list
+// Star positions (J2000), all 195 within one arc minute of the Yale Bright Star Catalogue. Two stars that the eye sees
+// as one count as one, with their light together. Add a constellation by adding a line: name | Han name | stars as
+// name,hours,minutes,degrees,minutes,magnitude ; ... | lines between them, by position in the list
 const CATALOGUE = [
   'Aries|白羊|Hamal,2,7.2,23,28,2;Sheratan,1,54.6,20,48,2.6;Mesarthim,1,53.5,19,18,3.9;,2,50,27,16,3.6;Botein,3,11.6,19,44,4.4|4-3,3-0,0-1,1-2',
   'Taurus|金牛|Aldebaran,4,35.9,16,31,.9;Elnath,5,26.3,28,36,1.7;Tianguan,5,37.6,21,9,3;Ain,4,28.6,19,11,3.5;,4,22.9,17,33,3.8;,4,19.8,15,38,3.7;,4,28.7,15,52,3.4;,4,.7,12,29,3.5;Alcyone,3,47.5,24,6,2.9;,3,24.8,9,2,3.6|0-2,0-6,6-5,5-4,4-3,3-1,5-7,7-9,4-8',
@@ -22,7 +23,7 @@ const CATALOGUE = [
   'Canis Major|大犬|Sirius,6,45.1,-16,43,-1.5;Mirzam,6,22.7,-17,57,2;Wezen,7,8.4,-26,24,1.8;Adhara,6,58.6,-28,58,1.5;Aludra,7,24.1,-29,18,2.4;,7,3,-23,50,3|0-1,0-5,5-2,2-3,2-4',
   'Canis Minor|小犬|Procyon,7,39.3,5,14,.4;Gomeisa,7,27.2,8,17,2.9|0-1',
   'Auriga|御夫|Capella,5,16.7,46,0,.1;Menkalinan,5,59.5,44,57,1.9;Mahasim,5,59.7,37,13,2.6;Hassaleh,4,57,33,10,2.7;Almaaz,5,2,43,49,3;Elnath,5,26.3,28,36,1.7|0-1,1-2,2-5,5-3,3-4,4-0',
-  'Perseus|英仙|Mirfak,3,24.3,49,52,1.8;Algol,3,8.2,40,57,2.1;,3,4.8,53,30,2.9;,3,42.9,47,47,3;,3,57.9,40,1,2.9;Atik,3,54.1,31,53,2.9|2-0,0-3,3-4,4-5,0-1',
+  'Perseus|英仙|Mirfak,3,24.3,49,52,1.8;Algol,3,8.2,40,57,2.1;,3,4.8,53,30,2.9;,3,42.9,47,47,3;,3,57.9,40,1,2.9;ζ Per,3,54.1,31,53,2.9|2-0,0-3,3-4,4-5,0-1',
   'Andromeda|仙女|Alpheratz,0,8.4,29,5,2.1;,0,39.3,30,52,3.3;Mirach,1,9.7,35,37,2.1;Almach,2,3.9,42,20,2.1|0-1,1-2,2-3',
   'Pegasus|飞马|Markab,23,4.8,15,12,2.5;Scheat,23,3.8,28,5,2.4;Alpheratz,0,8.4,29,5,2.1;Algenib,0,13.2,15,11,2.8;Enif,21,44.2,9,53,2.4;Homam,22,41.5,10,50,3.4;Biham,22,10.2,6,12,3.5|0-1,1-2,2-3,3-0,0-5,5-6,6-4',
   'Cassiopeia|仙后|Caph,0,9.2,59,9,2.3;Schedar,0,40.5,56,32,2.2;,0,56.7,60,43,2.5;Ruchbah,1,25.8,60,14,2.7;Segin,1,54.4,63,40,3.4|0-1,1-2,2-3,3-4',
@@ -34,45 +35,97 @@ const CATALOGUE = [
   'Aquila|天鹰|Altair,19,50.8,8,52,.8;Tarazed,19,46.3,10,37,2.7;Alshain,19,55.3,6,24,3.7;,19,25.5,3,7,3.4;,19,5.4,13,52,3;,19,6.2,-4,53,3.4;,20,11.3,-0,49,3.2|1-0,0-2,0-3,3-5,3-4,3-6'
 ];
 const TILT = 23.4393 * D;                                            // of the Earth's axis
-
 // each star gets its place on the band as well: longitude along the path of the Sun, latitude away from it
 export const constellations = CATALOGUE.map((row, k) => {
   const [name, han, stars, lines] = row.split('|');
   return {
-    name, han, zodiac: k < 13, lines: lines.split(',').map(l => l.split('-').map(Number)),
+    name,
+    han,
+    zodiac: k < 13,
+    lines: lines.split(',').map(l => l.split('-').map(Number)),
     stars: stars.split(';').map(text => {
-      const q = text.split(','), ra = (+q[1] + q[2] / 60) * 15 * D, dec = (Math.abs(+q[3]) + q[4] / 60) * D * (q[3][0] === '-' ? -1 : 1);
+      const q = text.split(','),
+        ra = (+q[1] + q[2] / 60) * 15 * D,
+        dec = (Math.abs(+q[3]) + q[4] / 60) * D * (q[3][0] === '-' ? -1 : 1);
       const x = Math.cos(dec) * Math.cos(ra), y = Math.cos(dec) * Math.sin(ra), z = Math.sin(dec);
-      return { name: q[0], mag: +q[5], ra, dec, lon: mod(Math.atan2(y * Math.cos(TILT) + z * Math.sin(TILT), x), TAU), lat: Math.asin(z * Math.cos(TILT) - y * Math.sin(TILT)) };
+      return {
+        name: q[0],
+        mag: +q[5],
+        ra,
+        dec,
+        lon: mod(Math.atan2(y * Math.cos(TILT) + z * Math.sin(TILT), x), TAU),
+        lat: Math.asin(z * Math.cos(TILT) - y * Math.sin(TILT))
+      };
     })
   };
 });
 export const zodiac = constellations.filter(k => k.zodiac && k.name !== 'Ophiuchus');
 
 const days = ms => ms / 864e5 - 10957.5;                             // since noon on 1 January 2000
-function sunDegrees(d) { const g = (357.529 + .98560028 * d) * D; return 280.466 + .9856474 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g); }
+function sunDegrees(d) {
+  const g = (357.529 + .98560028 * d) * D;
+  return 280.466 + .9856474 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g);
+}
 export const sunAt = ms => mod(sunDegrees(days(ms)) * D, TAU);
 
 // Where the planets are round the Sun. JPL's approximate elements, good from 1800 to 2050:
 // a, e, I, L, longitude of perihelion, node, then the change of each in a century
 const ELEMENTS = {
-  Mercury: [0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593, 0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081],
-  Venus: [0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255, 0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418],
-  Earth: [1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0, 0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0],
-  Mars: [1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891, 0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343],
-  Jupiter: [5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909, -0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106],
-  Saturn: [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448, -0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794],
-  Uranus: [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503, -0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589],
-  Neptune: [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574, 0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664]
+  Mercury: [
+    0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593, 0.00000037, 0.00001906, -0.00594749,
+    149472.67411175, 0.16047689, -0.12534081
+  ],
+  Venus: [
+    0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255, 0.00000390, -0.00004107,
+    -0.00078890, 58517.81538729, 0.00268329, -0.27769418
+  ],
+  Earth: [
+    1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0, 0.00000562, -0.00004392, -0.01294668,
+    35999.37244981, 0.32327364, 0
+  ],
+  Mars: [
+    1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891, 0.00001847, 0.00007882, -0.00813131,
+    19140.30268499, 0.44441088, -0.29257343
+  ],
+  Jupiter: [
+    5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909, -0.00011607, -0.00013253,
+    -0.00183714, 3034.74612775, 0.21252668, 0.20469106
+  ],
+  Saturn: [
+    9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448, -0.00125060, -0.00050991, 0.00193609,
+    1222.49362201, -0.41897216, -0.28867794
+  ],
+  Uranus: [
+    19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503, -0.00196176, -0.00004397,
+    -0.00242939, 428.48202785, 0.40805281, 0.04240589
+  ],
+  Neptune: [
+    30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574, 0.00026291, 0.00005105, 0.00035372,
+    218.45945325, -0.32241464, -0.00508664
+  ]
 };
 export function planets(ms) {
   const T = days(ms) / 36525;
   return Object.entries(ELEMENTS).map(([name, q]) => {
-    const a = q[0] + q[6] * T, e = q[1] + q[7] * T, I = (q[2] + q[8] * T) * D, L = q[3] + q[9] * T, w = q[4] + q[10] * T, O = (q[5] + q[11] * T) * D;
-    const M = (mod(L - w + 180, 360) - 180) * D; let E = M + e * Math.sin(M);
+    const a = q[0] + q[6] * T,
+      e = q[1] + q[7] * T,
+      I = (q[2] + q[8] * T) * D,
+      L = q[3] + q[9] * T,
+      w = q[4] + q[10] * T,
+      O = (q[5] + q[11] * T) * D;
+    const M = (mod(L - w + 180, 360) - 180) * D;
+    let E = M + e * Math.sin(M);
     for (let i = 0; i < 6; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
-    const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E), p = w * D - O, cp = Math.cos(p), sp = Math.sin(p), cO = Math.cos(O), sO = Math.sin(O), cI = Math.cos(I);
-    const X = (cp * cO - sp * sO * cI) * x - (sp * cO + cp * sO * cI) * y, Y = (cp * sO + sp * cO * cI) * x + (cp * cO * cI - sp * sO) * y;
+    const x = a * (Math.cos(E) - e),
+      y = a * Math.sqrt(1 - e * e) * Math.sin(E),
+      p = w * D - O,
+      cp = Math.cos(p),
+      sp = Math.sin(p),
+      cO = Math.cos(O),
+      sO = Math.sin(O),
+      cI = Math.cos(I);
+    const X = (cp * cO - sp * sO * cI) * x - (sp * cO + cp * sO * cI) * y,
+      Y = (cp * sO + sp * cO * cI) * x + (cp * cO * cI - sp * sO) * y;
     return { name, a, x: X, y: Y, r: Math.hypot(X, Y) };
   });
 }
@@ -80,21 +133,35 @@ export function planets(ms) {
 // Sun, Moon and planets as seen from the Earth. Good to a fraction of a degree.
 export function bodies(ms) {
   const d = days(ms), s = a => Math.sin(a * D), sun = sunDegrees(d);
-  const L = 218.316 + 13.176396 * d, M = 134.963 + 13.064993 * d, F = 93.272 + 13.22935 * d, E = 297.85 + 12.190749 * d, g = 357.529 + .98560028 * d;
-  const moon = L + 6.289 * s(M) + 1.274 * s(2 * E - M) + .658 * s(2 * E) + .214 * s(2 * M) - .186 * s(g) - .114 * s(2 * F);
+  const L = 218.316 + 13.176396 * d,
+    M = 134.963 + 13.064993 * d,
+    F = 93.272 + 13.22935 * d,
+    E = 297.85 + 12.190749 * d,
+    g = 357.529 + .98560028 * d;
+  const moon = L + 6.289 * s(M) + 1.274 * s(2 * E - M) + .658 * s(2 * E) + .214 * s(2 * M) - .186 * s(g)
+    - .114 * s(2 * F);
   const lat = 5.128 * s(F) + .281 * s(M + F) + .278 * s(M - F);
   const around = planets(ms), earth = around.find(p => p.name === 'Earth');
-  const list = [{ name: 'Sun', lon: mod(sun * D, TAU), lat: 0 }, { name: 'Moon', lon: mod(moon * D, TAU), lat: lat * D }];
-  for (const p of around) if (p !== earth) list.push({ name: p.name, lon: mod(Math.atan2(p.y - earth.y, p.x - earth.x), TAU), lat: 0 });
+  const list = [
+    { name: 'Sun', lon: mod(sun * D, TAU), lat: 0 },
+    { name: 'Moon', lon: mod(moon * D, TAU), lat: lat * D }
+  ];
+  for (const p of around)
+    if (p !== earth) list.push({ name: p.name, lon: mod(Math.atan2(p.y - earth.y, p.x - earth.x), TAU), lat: 0 });
   list.phase = mod(moon - sun, 360);                                 // 0 new, 90 first quarter, 180 full
   list.lit = (1 - Math.cos(list.phase * D)) / 2;
   return list;
 }
 
 // which constellation a longitude falls in, by the real borders along the path of the Sun
-const BORDERS = [['Pisces', 351.6], ['Aries', 28.7], ['Taurus', 53.4], ['Gemini', 90.1], ['Cancer', 117.9], ['Leo', 138], ['Virgo', 173.8], ['Libra', 217.8], ['Scorpius', 241], ['Ophiuchus', 247.6], ['Sagittarius', 266.2], ['Capricornus', 299.7], ['Aquarius', 327.5]];
+const BORDERS = [
+  ['Pisces', 351.6], ['Aries', 28.7], ['Taurus', 53.4], ['Gemini', 90.1], ['Cancer', 117.9], ['Leo', 138],
+  ['Virgo', 173.8], ['Libra', 217.8], ['Scorpius', 241], ['Ophiuchus', 247.6], ['Sagittarius', 266.2],
+  ['Capricornus', 299.7], ['Aquarius', 327.5]
+];
 export function house(lon) {
-  const a = mod(lon / D, 360); let name = 'Pisces';
+  const a = mod(lon / D, 360);
+  let name = 'Pisces';
   for (const [n, from] of BORDERS.slice(1)) if (a >= from) name = n;
   return a >= BORDERS[0][1] ? 'Pisces' : name;
 }

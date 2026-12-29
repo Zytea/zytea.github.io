@@ -1,59 +1,296 @@
-/* Colours, faces and the things every page has: the list of scenes, the name in the corner, the red plate.
-   The scripts read the colours from here too, so this is the only place to change them. */
+/* Colours, faces, and what every page has: the titles made of lines, the list of scenes, the index and the star of
+   the name. page.js reads its colours from here; what draws on the stage has them once more at the top of main.js.
+
+   Two states: a room in daylight, with everything in ink on it, and a room at dusk (.is-dusk), with everything in
+   light. --fg is the one that is right now.
+
+   Over a slow line the typefaces come late. Until then two that every computer has stand in for them, scaled to the
+   same width, so that no line of text jumps when the real ones arrive. */
+@font-face { font-family: "Near Sans"; src: local("Arial"), local("Roboto"); size-adjust: 104%; }
+@font-face { font-family: "Near Sans Expanded"; src: local("Verdana"); size-adjust: 107%; }
 :root {
-  --ground: #d1d4d6;      /* the page: cold daylight, never white and never black */
-  --paper: #f5f7f8;       /* sheets, and light things on dark ones */
-  --ink: #131418;         /* letters, lines, objects */
-  --soft: #474b54;        /* letters that step back */
-  --red: #d1121e;         /* the plate, the Sun, and one line that points at something */
-  --blue: #2f57e0;        /* stars, and one square */
-  --grey: #8b9199;
-  --focus: #1d3fd1;
-  --wide: "Zalando Sans Expanded", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;      /* labels, names, figures */
-  --read: "Zalando Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;               /* anything longer than two lines */
-  --song: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --paper: #f5f8fc;       /* daylight: what the rooms fade into, and the page under a text */
+  --ink: #141a33;         /* letters and lines */
+  --soft: #4a5575;        /* letters that step back */
+  --light: #fffaf0;       /* letters and lines at dusk */
+  --red: #c8242b;         /* the star of the name, the Sun, the thing you point at */
+  --blue: #2b4fc6;        /* the line beside a note */
+  --ground: #e9eff7;      /* the paper a little further down, and round a page */
+  --focus: #1d3fd1;       /* the ring round what the Tab key has reached */
+  --fg: var(--ink); --fg-soft: var(--soft); --hair: color-mix(in srgb, var(--fg) 34%, transparent);
+  /* labels, names, figures. Then anything longer than two lines */
+  --wide: "Zalando Sans Expanded", "Near Sans Expanded", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --read: "Zalando Sans", "Near Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --song: "Noto Serif SC", "Zalando Sans Expanded", "Songti SC", "SimSun", serif;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
   --glide: cubic-bezier(.2, .8, .2, 1);
-  --vw: 1vw; --vh: 1vh;   /* a hundredth of the window. The stage has its own when it is shown smaller */
+  --vw: 1vw; --vh: 1vh; --s: 1;   /* a hundredth of the window. The stage has its own when it is shown smaller */
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; font: 450 clamp(13px, calc(var(--vw) * .84), 17px)/1.45 var(--wide); }
+html {
+  /* no browser darkens this by itself: it would turn the letters light and leave the painted rooms as they are */
+  color-scheme: only light;
+  background: var(--ground);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body { margin: 0; min-height: 100vh; min-height: 100dvh; font: 400 14px/1.5 var(--wide); }
 a { color: inherit; }
-b { font-weight: 620; letter-spacing: -.012em; }
-:where(h1, h2, p, ul, ol, dl, dd) { margin: 0; padding: 0; list-style: none; }
-:where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.soft { color: var(--soft); }
-.js .vh, .vh.always { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+b { font-weight: 560; }
+:where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; list-style: none; }
+:where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+/* the ring round whatever the Tab key has reached. It has two colours, so that it can be seen on any painting */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 4px var(--light);
+}
+.is-dusk :focus-visible { outline-color: var(--light); box-shadow: 0 0 0 4px var(--ink); }
+.soft { color: var(--fg-soft); }
+.js .vh, .vh.always, .asp-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-/* the list of scenes */
-.asp-nav { position: fixed; right: 0; bottom: 0; z-index: 6; display: flex; background: var(--paper); color: var(--soft); padding: 0 12px 0 40px; clip-path: polygon(27px 0, 100% 0, 100% 100%, 0 100%); }
-.asp-nav a { padding: .86em .95em; line-height: 1.1; text-decoration: none; transition: color .2s; }
-.asp-nav a:hover { color: var(--ink); }
-.asp-nav a[aria-current] { color: var(--ink); -webkit-text-stroke: .35px currentColor; }
-.asp-nav a:focus-visible { outline-offset: -5px; }
+.asp-skip:focus {
+  position: fixed;
+  left: calc(26px * var(--s) + 170px);
+  top: 26px;
+  z-index: 13;
+  padding: 6px 12px;
+  background: var(--paper);
+}
 
-/* the paper under the name in the corner; a line of the name runs from here to the scene you are in */
-.asp-tag { position: fixed; left: 0; bottom: 0; z-index: 6; width: calc(var(--su) * 50 + 34px); height: calc(var(--su) * 11 + var(--nh) + 13px); background: var(--paper); clip-path: polygon(0 0, calc(100% - (var(--su) * 11 + var(--nh) + 13px) * .75) 0, 100% 100%, 0 100%); }
+/* a title: every letter is a few bent lines, and they write themselves. --u is one unit of the alphabet, a letter is
+   four units high */
+.letters {
+  display: block;
+  width: calc(var(--w) * var(--u, 9px));
+  height: calc(var(--h) * var(--u, 9px));
+  margin: calc(var(--u, 9px) * -.6);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .42;
+  overflow: visible;
+}
+.letters path { stroke-dasharray: 1 1; animation: write .85s calc(var(--i) * 48ms) var(--glide) backwards; }
+@keyframes write { from { stroke-dashoffset: 1; } }
+
+/* a slider: one thin line, and a bead on it */
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  color: inherit;
+  height: 26px;
+  margin: 0;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track { height: 1.5px; background: currentColor; }
+input[type=range]::-moz-range-track { height: 1.5px; background: currentColor; }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -6.75px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff 0 22%, var(--red) 24%);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff 0 22%, var(--red) 24%);
+}
+
+/* the list of scenes, and the button that opens the index */
+.asp-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 12;
+  display: flex;
+  align-items: stretch;
+  padding-right: calc(18px * var(--s));
+  color: var(--fg);
+  font-size: clamp(13px, min(.9vw, 1.44vh), 20px);
+  transition: color .3s;
+}
+.asp-links { display: flex; }
+.asp-nav a {
+  padding: 1.12em .92em 1.2em;
+  line-height: 1.1;
+  text-decoration: none;
+  opacity: .78;
+  transition: opacity .2s;
+}
+.asp-nav :is(a:hover, a[aria-current]) { opacity: 1; }
+.asp-nav a[aria-current] { font-weight: 560; }
+.asp-more { display: flex; gap: .7em; align-items: center; margin-left: .5em; }
+.asp-more::before {
+  content: "";
+  width: 15px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 100% 1.5px,
+    linear-gradient(currentColor 0 0) 4px 50% / 100% 1.5px,
+    linear-gradient(currentColor 0 0) 9px 100% / 100% 1.5px;
+  background-repeat: no-repeat;
+}
+
+/* the index: everything there is, as a tree. A script opens it; without one it stands at the end of the page */
+.asp-index { color: var(--ink); --fg: var(--ink); --fg-soft: var(--soft); }
+.asp-index-in { padding: 5.3vh 5vw 6rem; }
+.js .asp-index {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(243, 247, 252, .93);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .28s, visibility 0s .28s;
+}
+.js.is-index .asp-index { visibility: visible; opacity: 1; transition: opacity .28s; }
+/* the tree may be longer than the window. It fades above the button that closes it */
+.js .asp-index-in {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 96px), transparent calc(100% - 40px));
+  mask-image: linear-gradient(#000 calc(100% - 96px), transparent calc(100% - 40px));
+}
+.asp-index .letters { --u: clamp(6px, min(.75vw, 1.25vh), 19px); }
+.asp-index:not(.js .asp-index) .letters path, html:not(.is-index) .asp-index .letters path { animation: none; }
+/* it fills the window, however large that is */
+.asp-all {
+  margin-top: 2.8em;
+  columns: 4 14em;
+  column-gap: 3em;
+  font-size: clamp(14px, min(1.15vw, 1.84vh), 30px);
+  line-height: 1.35;
+}
+.asp-all > li { break-inside: avoid; padding-bottom: 1.85em; }
+.asp-all > li > :is(a, span) { font-size: 1.28em; font-weight: 500; }
+.asp-all ul { margin: .64em 0 0 .36em; }
+.asp-all ul li { position: relative; padding: .25em 0 .25em 1.7em; color: var(--soft); text-wrap: balance; }
+.asp-all ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.2em;
+  height: .93em;
+  border: solid var(--ink);
+  border-width: 0 0 max(1.4px, .08em) max(1.4px, .08em);
+}
+.asp-all ul li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: max(1.4px, .08em) solid var(--ink);
+}
+.asp-all ul ul { margin-top: .28em; }
+.asp-all a { text-decoration: none; scroll-margin-block: 5vh 15vh; }
+.asp-all a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .28em;
+  text-decoration-color: var(--red);
+}
+.asp-all ul a { color: var(--ink); }
+.asp-all [aria-current] { color: var(--red); }
+/* below the tree: on the right, where the button Index was, the one that closes it; on the left the way to the plain
+   page, and there the way back. A browser that shows nothing else does not need that */
+.asp-shut, .js .asp-plain {
+  position: absolute;
+  right: calc(18px * var(--s));
+  bottom: 0;
+  padding: 1.12em .92em 1.2em;
+  font-size: clamp(13px, min(.9vw, 1.44vh), 20px);
+  line-height: 1.1;
+}
+html:not(.js) .asp-shut { display: none; }
+.asp-plain {
+  display: inline-block;
+  margin: -3rem 5vw 3rem;
+  color: var(--soft);
+  text-underline-offset: .28em;
+  text-decoration-thickness: 1px;
+}
+.js .asp-plain { right: auto; left: calc(5vw - .92em); margin: 0; }
+.asp-plain b { font-weight: inherit; }
+.js .asp-plain b, .plain .asp-plain span, html:not(.js, .plain) .asp-plain { display: none; }
 
 /* the star of the name */
-.asp-star { position: fixed; left: 0; top: 0; z-index: 21; width: 20px; height: 60px; margin: -30px 0 0 -10px; pointer-events: none; fill: var(--red); overflow: visible; }
+.js .asp-star:not([style]) { opacity: 0; }          /* the script has not yet said where it stands */
+.asp-star {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 13;
+  width: 20px;
+  height: 60px;
+  margin: -30px 0 0 -10px;
+  pointer-events: none;
+  fill: var(--red);
+  overflow: visible;
+}
 .asp-star path { transform-origin: 10px 30px; animation: twinkle 3.2s ease-in-out infinite; }
 @keyframes twinkle { 50% { transform: scale(.82, .74); } }
 
-/* one scene's name, large and upright, on the red plate */
-.asp-red { background: var(--red); color: var(--paper); }
-.asp-red b { position: absolute; left: 50%; writing-mode: vertical-rl; white-space: nowrap; font-weight: 600; letter-spacing: -.025em; }
-.asp-red .side { bottom: clamp(56px, calc(var(--vh) * 12.4), 112px); transform: translateX(-50%) rotate(180deg); font-size: min(calc(var(--rw1) * .62), calc(var(--vh) * 6.4)); line-height: 1; }
-
-@media (max-width: 719px) and (min-height: 521px), (max-aspect-ratio: 5/6) {
-  .asp-nav { left: 0; padding: 0 4px; clip-path: none; justify-content: space-between; }
-  .asp-nav a { padding: 13px 2px 14px; font-size: clamp(9.5px, calc(var(--vw) * 2.85), 12px); letter-spacing: -.02em; flex: 1; text-align: center; }
-  .asp-tag { display: none; }
+@media (max-width: 599px), (max-width: 719px) and (min-height: 521px), (max-aspect-ratio: 5/6) {
+  .asp-nav {
+    left: 0;
+    padding: 0 9px;
+    justify-content: space-between;
+    font: 450 clamp(10px, 3.25vw, 17px)/1.1 var(--read);
+  }
+  .asp-nav a { padding: 15px clamp(2px, .95vw, 14px) 16px; letter-spacing: -.005em; }
+  .asp-more { margin: 0; }
+  .asp-links { display: contents; }
+  .asp-nav > *, .asp-links > * { flex: 1 1 auto; justify-content: center; text-align: center; }
+  .asp-more::before { display: none; }
+  .asp-index-in { padding: 26px 20px 110px; }
+  .js .asp-plain { left: calc(20px - .92em); }
 }
 
-/* going from one page to another: whatever stands still on both stays, the rest fades. Browsers without this simply change the page */
+/* without a script the list of scenes is the end of the text */
+html:not(.js) :is(.asp-nav, .asp-links) { position: static; flex-wrap: wrap; }
+html:not(.js) .asp-nav { margin-top: 2.5rem; padding: 0 calc(5vw - .6em); font-size: 15px; }
+html:not(.js) .asp-links { flex: 0 1 auto; justify-content: flex-start; }
+html:not(.js) .asp-nav a { padding: .5em .6em; }
+
+/* Windows with colours of its own: the drawn letters and the live drawings keep the ground they are made for */
+@media (forced-colors: active) {
+  .asp-s .letters { forced-color-adjust: none; }
+  .asp-corner svg { fill: CanvasText; }
+  .asp-plate canvas { background: #f7f9fc; forced-color-adjust: none; }
+}
+
+/* going from one page to another: whatever stands still on both stays, the rest fades. Browsers without this simply
+   change the page */
 @view-transition { navigation: auto; }
 ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--glide); }
 @media (prefers-reduced-motion: reduce) {

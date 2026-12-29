@@ -1,0 +1,1462 @@
+/* The pages made for reading. The room you came from stays behind the text, almost gone in the light. A line comes
+   down from the name in the corner, words stand beside it, and the live drawing stands beside the words for as long
+   as they are about it.
+   page.js hands over:
+     --left   where the name in the corner begins      --su  its grid unit
+     --s      how large everything is, 1 in a window of 1440 by 900
+     --gone   how far the scene above has gone          --open  how far the door at the end is open, both 0 to 1 */
+:root {
+  --su: clamp(2.7px, 100vw / 460, 4px);
+  --left: 26px;
+  --in: calc(var(--left) + var(--su) * 36 + 26px);
+  --out: clamp(20px, 3.6vw, 90px);
+  --size: max(1rem, clamp(16.5px, 1.21vw, 21px));               /* whoever has set larger letters gets larger ones */
+}
+html { scroll-padding-top: 13vh; background: var(--paper); }
+/* what the Tab key reaches comes up from behind the list of scenes */
+.asp-read :is(a, button, summary, canvas) { scroll-margin-bottom: 110px; }
+:is(.is-dive, .is-gallery) .asp-read :is(a, summary) { scroll-margin-bottom: 210px; }
+body:is(.is-page, .is-read) { overflow-x: clip; }
+/* the light behind the page stands still. A background that is "fixed" would do the same, but not on an iPhone */
+body:is(.is-page, .is-read)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--paper), var(--ground));
+}
+.asp-room {
+  position: fixed;
+  inset: -1% 0 -16%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: calc((.62 - var(--gone, 0) * var(--pale, .36)) * (1 - min(1, var(--open, 0) * 2.6)));
+  /* the words keep it back, and on the right, where the drawings stand, it goes together with the scene */
+  --wall: rgb(0 0 0 / calc(.62 - var(--gone, 0) * .55));
+  -webkit-mask-image: linear-gradient(96deg, #000, rgba(0, 0, 0, .34) 38%, var(--wall) 58%);
+  mask-image: linear-gradient(96deg, #000, rgba(0, 0, 0, .34) 38%, var(--wall) 58%);
+}
+.is-read:not(:has(.asp-plate)) .asp-room { --wall: rgb(0 0 0 / .7); }
+/* behind a text without a scene the painting is so large, and so far to the left, that nothing in it stands under the
+   words. --off: how much of it is outside of the window, in parts of its width (BEHIND in tools/pages.mjs) */
+.is-read .asp-room img {
+  --w: max(133vw, 230vh);
+  position: absolute;
+  max-width: none;
+  width: var(--w);
+  height: auto;
+  left: calc(var(--w) * (var(--off) + var(--more, 0)) * -1);
+  top: calc((100% - var(--w) * .5628) * .4);
+}
+.is-read:not(:has(.asp-lost)) .asp-room img {              /* where it ends on the right, it is only light */
+  -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent);
+  mask-image: linear-gradient(90deg, #000 62%, transparent);
+}
+/* where the text stands in single places, the room comes through between them */
+.is-open .asp-room { --pale: .06; -webkit-mask-image: none; mask-image: none; }
+.asp-room img { display: block; background-size: 100% 100%; }
+/* under a scene it is the very same painting in the very same place: where the stage has it (roomAt in rooms.js).
+   main.js says the same once more in px, and lets the daylight rise */
+.js .is-page .asp-room { inset: 0; container-type: size; --w: max(105cqw, 186.6cqh); --h: calc(var(--w) * .5628); }
+.js .is-page .asp-room img {
+  position: absolute;
+  max-width: none;
+  width: var(--w);
+  height: var(--h);
+  left: calc((100cqw - var(--w)) * var(--x));
+  top: calc((100cqh - var(--h)) * var(--y));
+}
+.js .is-page:not(.is-dive, .is-gallery) .asp { background: none; }
+/* before the stage stands, and as the next room at the end of a page, it is as bright as on the stage: a little less
+   colour, light over all of it, haze behind the words and mist on the floor */
+.js :is(.is-waking .is-page > .asp-room, .is-door .asp-room) {
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.js :is(.is-waking .is-page > .asp-room, .is-door .asp-room) img { filter: saturate(var(--keep)); }
+.js :is(.is-waking .is-page > .asp-room, .is-door .asp-room)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgb(var(--mist) / .97),
+      rgb(var(--mist) / .9) 35px,
+      rgb(var(--mist) / .65) 70px,
+      rgb(var(--mist) / .27) 105px,
+      rgb(var(--mist) / 0) 143px
+    ),
+    var(--haze),
+    linear-gradient(rgb(248 250 254 / var(--air)) 0 0);
+}
+.js.is-waking .is-page .asp { background: none; }
+.is-page .asp-back { transition: opacity .6s; }
+.is-waking:not(.is-awake) .is-page .asp-back { opacity: 0; }
+/* two rooms are dark, and the cabin is in the evening */
+.is-waking .is-warm { background: #5a4544; }
+.is-waking.is-evening .is-page { background: #2b356f; }
+.is-waking :is(.is-warm, .is-dive) :is(.asp, .asp-nav), .is-waking.is-evening :is(.asp, .asp-nav) {
+  --fg: var(--light);
+  --fg-soft: color-mix(in srgb, var(--light) 80%, transparent);
+}
+.is-waking.is-evening .is-page > .asp-room { opacity: 0; }
+.is-waking.is-evening .asp-evening { opacity: 1; }
+/* when the stage is there, Sky and the gallery have no room behind them */
+html:not(.is-waking) :is(.is-dive, .is-gallery) > .asp-room { display: none; }
+/* whoever came through the door has seen the title already */
+.is-through .asp-s.is-first { opacity: 1; visibility: visible; }
+.is-through .asp-s.is-first:not(.is-on) > :not(.asp-title) { visibility: hidden; }
+.is-through .asp-s.is-first .asp-title > .letters path { animation: none !important; }
+.asp.is-lit :is(.asp-s, .asp-evening) {
+  -webkit-mask-image: linear-gradient(#000 var(--dim), transparent var(--lit));
+  mask-image: linear-gradient(#000 var(--dim), transparent var(--lit));
+}
+/* the lines of the tree go up with the page as they are, and its names with them */
+.is-open .asp.is-lit .asp-s { -webkit-mask-image: none; mask-image: none; }
+.asp-trunk { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; }
+.asp-corner {
+  position: fixed;
+  left: var(--left);
+  top: 22px;
+  z-index: 4;
+  width: calc(var(--su) * 36);
+  fill: var(--ink);
+  transition: fill .3s;
+}
+.asp-corner.is-light { fill: var(--light); }
+.asp-corner svg { display: block; width: 100%; overflow: visible; }
+.js .is-page .asp-corner:not(.is-on) { visibility: hidden; }
+.js .asp-nav.is-dusk { --fg: var(--light); }
+/* over the last line of the words above the list of scenes lies the lower edge of the room, see page.js */
+.asp-floor {
+  position: fixed;
+  z-index: 11;
+  inset: auto 0 0;
+  height: calc(var(--nh, 46px) + 48px);
+  background: linear-gradient(var(--paper), var(--ground)) 0 100% / 100% 100vh;
+  -webkit-mask: linear-gradient(transparent, #000 58%) no-repeat;
+  mask: linear-gradient(transparent, #000 58%) no-repeat;
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+.asp-floor.is-on { opacity: 1; }
+
+/* the scene on top, and the way down */
+.js .asp-top { position: relative; isolation: isolate; height: 100vh; height: 100dvh; overflow: clip; }
+.js .asp-top .asp { height: 100%; }
+.asp-down {
+  position: absolute;
+  z-index: 7;
+  left: calc(var(--left) + var(--su) * 9 + 18px);
+  bottom: 0;
+  padding: .9em 0 1.27em;                /* on one line with the list of scenes */
+  font-size: max(12px, .88em);
+  font-weight: 480;
+  line-height: 1.2;
+  text-decoration: none;
+}
+/* who painted her stands in the same row, before the way down */
+.is-page .asp:not(.is-phone) .asp-by {
+  left: calc(var(--left) + var(--su) * 9 + 18px);
+  bottom: 0;
+  padding: .9em 0 1.27em;
+  font-size: max(12px, .88em);
+}
+@media (min-width: 981px) and (min-aspect-ratio: 5/6) { .asp-down:has(+ .asp-by) { margin-left: 15.6em; } }
+@media (max-width: 980px) {
+  .is-page .asp:not(.is-phone) .asp-by { left: auto; right: 26px; bottom: calc(var(--nh) + 6px); padding: 0; }
+}
+/* whoever is on the way down needs no arrow. And the name on the stage makes room for the one in the corner */
+.asp.is-read > :is(.asp-down, .asp-by) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.asp.is-past > .asp-ink { visibility: hidden; }
+.asp-down::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  margin-left: .7em;
+  vertical-align: -3px;
+  background: currentColor;
+  clip-path: polygon(43% 0, 57% 0, 57% 74%, 100% 55%, 100% 68%, 50% 100%, 0 68%, 0 55%, 43% 74%);
+  animation: sink 2.4s ease-in-out infinite;
+}
+@keyframes sink { 50% { translate: 0 4px; } }
+
+/* ---------- a part: a head, its drawing, its text. The drawing stays in the window as long as the text goes on */
+.asp-read { position: relative; z-index: 2; padding-bottom: calc(var(--nh, 46px) + 9vh); overflow-x: clip; }
+.asp-part {
+  display: grid;
+  grid-template: "head plate" auto "text plate" 1fr / minmax(0, 32.5em) minmax(0, 1fr);
+  column-gap: clamp(34px, 4.2vw, 110px);
+  margin: 0 var(--out) 0 var(--in);
+  min-height: 100vh;
+  font-size: var(--size);
+}
+.asp-head { grid-area: head; container-type: inline-size; padding-top: 14vh; }
+.asp-text { grid-area: text; padding-bottom: 13vh; }
+.asp-part > .asp-plate { grid-area: plate; }
+.asp-part.is-plain { grid-template-columns: minmax(0, 38em) minmax(0, 1fr); min-height: 0; }
+.asp-way {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2em 1.1em;
+  font: 480 .8em/1.4 var(--wide);
+  color: var(--soft);
+  margin-bottom: 1.5em;
+}
+.asp-way a { color: var(--ink); text-decoration-color: var(--hair); text-underline-offset: .3em; }
+.asp-head h1, .asp-head h2 { font: inherit; }
+.asp-head .letters { --u: min(calc(8.8px * var(--s)), calc(100cqw / (var(--w) + 1))); stroke-width: .4; }
+/* a name further down writes itself when you get there. page.js says when */
+.letters.is-ahead path { animation: none; stroke-dashoffset: 1; }
+.asp-head .asp-han { font-size: 1.62em; letter-spacing: .3em; margin: 1em 0 0; }
+.asp-name {
+  display: block;
+  font: 470 2.35em/1.12 var(--wide) !important;
+  letter-spacing: -.026em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.asp-lede { font: 430 1.36em/1.42 var(--read); letter-spacing: -.008em; margin-top: 1em; text-wrap: balance; }
+.asp-facts { display: flex; flex-wrap: wrap; gap: .5em 1.9em; margin-top: 1.4em; font: 450 .8em/1.4 var(--wide); }
+.asp-facts dt { display: block; color: var(--soft); font-size: .9em; }
+.asp-facts dd { font-weight: 540; }
+.asp-facts > div { display: block; }
+.asp-facts a { text-decoration-thickness: 1px; text-decoration-color: var(--red); text-underline-offset: .28em; }
+
+/* the scene is as high as the window is right now. When the bars of a phone go away it grows; what it gains, this gap
+   loses, and the text stays where it is */
+.asp-top + .asp-read { display: flow-root; border-top: calc(100lvh - 100dvh) solid transparent; }
+
+/* ---------- the credits: words, and beside some of them what they are about */
+.asp-credit {
+  display: grid;
+  grid-template-columns: minmax(0, 36em) minmax(0, 1fr);
+  column-gap: clamp(34px, 5vw, 130px);
+  align-items: center;
+  margin: 0 var(--out) 0 var(--in);
+  font-size: var(--size);
+}
+.asp-credit + .asp-credit { margin-top: 1.8em; }
+.asp-credit > .asp-words { grid-column: 1; }
+/* her paintings together. Every one has a column with its title, and stands over it */
+.asp-cast { grid-column: 1 / -1; margin: 0 calc(var(--out) * -1) 1.6em 0; overflow: auto hidden; }
+.asp-cast ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: max(880px, 100% - var(--out));
+  container-type: inline-size;
+}
+.asp-cast li { position: relative; padding: 37.4cqw 1.6em 0 0; font: 450 .88em/1.45 var(--wide); }
+.asp-cast img {
+  position: absolute;
+  max-width: none;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqw);
+  width: calc(var(--broad) * 1cqw);
+  height: calc(var(--high) * 1cqw);
+  pointer-events: none;
+  filter: drop-shadow(0 0 9px rgba(247, 250, 255, .95));      /* light between her and the one behind her */
+  transition: opacity .35s;
+}
+.asp-cast .is-front img { z-index: 1; }
+.asp-cast li:is(.is-front, :nth-child(3)) img {
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.asp-cast ol:has(li:is(:hover, :focus-within)) li:not(:is(:hover, :focus-within)) img { opacity: .3; }
+.asp-cast li > a {
+  font: 600 1.4em/1.5 var(--song);
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--red);
+  text-underline-offset: .3em;
+}
+.asp-cast li > a::after { content: ""; position: absolute; z-index: 2; inset: 0; }
+/* the second half of a title is French, and the song face of this site has only Han characters */
+:is(.asp-cast li > a, .asp-chapter h2) [lang=fr] { font: 460 .72em/1.4 var(--wide); letter-spacing: -.01em; }
+.asp-cast li > :is(span, small) { display: block; margin-top: .5em; }
+.asp-cast small { font-size: .92em; color: var(--soft); }
+.asp-cast small a { position: relative; z-index: 3; color: var(--ink); text-decoration-color: var(--hair); }
+/* the instruments of the front page */
+.asp-six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6em 1.8em; max-width: 34em; }
+.asp-six li:nth-child(3n + 2) { translate: 0 1.5em; }
+.asp-six a {
+  position: relative;
+  display: block;
+  text-align: center;
+  font: 480 .82em/1.4 var(--wide);
+  text-decoration: none;
+  transition: color .25s;
+}
+.asp-six a:is(:hover, :focus-visible) { color: var(--red); }
+.asp-six img {
+  display: block;
+  width: 100%;
+  height: 7.6em;
+  margin-bottom: .7em;
+  object-fit: contain;
+  transition: translate .5s var(--glide);
+}
+.asp-six a:is(:hover, :focus-visible) img { translate: 0 -5px; }
+.asp-hands { position: absolute; left: 50%; top: 4.05em; }
+.asp-hands::before, .asp-hands::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -.7px;
+  width: 1.4px;
+  height: 1.9em;
+  background: var(--ink);
+  transform-origin: 50% 100%;
+  rotate: calc(var(--m, 0) * 1turn);
+}
+.asp-hands::before { height: 1.3em; left: -1px; width: 2px; rotate: calc(var(--h, 0) * 1turn); }
+.asp-credit > .asp-plate { max-width: 27em; }
+
+/* the wall in the cabin: empty frames that hang on nails, each with a label. They sway a little, all at once, as the
+   ship does */
+.asp-wall { margin: 9vh var(--out) 0 var(--in); font-size: var(--size); }
+.asp-wall .asp-lede { max-width: 31em; }
+.asp-wall ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2.4em 2em;
+  margin-top: 3em;
+}
+.asp-wall li { margin-top: var(--y); }
+.asp-wall li a { display: block; position: relative; text-align: center; text-decoration: none; }
+.asp-frame {
+  display: block;
+  --a: calc(2.62px * var(--s));
+  width: calc(var(--w) * var(--a));
+  height: calc(var(--h) * var(--a));
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: .6;
+  filter: drop-shadow(7px 11px 3px rgba(40, 52, 110, .3));
+  transform-origin: 50% 0;
+  animation: sway 5.2s ease-in-out infinite alternate;
+}
+.asp-frame path { stroke-dasharray: 1 1; animation: write 1.7s var(--glide) backwards; transition: stroke .25s; }
+.asp-frame .is-fine { stroke: #a87f3a; stroke-width: .42; animation-delay: .5s; }
+.asp-frame .is-glass {
+  stroke: rgba(255, 255, 255, .95);
+  stroke-width: .8;
+  animation-delay: 1s;
+  transition: translate .7s var(--glide);
+}
+.asp-frame .is-nail { fill: #a87f3a; stroke: none; animation: none; transform-box: fill-box; transition: fill .25s; }
+.asp-frame.is-ahead path { animation: none; stroke-dashoffset: 1; }
+@keyframes sway { from { rotate: -.4deg; } to { rotate: .4deg; } }
+.asp-wall a:is(:hover, :focus-visible) .asp-frame { stroke: var(--red); }
+.asp-wall a:is(:hover, :focus-visible) .is-nail { fill: var(--red); }
+.asp-wall a:is(:hover, :focus-visible) .is-glass { translate: -26px 0; }
+/* what hangs in it, in the middle of the glass */
+.asp-wall li :is(b, span, small) { position: absolute; left: 12%; right: 12%; }
+.asp-wall b { bottom: 44%; font: 520 1em/1.32 var(--wide); letter-spacing: -.008em; transition: color .25s; }
+.asp-wall a:is(:hover, :focus-visible) b { color: var(--red); }
+.asp-wall li span { top: calc(56% + .3em); font: 440 .8em/1.4 var(--wide); color: var(--soft); }
+.asp-wall li small { bottom: 11%; font: 440 .72em/1.4 var(--wide); color: var(--soft); }
+.asp-wall li small::after {
+  content: "";
+  display: inline-block;
+  width: .72em;
+  height: .72em;
+  margin-left: .5em;
+  background: currentColor;
+  clip-path: polygon(100% 0, 100% 72%, 86% 72%, 86% 24%, 10% 100%, 0 90%, 76% 14%, 28% 14%, 28% 0);
+}
+
+/* the courses of this term. In a narrow window they hang on the line in two columns, on a tablet in three */
+.asp-dial { font-size: var(--size); }
+.asp-dial-in { margin: 0 var(--out) 0 var(--in); }
+.asp-dial .asp-lede { max-width: 22em; }
+.asp-hours { position: relative; margin: 2.6em 0 3em; }
+.asp-ring, .asp-needle { display: none; }
+.asp-middle { container-type: inline-size; }
+.asp-middle .letters { --u: min(calc(5.4px * var(--s)), calc(var(--room, 100cqw) / (var(--w) + 1))); }
+.asp-middle > span:last-child {
+  display: block;
+  margin-top: 1.5em;
+  font: 450 .8em/1.4 var(--wide);
+  color: var(--soft);
+}
+.asp-hours ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8em 1.2em;
+  margin-top: 2em;
+}
+.asp-hours li { position: relative; }
+.asp-hours li:has(.asp-plate) { --piece: ""; }                    /* the line goes from drawing to drawing */
+.asp-hours li::before, .asp-hours li::after { position: absolute; background: var(--ink); }
+.asp-hours li::before { left: calc(100% - .3em); top: 4.2em; width: 1.8em; height: 1px; }
+.asp-hours li::after { left: 50%; top: calc(100% + .35em); width: 1px; height: 1.1em; }
+@media (max-width: 639px) {
+  .asp-hours li:nth-child(odd):is(:first-child, :nth-last-child(2))::before,
+  .asp-hours li:nth-last-child(n + 3)::after { content: var(--piece, none); }
+}
+@media (min-width: 640px) {
+  .asp-hours ol { grid-template-columns: repeat(3, 1fr); max-width: 780px; }
+  .asp-hours li:not(:nth-child(3n), :last-child)::before,
+  .asp-hours li:not(:nth-child(3n + 2)):nth-last-child(n + 4)::after { content: var(--piece, none); }
+}
+.asp-hours a { display: block; text-decoration: none; text-align: center; }
+.asp-hours a::after { content: ""; position: absolute; inset: 0; }
+.asp-hours b {
+  display: block;
+  margin-top: .5em;
+  font: 500 .92em/1.25 var(--wide);
+  letter-spacing: -.01em;
+  transition: color .25s;
+}
+.asp-hours a:is(:hover, :focus-visible) b { color: var(--red); }
+.asp-hours small { font: 450 .74em/1.4 var(--wide); color: var(--soft); }
+/* it keeps a line free for its years: so small it has none */
+.asp-hours [data-plate="novels"] {
+  margin-bottom: -1.7em;
+}
+/* In a wide one they are the hours of the painted clock behind the page: it comes out again, and while the page
+   goes on all of it stays for a while. --x --y: the place of the room, --cx --cy: the middle of the clock in the
+   painting, --n: how many courses there are, --reach: how far they come out to the left */
+@media screen and (min-width: 1000px) and (min-aspect-ratio: 13/10),
+  screen and (min-width: 1200px) and (min-aspect-ratio: 5/4) {
+  .js .asp-dial { height: 170vh; }
+  .js .asp-dial-in {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    margin: 0;
+    container-type: size;
+    --r: calc(306px * var(--s));
+    /* a drawing is as large as the way to the next one allows, with its name below it. That matters from eight
+       courses on */
+    --d: min(calc(196px * var(--s)), calc(2 * var(--r) * sin(180deg / max(2, var(--n))) - 62px * var(--s)));
+    /* the names stay readable while the clock gets smaller, so there its ring and its star make room for them */
+    --rim: min(163px * var(--s), 190px * var(--s) - 27px);
+    --star: min(19px, 19px * var(--s));
+    --W: max(105cqw, 186.6cqh);
+  }
+  .js .asp-dial-in > * {
+    --left: calc((100cqw - var(--W)) * var(--x) + var(--W) * var(--cx));
+    --top: calc((100cqh - var(--W) * .5628) * var(--y) + var(--W) * .5628 * var(--cy));
+    position: absolute;
+    margin: 0;
+  }
+  .js .asp-dial header {
+    left: var(--in);
+    top: 12vh;
+    width: calc(var(--left) - var(--r) * var(--reach) - var(--d) * .5 - var(--in) - 30px * var(--s));
+  }
+  .js .asp-dial .asp-facts { display: grid; gap: 1em; left: var(--in); bottom: 14vh; }
+  .js .asp-hours { left: var(--left); top: var(--top); width: 0; height: 0; }
+  .js .asp-ring {
+    display: block;
+    position: absolute;
+    inset: calc(var(--rim) * -1);
+    width: calc(var(--rim) * 2);
+    height: calc(var(--rim) * 2);
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+    rotate: -90deg;
+  }
+  .js .asp-ring circle { vector-effect: non-scaling-stroke; }
+  .js .asp-needle {
+    display: block;
+    position: absolute;
+    rotate: calc(var(--turn, 0) * 1turn);
+    transition: rotate 1s cubic-bezier(.4, 1.36, .5, 1);
+  }
+  .js .asp-needle::before, .js .asp-needle::after { content: ""; position: absolute; }
+  .js .asp-needle::before {
+    inset: calc(var(--rim) * -1 - 30px) -30px auto;
+    height: 60px;
+    background: radial-gradient(closest-side, rgba(255, 196, 120, .5), rgba(255, 214, 140, 0));
+  }
+  .js .asp-needle::after {
+    inset: calc((var(--rim) + var(--star)) * -1) calc(var(--star) / -2.9) auto;
+    height: calc(var(--star) * 2);
+    background: var(--red);
+    clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+  }
+  .js .asp-middle {
+    --room: 80cqw;
+    position: absolute;
+    inset: 0 calc(var(--rim) * -1) auto;
+    translate: 0 -50%;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .js .asp-hours ol { display: contents; }
+  .js .asp-hours li {
+    --piece: none;
+    position: absolute;
+    width: var(--d);
+    left: calc(sin(var(--at) * 1turn) * var(--r) - var(--d) / 2);
+    top: calc(cos(var(--at) * 1turn) * var(--r) * -1);
+    translate: 0 calc(-50% - .2em);
+  }
+  /* a name may be wider than its drawing */
+  .js .asp-hours :is(b, small) {
+    display: block;
+    margin-inline: -1.6em;
+  }
+}
+
+/* a live drawing */
+.asp-plate { position: relative; }
+.asp-plate canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity .7s;
+  border-radius: 3px;
+}
+.asp-plate.is-ready canvas { opacity: 1; }
+.asp-plate canvas.is-held { cursor: grabbing; }
+/* a picture of your own in the place of a drawing */
+.asp-plate.is-picture img { display: block; max-width: 100%; max-height: 72vh; width: auto; height: auto; border-radius: 3px; }
+.asp-plate figcaption {
+  font: 440 .78em/1.5 var(--wide);
+  color: var(--soft);
+  margin: 1.1em auto 0;
+  max-width: 46em;
+  text-wrap: balance;
+}
+.asp-plate figcaption i { font-style: normal; color: var(--ink); font-weight: 520; }
+.asp-part > .asp-plate {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 54px;
+  --high: calc(100vh - 78px - 8 * var(--size));                  /* leaves room for the caption and the menu */
+  --across: min(100%, var(--high) * var(--ratio));
+}
+.asp-part > .asp-plate canvas { width: var(--across); margin-inline: auto; flex: none; }
+/* it begins where the words in the corners of the drawing do, see sides() in plates/kit.js */
+.asp-part > .asp-plate figcaption {
+  width: var(--across);
+  max-width: none;
+  padding: 0 max(0px, var(--across) - 46em) 0 0;
+}
+.asp-plate.is-broken { display: none; }
+.js .nojs { display: none; }
+
+/* what a repo is about, as stars. page.js joins them */
+.prose .asp-path {
+  list-style: none;
+  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.1em, 1fr));
+  gap: 1.15em .9em;
+  margin: 2.3em 0 .4em;
+  font: 470 .8em/1.32 var(--wide);
+  overflow-wrap: normal;
+}
+.asp-path li { margin: 0 !important; }
+.asp-path li { position: relative; padding: calc(var(--y) + 26px) 0 0; text-wrap: balance; }
+.asp-path li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: 10px;
+  height: 19px;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+}
+.asp-path li:first-child::before { background: var(--red); }
+.asp-path svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* the repos, as places along the line: a name, a sentence and a large drawing, once on the right and once on the
+   left. Each drawing reaches past the edge of the text, and they stand so close that one begins beside the end of
+   the last. The room comes through between them; behind the words and the drawings lies a little mist */
+.asp-places { --wide: calc(680px * var(--s)); --high: 6.4px; margin-left: var(--in); font-size: var(--size); }
+.asp-places h2 { padding-top: 7vh; container-type: inline-size; }
+.asp-places section ~ section h2 { padding-top: 15vh; }
+.asp-places h2 .letters { --u: min(calc(9.4px * var(--s)), calc(100cqw / (var(--w) + 1))); }
+.asp-place {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(56px * var(--s));
+  margin: calc(var(--wide) * -.045) calc(30px * var(--s)) 0 0;      /* it ends where the list of scenes does */
+}
+/* on the left it begins where the name in the corner ends, so that nothing runs through the name on its way up */
+.asp-place.is-left {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  margin: calc(var(--wide) * -.045) var(--out) 0 calc(-26px - 18px * var(--s));
+}
+.asp-place .asp-words { position: relative; flex: 0 1 27em; container-type: inline-size; }
+.asp-place .asp-plate { flex: 0 0 var(--wide); }
+.asp-place:not(.is-left, .is-far) .asp-plate { margin-left: auto; }
+.asp-place :is(.asp-words, .asp-plate)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4.5em -4em;
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 30%,
+    color-mix(in srgb, var(--paper) 80%, transparent) 66%,
+    transparent
+  );
+  pointer-events: none;
+}
+.asp-place h3 { font: inherit; }
+.asp-place a { text-decoration: none; }
+/* all of it leads to the page, not only the name */
+.asp-place a::after { content: ""; position: absolute; z-index: 1; inset: 0; }
+.asp-place.is-left a::after { left: calc(-1 * var(--wide) - 56px * var(--s)); }
+.asp-place:has(.asp-plate):not(.is-left) a::after { right: calc(-1 * var(--wide) - 56px * var(--s)); }
+.asp-place .letters { --u: min(calc(var(--high) * var(--s)), calc(100cqw / (var(--w) + 1))); transition: color .25s; }
+.asp-place:is(:hover, :focus-within) .letters { color: var(--red); }
+.asp-place .asp-when { margin-top: 1.5em; font: 450 .8em/1.5 var(--wide); color: var(--soft); }
+.asp-place p + p { margin-top: .8em; line-height: 1.55; text-wrap: pretty; }
+.asp-place.is-far { --wide: calc(480px * var(--s)); --high: 5.4px; margin-top: 4vh; }
+/* names without a drawing stand in two columns. The second one hangs lower: its branches pass between the names of
+   the first */
+.asp-bare {
+  --high: 5px;
+  --step: 9.4em;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 4vw;
+  margin: 7vh var(--out) 0 0;
+}
+.asp-bare .asp-place { align-items: flex-start; margin: 0; min-height: calc(var(--step) * 1.72); }
+.asp-bare .asp-place:nth-child(even) { top: var(--step); }
+.asp-bare .asp-place:nth-child(even):last-child { margin-bottom: var(--step); }
+.asp-bare .asp-words { flex-basis: 100%; }
+.asp-bare p { max-width: 27em; }
+
+/* the ship, part by part. First the map; then, in a wide window, flyby.js moves its painting past the words, behind
+   them; otherwise every part stands under its heading, and dissolves at the edges */
+.asp-deck { margin: 0 var(--out) 0 var(--in); max-width: 32.5em; padding-bottom: 9vh; font-size: var(--size); }
+.asp-deck .asp-words { container-type: inline-size; }
+.asp-deck h2 { margin: 0 0 1em; font: inherit; }
+.asp-deck h2 .letters { --u: min(calc(7.6px * var(--s)), calc(100cqw / (var(--w) + 1))); }
+.asp-deck h2 > span:not(.vh) {
+  display: block;
+  margin-top: .95em;
+  font: 480 1.2em/1.3 var(--wide);
+  letter-spacing: -.012em;
+}
+.asp-deck h2 > span:not(.vh)::first-letter { text-transform: uppercase; }
+.asp-deck .prose .asp-hull {
+  --long: calc(var(--k) * 322cqw);
+  --side: linear-gradient(90deg, transparent, #000 18% 84%, transparent);
+  position: relative;
+  container-type: size;
+  aspect-ratio: var(--ratio, 1.2);
+  margin: 1.4em 0;
+  overflow: hidden;
+  -webkit-mask: var(--side), linear-gradient(transparent, #000 12% 88%, transparent);
+  mask: var(--side), linear-gradient(transparent, #000 12% 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.asp-deck .asp-hull img {
+  position: absolute;
+  max-width: none;
+  width: var(--long);
+  left: calc(50cqw - var(--long) * var(--x) / 100);
+  top: calc(50cqh - var(--long) * .48 * var(--y) / 100);
+}
+.asp-flyby { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.asp-flyby > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent var(--from), #000 calc(var(--from) + 150px * var(--s)));
+  mask: linear-gradient(90deg, transparent var(--from), #000 calc(var(--from) + 150px * var(--s)));
+}
+.asp-flyby > div > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.asp-flyby img { display: block; width: auto; height: auto; max-width: none; }
+/* the four engines burn behind it */
+.asp-flyby i {
+  position: absolute;
+  z-index: -1;
+  left: 98.2%;
+  top: 45.6%;
+  width: 10%;
+  height: 28%;
+  transform-origin: 0 50%;
+  background:
+    radial-gradient(100% 9.5% at 0 12%, #fff 8%, rgb(176 208 255 / .92) 30%, rgb(122 160 232 / .42) 62%, transparent),
+    radial-gradient(93% 11% at 7% 39%, #fff 8%, rgb(176 208 255 / .92) 30%, rgb(122 160 232 / .42) 62%, transparent),
+    radial-gradient(94% 11% at 6% 68%, #fff 8%, rgb(176 208 255 / .92) 30%, rgb(122 160 232 / .42) 62%, transparent),
+    radial-gradient(100% 9.5% at 0 91%, #fff 8%, rgb(176 208 255 / .92) 30%, rgb(122 160 232 / .42) 62%, transparent);
+  animation: burn .19s ease-in-out infinite alternate;
+}
+@keyframes burn { from { opacity: .82; } }
+.asp-flyby svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.asp-flyby circle { fill: var(--light); stroke-width: 1.4; }
+@media (max-width: 899px), (max-aspect-ratio: 11/10) {
+  .asp-deck { max-width: 46em; }
+  .asp-deck .prose .asp-hull {
+    --side: linear-gradient(90deg, transparent 5%, #000 22%);
+    margin-inline: calc(var(--in) * -1) calc(var(--out) * -1);
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+  .js .asp-hull { display: none; }
+  .js .asp-deck { min-height: 92vh; }
+  .js .asp-deck:last-child { min-height: 72vh; }
+}
+@media (min-width: 1040px) and (min-aspect-ratio: 11/10) {
+  .asp-part.is-aboard { min-height: 90vh; }
+  .asp-part.is-aboard > .asp-plate { height: 90vh; --high: calc(90vh - 78px - 8 * var(--size)); }
+}
+
+/* a list of posts: a name, what it is about, and close beside it its drawing, asleep until you point at it. Every
+   second one stands further to the right */
+.asp-rows { margin: 0 var(--out) 0 var(--in); font-size: var(--size); }
+.asp-rows > h2 { padding-top: 15vh; margin-bottom: 1em; container-type: inline-size; }
+.asp-rows > h2:first-child { padding-top: 7vh; }
+.asp-rows > h2 .letters { --u: min(calc(9.4px * var(--s)), calc(100cqw / (var(--w) + 1))); }
+.asp-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 24em) minmax(0, 27em);
+  align-items: center;
+  gap: 1.5em 4.6vw;
+  padding: 1.3em 0;
+  text-decoration: none;
+}
+.asp-row:nth-of-type(even) { justify-content: end; }
+.asp-row b {
+  display: block;
+  font: 490 1.62em/1.16 var(--wide);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.asp-row small { display: block; font: 450 .78em/1.5 var(--wide); color: var(--soft); margin-top: .55em; }
+.asp-row span { display: block; margin-top: .7em; line-height: 1.5; text-wrap: pretty; }
+.asp-row .asp-plate canvas { cursor: pointer; pointer-events: none; }
+.asp-row .asp-plate figcaption { display: none; }
+.asp-row:is(:hover, :focus-visible) b {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .22em;
+}
+
+/* where to go next */
+.asp-next { margin: 4vh var(--out) 0 var(--in); font-size: var(--size); container-type: inline-size; }
+.asp-next a { display: block; width: fit-content; max-width: 100%; text-decoration: none; }
+.asp-next small { display: block; font: 470 .8em/1.4 var(--wide); color: var(--soft); margin-bottom: 1.5em; }
+.asp-next .letters { --u: min(calc(6.4px * var(--s)), calc(100cqw / (var(--w) + 1))); transition: color .25s; }
+.asp-next a:is(:hover, :focus-visible) .letters { color: var(--red); }
+/* the door at the end of a page that begins with a scene. It is as high as the window. Its painting stands still, and
+   more and more of it comes out of the floor: page.js says how far it is open (--open, 0 to 1). The title comes up
+   with the page and stops where it stands on its own page */
+.asp-read.has-door { padding-bottom: 0; }
+.js .is-door {
+  --ink: #141a33;
+  --fg: var(--ink);
+  --fg-soft: #4a5575;
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  margin: 24vh 0 0 !important;
+  container-type: normal;
+  color: var(--fg);
+}
+.js .is-door a { position: absolute; inset: 0; width: auto; color: var(--fg); }
+.js .is-door small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.js .is-door:not(.is-near) .asp-room { display: none; }
+.js .is-door.is-near .asp-room {
+  z-index: -1;
+  --edge: calc(100% - var(--open, 0) * 150%);
+  /* it begins and ends so gently that nobody sees an edge in it */
+  --rise: linear-gradient(
+    transparent var(--edge),
+    rgb(0 0 0 / .04) calc(var(--edge) + 7%),
+    rgb(0 0 0 / .16) calc(var(--edge) + 15%),
+    rgb(0 0 0 / .5) calc(var(--edge) + 25%),
+    rgb(0 0 0 / .84) calc(var(--edge) + 35%),
+    rgb(0 0 0 / .96) calc(var(--edge) + 43%),
+    #000 calc(var(--edge) + 50%)
+  );
+  -webkit-mask-image: var(--rise);
+  mask-image: var(--rise);
+}
+/* everything in it stands to the pixel where the next page has it. So nothing jumps when one walks in */
+.js .is-door .asp-s { font-size: clamp(12.5px, calc(13.5px * var(--s)), 20px); }
+.js .is-door .is-phone .asp-s { font-size: clamp(12.5px, calc(13px * var(--s)), 22px); }
+.js .is-door .asp-title { position: sticky; display: flow-root; color: var(--fg); transition: color .4s; }
+.js .is-door .letters { --u: inherit; }
+/* the ring of the Tab key goes round the title, not round the window */
+.js .is-door a:focus-visible { outline: 0; box-shadow: none; }
+.js .is-door a:focus-visible .asp-title { outline: 2px solid var(--focus); outline-offset: 12px; border-radius: 2px; }
+/* home begins with nothing but light. The name is written in it */
+.is-door .asp-room:empty { background: var(--paper); }
+.asp-foot {
+  margin: 11vh var(--out) 0 var(--in);
+  font: 430 12.5px/1.6 var(--wide);
+  color: var(--soft);
+  max-width: 66em;
+  text-wrap: balance;
+}
+.asp-foot a {
+  color: var(--ink);
+  white-space: nowrap;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--hair);
+  text-underline-offset: .28em;
+}
+
+/* ---------- Sky, and the gallery of her paintings: the stage stays where it is, and the chapters go past it */
+.is-dive { background: #22386b !important; }
+.js :is(.is-dive, .is-gallery) .asp-top { position: sticky; top: 0; z-index: 1; }
+:is(.is-dive, .is-gallery) .asp-read { pointer-events: none; }
+:is(.is-dive, .is-gallery) .asp-read { padding-bottom: calc(var(--nh, 46px) + 160px); }
+.is-dive .asp-read, .js .is-gallery :is(.is-late, .asp-next, .asp-foot) {
+  color: var(--light);
+  --ink: var(--light);
+  --fg: var(--light);
+  --soft: #c3d0ea;
+  --fg-soft: #c3d0ea;
+  --hair: rgba(255, 250, 240, .36);
+  --red: #ffb98f;
+}
+/* only the words themselves are in the way of a pointer: the scale and the stars beside them can be reached */
+:is(.is-dive, .is-gallery) .asp-read :is(.asp-words > *, .asp-next a, .asp-foot) { pointer-events: auto; }
+.asp-chapter {
+  margin: 0 10.6vw 0 65vw;
+  padding-bottom: 92vh;
+  font-size: calc(var(--size) * .95);
+  scroll-margin-top: 5vh;
+}
+.asp-chapter .asp-words {
+  position: relative;
+  --up: 70px;
+  --lf: 5vw;
+  --rt: 10.6vw;
+  margin: calc(var(--up) * -1) calc(var(--rt) * -1) calc(var(--up) * -1) calc(var(--lf) * -1);
+  padding: var(--up) var(--rt) var(--up) var(--lf);
+}
+.asp-read .is-soft {
+  --from: -40px;
+  --to: 10px;
+  --end: calc(var(--h) - 98px);
+  --veil: linear-gradient(transparent var(--from), #000 var(--to) calc(var(--end) - 96px), transparent var(--end));
+  -webkit-mask: var(--veil) 0 var(--y, 0) / 100% var(--h) no-repeat;
+  mask: var(--veil) 0 var(--y, 0) / 100% var(--h) no-repeat;
+}
+:is(.asp-chapter .asp-words, .is-dive .asp-foot)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgba(33, 55, 107, .6);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 30% 58%, transparent 81%),
+    linear-gradient(transparent, #000 110px calc(100% - 110px), transparent);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 30% 58%, transparent 81%),
+    linear-gradient(transparent, #000 110px calc(100% - 110px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.asp-chapter h2 {
+  text-wrap: wrap;
+  margin-bottom: .3em !important;
+  font-size: 1.75em !important;
+  font-weight: 460 !important;
+}
+/* a heading breaks between its two names, and not within one of them. What lies on the way has a sentence there */
+.asp-chapter h2 > span { display: inline-block; }
+.is-dive .asp-chapter h2 > span { white-space: nowrap; margin-right: .3em; }
+.is-dive .is-way h2 { font-size: 1.36em !important; }
+.is-dive .is-way h2 > span:first-child { white-space: normal; }
+.is-dive .asp-chapter h2 [lang] { font-size: .82em; }
+.asp-far { font: 450 .86em/1.5 var(--wide); color: var(--soft); }
+.asp-chapter header p { text-wrap: balance; }
+.asp-read .asp-verse {
+  writing-mode: vertical-rl;
+  font: 600 1.9em/1.75 var(--song) !important;
+  letter-spacing: .16em;
+  margin: 0 0 1.4em !important;
+  white-space: nowrap;
+}
+.asp-chapter.is-end { padding-bottom: 30vh; }
+
+.js .is-dive .asp-read { text-shadow: 0 0 9px rgba(24, 42, 92, .75), 0 0 2px rgba(24, 42, 92, .5); }
+.is-dive .asp-read .is-soft { --from: 104px; --to: 170px; }
+/* the ruler stands beside the words here: its names in two short lines, close to the marks */
+.is-dive .asp-chapter { margin-right: 12.6vw; }
+.is-dive .asp-ruler :is(span, i) { display: block; margin: 0; text-align: right; }
+.is-dive .asp-ruler i { font-size: max(var(--least), .8em); line-height: 1.3; }
+.is-dive .asp-chapter:not(.is-end) { padding-bottom: 135vh; }       /* room for the journey to the next step */
+.is-dive .asp-chapter:is(.is-way, :has(+ .is-way)) { padding-bottom: 112vh; }
+/* in a narrower window the words need the room of the English names on the ruler. These come back between two
+   chapters */
+@media (min-width: 720px) and (max-width: 1365px) and (min-aspect-ratio: 5/6) {
+  .is-dive .asp-chapter { margin: 0 max(10.6vw, 118px) 0 calc(65vw + 10px); }
+  .is-dive .asp-ruler i { transition: opacity .35s; }
+  .is-dive.is-over .asp-ruler i { opacity: 0; }
+}
+
+/* without scripts there is no stage and no drawing, only the words */
+html:not(.js) :is(.asp-room, .is-page .asp-corner) { display: none; }
+/* the music machine needs a script, its name does not */
+html:not(.js) .is-page [data-scene=signal] { display: block; }
+html:not(.js) .is-page [data-scene=signal] :is(.asp-pads, .asp-desk, .asp-say) { display: none; }
+html:not(.js) .is-dive {
+  --ink: var(--light);
+  --fg: var(--light);
+  --soft: #c3d0ea;
+  --fg-soft: #c3d0ea;
+  --hair: rgba(255, 250, 240, .36);
+  color: var(--light);
+}
+html:not(.js) .asp-plate:not(.is-picture) :is(canvas, figcaption i) { display: none; }
+html:not(.js) :is(.asp-plate[data-quiet], .is-door .asp-s, .asp-hands) { display: none; }
+/* everything begins at one left edge, also what else goes past the stage on the right */
+html:not(.js) .is-page .asp { margin: 0 0 0 calc(var(--in) - 1.25rem); }
+html:not(.js) :is(.is-dive, .is-gallery) :is(.asp-chapter, .asp-next, .asp-foot) {
+  max-width: 36em;
+  margin: 0 var(--out) 0 var(--in);
+  padding: 0 0 4.5em;
+}
+html:not(.js) :is(.is-dive, .is-gallery) .asp-chapter .asp-words::before { content: none; }
+html:not(.js) .asp-lost { position: absolute; top: 6vh; bottom: auto; }
+html:not(.js) .asp-place { margin: 2.8em 0 0; }
+html:not(.js) .asp-place a::after { content: none; }
+html:not(.js) .asp-hours ol { grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: .5em 1.2em; }
+html:not(.js) .asp-hours li { --piece: none; }
+html:not(.js) .asp-hours a { text-align: left; }
+
+/* nobody lives at this address: she looks for it, too */
+.is-read:has(.asp-lost) .asp-room { opacity: .5; -webkit-mask-image: none; mask-image: none; }
+.asp-lost ~ .asp-foot { color: var(--ink); }
+.asp-lost ~ .asp-part .asp-words, .asp-lost ~ .asp-foot { max-width: 23em; }
+.asp-lost {
+  position: fixed;
+  z-index: 1;
+  left: max(49vw, var(--in) + 26.5em);
+  bottom: 0;
+  height: min(94vh, 64vw);
+  width: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent 97%);
+  mask-image: linear-gradient(#000 70%, transparent 97%);
+}
+
+:is(.is-dive, .is-gallery) :is(.asp-next, .asp-foot) { margin-left: 66vw; margin-right: 9.5vw; }
+.is-dive .asp-foot { position: relative; margin: -20px 0 0 60vw; padding: 60px 10.6vw 60px 5vw; }
+.is-gallery .asp-chapter { margin: 0 5vw 0 65vw; padding-bottom: 110vh; }
+.is-gallery .asp-chapter.is-left { margin: 0 67vw 0 5vw; }
+.is-gallery .asp-chapter .asp-words { --rt: 5vw; transition: opacity .35s; }
+.is-gallery .asp-chapter .asp-words.is-gone { opacity: 0; }
+.is-gallery .asp-chapter .asp-words::before { content: none; }
+.is-gallery .asp-chapter h2 {
+  font: 600 1.5em/1.42 var(--song) !important;
+  letter-spacing: .02em;
+  margin: 0 !important;
+  text-wrap: balance;
+}
+.is-gallery .asp-chapter header p { margin: .5em 0 0; }
+.is-gallery .asp-chapter header .asp-means { font: 440 1.12em/1.4 var(--read); }
+.is-gallery .asp-chapter header .asp-far { margin-bottom: 1.6em; }
+/* her painting as a plain picture, where there is no stage to stand on. It ends as softly as it does there */
+.js .asp-hung { display: none; }
+.asp-hung {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(46em, 100vw - var(--in) - var(--out));
+  max-height: 80vh;
+  margin: 0 0 1.6em;
+  -webkit-mask-image: linear-gradient(#000 84%, transparent);
+  mask-image: linear-gradient(#000 84%, transparent);
+}
+/* the last rooms are dark: the painter's line as light as the rest, and a soft shade behind all of it */
+.js .is-gallery .is-late .asp-far { color: var(--light); }
+.js .is-gallery .is-late .asp-words { text-shadow: 0 0 9px rgba(24, 26, 62, .8), 0 0 3px rgba(24, 26, 62, .5); }
+.js .is-gallery .asp-s .asp-title { left: 65%; top: 26%; width: 24em; }
+.is-gallery .asp-s .asp-title .asp-say { font: 430 1.3em/1.5 var(--read); max-width: 22em; }
+.asp.is-away :is(.asp-s .asp-title, .asp-down) { opacity: 0; visibility: hidden; }
+:is(.is-dive, .is-gallery) .asp-s .asp-title { transition: opacity .35s, visibility .35s; }
+
+/* ---------- running text */
+.prose { font: 410 1em/1.68 var(--read); overflow-wrap: break-word; }
+.prose > :first-child { margin-top: 0; }
+.asp-head + .asp-text > :first-child, .asp-plate + .asp-text > :first-child { margin-top: 1.9em; }
+.prose :is(p, ul, ol, dl, .p, blockquote, figure, .table, .box, .math, details, video) { margin: 0 0 1.12em; }
+.prose p { text-wrap: pretty; }
+.prose :is(h2, h3, h4, h5, h6) {
+  font-family: var(--wide);
+  font-weight: 520;
+  line-height: 1.2;
+  letter-spacing: -.017em;
+  text-wrap: balance;
+  position: relative;
+}
+.prose h2 { font-size: 1.46em; margin: 2.35em 0 .75em; }
+.prose h3 { font-size: 1.12em; margin: 1.95em 0 .65em; }
+.prose :is(h4, h5, h6) { font-size: 1em; margin: 1.6em 0 .5em; }
+.here {
+  position: absolute;
+  left: calc(100% + .3em);
+  left: auto;
+  margin-left: .35em;
+  color: var(--red);
+  text-decoration: none;
+  opacity: 0;
+  font-weight: 400;
+}
+.prose :is(h2, h3, h4):hover .here, .here:focus-visible { opacity: 1; }
+.prose a { text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--red); }
+.prose a:hover { text-decoration-thickness: 2px; }
+a[href*="creativecommons.org/licenses"] { white-space: nowrap; }                         /* CC BY-SA is one word */
+.prose ul { list-style: none; padding-left: 1.35em; }
+.prose ul > li { position: relative; }
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.25em;
+  top: .42em;
+  width: .42em;
+  height: .84em;
+  background: currentColor;
+  opacity: .75;
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+}
+.prose ol { list-style: decimal; padding-left: 1.5em; }
+.prose li { margin: .32em 0; }
+.prose li > :is(ul, ol) { margin: .3em 0; }
+.prose li::marker { color: var(--soft); }
+.prose .task { padding-left: 0; } .prose .task::before { display: none; }
+.task input {
+  appearance: none;
+  width: .82em;
+  height: .82em;
+  margin: 0 .5em 0 -1.3em;
+  vertical-align: -.06em;
+  border: 1.4px solid var(--ink);
+  border-radius: 50%;
+}
+.task input:checked { background: radial-gradient(circle, var(--red) 0 42%, transparent 46%); }
+.prose blockquote {
+  margin: 1.8em 0;
+  padding: .1em 0 .1em 1.3em;
+  border-left: 1.5px solid var(--red);
+  font: 440 1.14em/1.5 var(--read);
+}
+.prose blockquote > :last-child, .box > :last-child { margin-bottom: 0; }
+/* a Chinese name stays in one piece at the end of a line */
+.prose [lang=zh] { font-family: var(--song); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.prose mark {
+  background: linear-gradient(transparent 62%, rgba(255, 205, 120, .6) 62% 94%, transparent 94%);
+  color: inherit;
+}
+.prose hr {
+  width: 12px;
+  height: 44px;
+  margin: 2.8em 0 2.8em 1em;
+  border: 0;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 57% 44%, 100% 50%, 57% 56%, 50% 100%, 43% 56%, 0 50%, 43% 44%);
+}
+.prose :is(img, video) { display: block; max-width: 100%; height: auto; border-radius: 3px; }
+.prose p img { display: inline-block; vertical-align: middle; }
+.prose figcaption { margin: .8em 0 0; font: 440 .78em/1.5 var(--wide); color: var(--soft); }
+.prose kbd {
+  font: 500 .8em/1 var(--wide);
+  padding: .22em .5em .26em;
+  border: 1.2px solid var(--ink);
+  border-radius: 5px;
+}
+.prose sup { line-height: 0; font-size: .72em; }
+.fn a { text-decoration: none; color: var(--red); font-weight: 600; padding: 0 .15em; }
+.footnotes { margin-top: 3em; padding-top: 1.2em; font-size: .88em; }
+.back { text-decoration: none !important; color: var(--red); font-family: var(--mono); }
+/* the rest of a long text, for whoever wants it. The arrow is the same as on the stage and turns round */
+.asp-tale > summary {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  width: fit-content;
+  cursor: pointer;
+  font: 500 .88em/1.5 var(--wide);
+  list-style: none;
+}
+.asp-tale > summary::-webkit-details-marker { display: none; }
+.asp-tale > summary::after {
+  content: "";
+  width: 24px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(0 43%, 82% 43%, 49% 0, 63% 0, 100% 50%, 63% 100%, 49% 100%, 82% 57%, 0 57%);
+  rotate: 90deg;
+  transition: rotate .35s var(--glide);
+}
+.asp-tale[open] > summary { margin-bottom: 1.4em; }
+.asp-tale[open] > summary::after { rotate: -90deg; }
+.asp-tale > summary:is(:hover, :focus-visible)::after { background: var(--red); }
+.asp-sources { font-size: .84em; margin-top: 2em; }
+.asp-sources summary { cursor: pointer; font: 500 .96em/1.5 var(--wide); }
+.asp-sources ul { margin-top: .8em; color: var(--soft); }
+.asp-sources a { color: var(--ink); }
+
+.table { overflow-x: auto; }
+.prose table { border-collapse: collapse; font-size: .9em; line-height: 1.45; min-width: 60%; }
+.prose th { text-align: left; font: 500 .88em/1.35 var(--wide); }
+.prose :is(th, td) { padding: .5em 1.5em .5em 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.prose thead th { border-bottom: 1.5px solid currentColor; }
+
+.box {
+  background: linear-gradient(100deg, rgba(160, 182, 220, .26), rgba(160, 182, 220, 0));
+  padding: 1em 1.2em 1.05em;
+  border-left: 1.5px solid var(--blue);
+}
+.box.tip { border-color: var(--ink); }
+.box.important, .box.warning, .box.caution {
+  border-color: var(--red);
+  background: linear-gradient(100deg, rgba(232, 160, 140, .22), rgba(232, 160, 140, 0));
+}
+.prose .box-title { font: 540 .92em/1.3 var(--wide); margin-bottom: .5em; }
+
+.prose code { font: .86em/1.5 var(--mono); font-variant-ligatures: none; }
+.prose :not(pre) > code { background: rgba(140, 164, 208, .24); padding: .12em .36em; border-radius: 4px; }
+.prose .wrong { outline: 2px solid var(--red); }
+.code { position: relative; }
+.prose .code figcaption { margin: 0 0 .5em; }
+.prose pre {
+  margin: 0;
+  padding: 1em 0 1.05em 1.25em;
+  overflow-x: auto;
+  background: linear-gradient(90deg, rgba(160, 182, 220, .26), rgba(160, 182, 220, .12) 60%, transparent);
+  border-left: 1.5px solid var(--ink);
+  tab-size: 4;
+}
+.prose pre code { font-size: .82em; line-height: 1.62; }
+.code button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: .7em 1em;
+  font: 500 12px/1 var(--wide);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.code:is(:hover, :focus-within) button { opacity: 1; }
+.code .c { color: #59637c; }
+.code .k { color: #a5182a; }
+.code .s { color: #1f46c4; }
+.code .n { color: #7a5313; }
+.code .f { font-weight: 600; }
+.code .ins { background: rgba(80, 130, 230, .18); }
+.code .del { background: rgba(214, 70, 60, .16); }
+
+/* formulas */
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math; font-size: 1.06em; }
+.math { display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; padding: .15em 0 .25em; }
+.math math { flex: 1; font-size: 1.12em; }
+.math .tag { padding-left: 1.4em; }
+mtd { padding: .28em .5em; }
+mtd.r { text-align: right; padding-right: 0; }
+mtd.l { text-align: left; padding-left: 0; }
+.cases mtd.l { padding-left: .1em; padding-right: 1.1em; }
+mtd.gap { padding-left: 2em; }
+.tight mtd { padding: .06em .25em; }
+mtd.bar { border-left: 1px solid; }
+mtr.line mtd { border-top: 1px solid; }
+.closed { border-bottom: 1px solid; }
+mrow.b { font-weight: 700; }
+mrow.it, mi.it { font-style: italic; }
+mrow.tt { font-family: var(--mono); }
+mo.vec { font-size: .7em; }
+mrow.boxed { border: 1px solid; padding: .3em .4em; }
+mrow.cancel {
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - .6px),
+    currentColor calc(50% - .6px) calc(50% + .6px),
+    transparent calc(50% + .6px)
+  );
+}
+
+/* ---------- a window without room for two columns: the drawing goes between the head and the text */
+@media (max-width: 1039px), (max-aspect-ratio: 11/10) {
+  .asp-part { display: block; max-width: 46em; min-height: 0; padding-bottom: 5vh; }
+  .asp-head { padding-top: 13vh; }
+  .asp-part ~ .asp-part .asp-head { padding-top: 7vh; }
+  .asp-part > .asp-plate {
+    position: relative;
+    height: auto;
+    display: block;
+    padding: 0;
+    margin: 2.2em 0 1em;
+    --across: 100%;
+  }
+  .asp-text { padding-bottom: 6vh; }
+  .asp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 19em); }
+  .asp-credit { display: block; }
+  .asp-credit > .asp-words { max-width: 40em; }
+  .asp-credit > :is(.asp-six, .asp-plate) { margin: 1.4em 0 3.4em; }
+}
+@media (max-width: 719px) and (min-height: 521px), (max-aspect-ratio: 5/6) { /* phones */
+  :root { --su: min(2.2px, .5641vw); --left: calc(14px - 9 * var(--su)); --in: 34px; --out: 18px; --size: max(1rem, clamp(16px, 4.2vw, 22px)); }
+  .asp-corner { position: absolute; top: 14px; }
+  /* on a page with a scene the name stands on the right, and only comes with the next room */
+  .js .is-page .asp-corner {
+    visibility: visible;
+    position: fixed;
+    left: auto;
+    right: calc(var(--su) * 15.5);
+    top: 20px;
+    opacity: calc(var(--open, 0) * 5 - 3.8);
+  }
+  .asp-head { padding-top: 92px; }
+  .asp-head .letters { --u: min(calc(7.4px * var(--s)), calc(100cqw / (var(--w) + 1))); }
+  .asp-lede { font-size: 1.22em; }
+  .js .asp-part > .asp-plate { margin-inline: -5px -8px; }
+  .js .asp-part > .asp-plate figcaption { padding: 0 8px 0 5px; }
+  .asp-down { left: 20px; bottom: calc(var(--nh, 46px) + 8px); padding: 6px 0; }
+  [data-first=cabin] .asp-down { left: auto; right: 20px; }          /* on the left the words may need the place */
+  .is-read .asp-room { --more: .08; }                         /* the words begin further to the left */
+  .js .is-page .asp-room img {
+    left: calc((100cqw - var(--w)) * var(--phone-x));
+    top: calc((100cqh - var(--h)) * var(--phone-y));
+  }
+  /* the painting of the cabin ends above the lower edge */
+  html:not(.is-waking) .is-page > :is(.asp-room, .asp-floor) img {
+    -webkit-mask-image: linear-gradient(#000 72%, transparent);
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+  /* the same place as in .is-phone, a moment before the stage knows that it is one */
+  .is-through .asp-s.is-first .asp-title {
+    --u: calc(4.8px * var(--s));
+    left: 20px;
+    right: 20px;
+    top: 24px;
+    bottom: auto;
+    width: auto;
+  }
+  .is-through [data-scene=models].is-first .asp-title { --u: calc(4.35px * var(--s)); }
+  .is-through .asp-s.is-first .asp-title .asp-han {
+    font-size: calc(17px * var(--s));
+    margin-top: calc(14px * var(--s));
+  }
+  .is-through .asp-s.is-first .asp-title .asp-say { margin-top: 9px; }
+  .js :is(.is-waking .is-page > .asp-room, .is-door .asp-room)::after { --haze: var(--tall); }
+  .asp-places { --wide: calc(100vw - 42px); --high: 5.2px; }
+  .asp-places h2 { padding-top: 26px; }
+  .asp-places h2 .letters { --u: min(calc(7.4px * var(--s)), calc(100cqw / (var(--w) + 1))); }
+  .asp-wall ol { gap: 1.5em; }
+  .asp-wall li { margin-top: 0; }
+  .asp-wall li:nth-child(even) { margin-left: auto; }
+  .asp-frame { --a: min(1.7px, .42vw); }
+  .asp-cast ol { width: 1040px; }
+  .asp-cast li { font-size: .84em; }
+  .asp-six { gap: 1.4em 1em; }
+  .asp-six img { height: 5em; }
+  .asp-hands { top: 2.75em; }
+  .is-open .asp-room { --pale: .2; }
+  .asp-place, .asp-place.is-left { display: block; margin: 7vh 0 0; }
+  .asp-place .asp-words { margin-right: var(--out); }
+  .asp-place .asp-plate { width: var(--wide); margin: 1.6em 0 0 -8px; }
+  .asp-place.is-left a::after, .asp-place:has(.asp-plate):not(.is-left) a::after {
+    inset: 0 0 calc(-1.6em - var(--wide));
+  }
+  .asp-bare { --step: 0px; display: block; margin-right: 0; }
+  .asp-rows > h2 .letters { --u: min(calc(7.4px * var(--s)), calc(100cqw / (var(--w) + 1))); }
+  .asp-row { grid-template-columns: minmax(0, 1fr); gap: 1.2em; padding: 2.4em 0; }
+  .asp-row .asp-plate { margin-right: 8vw; }
+  .prose .asp-path { grid-template-columns: repeat(auto-fill, minmax(7.8em, 1fr)); font-size: .76em; }
+  .asp-floor { height: calc(var(--nh, 46px) + 32px); }
+  .here { display: none; }                     /* it only shows under a mouse, and makes the page wider */
+  .asp-read:has(.asp-lost) { display: flex; flex-direction: column; }
+  .asp-lost { position: static; order: 1; width: 100vw; height: auto; margin-top: -1vh; }
+  html:not(.js) .asp-lost { display: none; }
+  .asp-lost ~ .asp-part { padding-bottom: 0; }
+  .asp-lost ~ .asp-foot { order: 2; margin-top: 0; }
+  .asp-chapter { margin: 0 46px 0 20px; padding-bottom: 105vh; }
+  .asp-chapter .asp-words { --up: 60px; --lf: 20px; --rt: 46px; }
+  .asp-read .is-soft { --from: 66px; --to: 128px; --end: calc(var(--h) - 62px); }
+  .is-gallery .asp-read .is-soft { --from: 38%; --to: 49%; }          /* no word runs over her face */
+  #new-year .is-soft { --from: 47%; --to: 56%; }
+  .is-dive .is-phone .asp-reach {
+    left: 20px;
+    right: auto;
+    top: 30px;
+    bottom: auto;
+    opacity: 0;
+    transition: opacity .35s;
+  }
+  .is-dive .is-phone.is-away .asp-reach { opacity: 1; }
+  .asp-chapter .asp-words::before {
+    -webkit-mask-image: linear-gradient(transparent, #000 80px calc(100% - 80px), transparent);
+    mask-image: linear-gradient(transparent, #000 80px calc(100% - 80px), transparent);
+  }
+  /* here the words of Sky run over the picture. They have no ground of their own: as long as they are there the
+     lights go down, and between two chapters they come up again. page.js says when */
+  .is-dive :is(.asp-chapter .asp-words, .asp-foot)::before { content: none; }
+  .is-dive .asp { background: #22386b; }
+  .is-dive :is(.asp-back, .asp-front, .asp-tags) { transition: opacity .6s; }
+  .is-dive.is-over .asp-back { opacity: .36; }
+  .is-dive.is-over :is(.asp-front, .asp-tags) { opacity: .16; }
+  :is(.is-dive, .is-gallery) :is(.asp-next, .asp-foot) { margin: 0 46px 0 20px; }
+  /* the last words of the gallery stand below her */
+  .is-gallery .asp-read { padding-bottom: calc(var(--nh, 46px) + 84px); }
+  .is-gallery .asp-foot { margin-top: 3.2vh; }
+  .is-dive .asp-foot { margin: 0; padding: 60px 46px 60px 20px; }
+  .is-gallery .asp-chapter, .is-gallery .asp-chapter.is-left { margin: 0 20px; padding-bottom: 118vh; }
+  .is-gallery .asp-chapter .asp-words { --rt: 20px; }
+  .is-gallery .asp-chapter .asp-words::before { content: ""; background: rgba(247, 250, 254, .88); }
+  .is-gallery .asp-chapter.is-late .asp-words::before { background: rgba(48, 38, 54, .84); }
+  .is-gallery :is(.asp, .is-phone) .asp-s .asp-title {
+    top: auto;
+    bottom: calc(var(--nh, 46px) + 46px);
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+}
+/* a small phone: only the arrow, in the corner where no words stand */
+@media (max-width: 719px) and (min-height: 521px) and (max-height: 720px) {
+  .asp-down { left: auto; right: 8px; padding: 10px 12px; font-size: 0; }
+}
+/* a phone on its side: a drawing is as high as the window, and its caption stands beside it */
+@media screen and (max-width: 1039px) and (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .js .asp-part > .asp-plate { display: flex; flex-direction: row; align-items: center; gap: 1.6em; margin-inline: 0; }
+  .asp-part > .asp-plate canvas { flex: none; width: min(64%, (100vh - 84px) * var(--ratio)); margin: 0; }
+  .js .asp-part > .asp-plate figcaption { flex: 1; width: auto; margin: 0; padding: 0; }
+}
+/* on paper: the name, the words and the drawings, in ink */
+@media print {
+  .asp-room, .asp-floor, .asp-trunk, .asp-flyby, .asp-nav, .asp-index, .asp-next, .asp-skip, .here,
+  .code button, .asp-path svg, .asp-plate:not(.is-ready), .asp-top .asp > :not(h1, .is-first),
+  .asp-top .is-first > :not(.asp-title), .asp-top .asp-title > :not(.letters, .asp-han, .asp-say) {
+    display: none !important;
+  }
+  /* of a scene its title is left */
+  .asp-top, .asp-top :is(.asp, .is-first, .asp-title, h1 svg) {
+    display: block !important;
+    position: static !important;
+    width: auto;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0;
+    overflow: visible;
+    opacity: 1;
+    visibility: visible;
+  }
+  .asp-top .asp h1 svg { width: 4cm; margin-bottom: 1cm !important; fill: #141a33; }
+  .asp-top + .asp-read { margin-top: 1cm; }
+  html, body, .is-dive { background: none !important; }
+  body::before { display: none; }
+  .js .asp-corner {
+    position: static;
+    display: block !important;
+    visibility: visible !important;
+    width: 4cm;
+    fill: #141a33;
+  }
+  .asp-part, .js .asp-read .asp-chapter {
+    display: block;
+    margin: 0 !important;
+    padding-bottom: 1cm !important;
+    min-height: 0;
+  }
+  .asp-head { padding-top: 1cm; }
+  .asp-way, .asp-chapter header { break-inside: avoid; break-after: avoid; }
+  .js .asp-hung { display: block; max-width: 100%; max-height: 9cm; break-inside: avoid; }
+  .asp-hung, .asp-cast img { print-color-adjust: exact; }
+  .asp-places, .asp-rows, .asp-wall, .asp-deck, .asp-dial-in, .asp-credit, .asp-cast, .asp-foot {
+    margin-inline: 0 !important;
+  }
+  .asp-row { display: block; }
+  :is(.asp-row, .asp-place) .asp-plate { width: 9cm; margin: .4cm 0 0 !important; }
+  .asp-cast { overflow: visible; }
+  .asp-cast ol { width: 92%; font-size: 9pt; }
+  .asp-hours { margin: 1.2em 0; }
+  .asp-hours ol { grid-template-columns: repeat(3, 1fr); gap: 1em; width: 72%; margin-top: 1em; }
+  .asp-wall ol { gap: 1.6em; padding: 0 2px; }
+  .asp-wall li { width: min-content; }
+  .asp-frame { --a: 1.4px; }
+  /* so small a frame has no room for words. They stand under it */
+  .asp-wall li :is(b, span, small) { position: static; margin-top: .5em; text-align: left; }
+  .asp-wall li small { display: none; }
+  /* on paper nobody can unfold a text */
+  @supports selector(::details-content) {
+    .asp-tale > summary { display: none; }
+    .asp-tale::details-content { content-visibility: visible; }
+  }
+  .asp-hours li:has(.asp-plate) { --piece: none; }
+  .js .asp-deck { min-height: 0; padding-bottom: 1cm; }
+  .js .asp-deck .prose .asp-hull { display: block; width: 9cm; margin-inline: 0; break-inside: avoid; }
+  .asp-read, .asp-text { padding-bottom: 0; }
+  .asp-foot { margin-top: 0; break-before: avoid; }
+  :is(.asp-places, .asp-rows, .asp-wall) ~ .asp-foot { margin-top: 1cm; }
+  .asp-plate, .asp-place, .asp-row, .asp-cast ol, .asp-dial-in, .asp-wall li { break-inside: avoid; }
+  /* on a narrow page the link also lies over the drawing below it. Without one, that would be an empty sheet */
+  .asp-place a::after { content: none !important; }
+  /* letters and nails reach a little above their boxes: without this the tips stay on the page before */
+  .asp-place, .asp-wall li, .asp-deck h2 { padding-top: 6px; }
+  h1, h2, h3, h4 { break-inside: avoid; break-after: avoid; }
+  .asp-part > .asp-plate { position: static; height: auto; display: block; padding: 0; margin: .6cm 0; }
+  .asp-part > .asp-plate canvas { width: 60%; height: auto; }
+  /* Chrome prints a drawing stroke by stroke. A hair of transparency gives it a layer of its own: without that some
+     ways of mixing colours print the words round it four times */
+  .asp-plate.is-ready canvas { opacity: .99; }
+  .asp-read .is-soft { -webkit-mask: none !important; mask: none !important; opacity: 1 !important; }
+  /* no mist and no halo behind words */
+  :is(.asp-chapter, .asp-place) :is(.asp-words, .asp-plate)::before, .asp-foot::before { display: none; }
+  body * { text-shadow: none !important; }
+  :is(.asp-top, .is-dive .asp-read, .is-gallery .asp-read),
+  :is(.asp-top, .is-dive .asp-read, .is-gallery .asp-read) * {
+    color: #141a33 !important;
+  }
+  .letters path, .asp-frame, .asp-frame path {
+    animation: none !important;
+    filter: none;
+    stroke-dashoffset: 0 !important;
+  }
+  .prose { font-size: 10.5pt; }
+  .prose :is(hr, mark), .asp-path li::before { print-color-adjust: exact; }
+}
