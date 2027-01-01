@@ -24,8 +24,8 @@ export const SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];                  // m
 const TILT = 23.44 * RAD;                                            // of the axis of the Earth
 const CODE = /^#?(\d{2,3})((?:\/[.x0-9]{0,16}){5})$/;                // a pattern as text, for links
 // out: what everything goes through. music: what Play has booked, so that Stop can turn it down. desk: where the
-// stroke that is being made goes
-let audio, out, music, desk, noise, grid = [], who = {}, timer = 0, next = 0, step = 0, queue = [];
+// stroke that is being made goes. doubt: the clock may have stopped, see rest()
+let audio, out, music, desk, noise, grid = [], who = {}, timer = 0, next = 0, step = 0, queue = [], doubt = false;
 
 /* The sky of this evening at nine as a pattern. The steps are the ring of the zodiac, once round from the Sun: first what
    shines in the evening, at the end what rises before the Sun. Everybody that one sees without a telescope sounds on the
@@ -117,6 +117,8 @@ export const sound = {
     setTimeout(() => last?.disconnect(), 2500);
     if (navigator.audioSession) navigator.audioSession.type = 'auto';
   },
+  // an iPhone may bring a page back with a clock that stands still for good, and then nothing sounds any more
+  rest() { doubt = !!navigator.audioSession; },
   position() { // where the hand stands, 0 to 16
     const now = heard(), last = queue.findLast(q => q.at <= now);
     return last ? last.step + Math.min(1, (now - last.at) / last.long) : 0;
@@ -141,7 +143,10 @@ function plan() {
 }
 
 function start() {
-  if (audio) return;
+  // the next touch makes a new one. While a finger is drawing it does not count as a touch, and a new clock would not run
+  if (audio && !(doubt && navigator.userActivation?.isActive)) return;
+  audio?.close();
+  doubt = false;
   audio = new (window.AudioContext || window.webkitAudioContext)();
   out = audio.createDynamicsCompressor();
   out.threshold.value = -14;

@@ -46,7 +46,7 @@ const FRAGMENT = `#version 300 es
     m += (vec2(folds(m * 15. + 2.3), folds(m * 15. + 8.1)) - .5) * vec2(.05, .035);
     m.y += (folds(m * vec2(5., 5.) + 1.7) - .5) * .06;
     float band = exp(-m.y * m.y * 150.), core = exp(-m.y * m.y * 900.), fine = folds(m * vec2(58., 83.) + 1.3), cloud = folds(m * vec2(11., 19.) + 3.1) * .7 + fine * .3,
-      lane = smoothstep(.43, .62, folds(m * vec2(13., 34.) + 11.4) * .72 + fine * .28) * exp(-pow(m.y - .008, 2.) * 1500.),
+      lane = smoothstep(.43, .62, folds(m * vec2(13., 34.) + 11.4) * .72 + fine * .28) * exp(-(m.y - .008) * (m.y - .008) * 1500.),
       red = smoothstep(.54, .78, soft(m * vec2(26., 30.) + 5.2) * .66 + fine * .34) * band;
     vec3 light = mix(vec3(.44, .53, .72), vec3(1., .88, .74), core * (.35 + cloud)) * band * (.12 + cloud * cloud * 1.75);
     return light * (1. - lane * .82) + red * vec3(.86, .4, .34) * .34;

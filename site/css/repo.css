@@ -210,14 +210,19 @@
 }
 /* the pen (tools/pen.mjs). --pen: how heavy it is, more on a phone, where a drawing is small. What it draws is not looked for inside of a
    sketch here: a browser takes parts that are used again on the upright sheet (<use>) out of their place and matches them alone */
-.sketch { --pen: 1; --here: var(--ink); --white: var(--lit); }
+.sketch { --pen: 1; --unit: 1px; --here: var(--ink); --white: var(--lit); }
 g.far { --ink: color-mix(in oklab, var(--here) var(--much), var(--ground)); --lit: color-mix(in oklab, var(--white) var(--much), var(--ground)); }
 .sketch, g.far { --tone: color-mix(in oklab, var(--ground) 86%, var(--ink)); --shade: color-mix(in oklab, var(--ground) 64%, var(--ink)); }
 path:is(.hair, .fine, .line, .edge, .ball) { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-path.hair { stroke-width: calc(.75px * var(--pen)); }
-path.fine { stroke-width: calc(1.05px * var(--pen)); }
-path.line { stroke-width: calc(1.5px * var(--pen)); }
-path.edge { stroke-width: calc(2.4px * var(--pen)); }
+path.hair { stroke-width: calc(.75 * var(--unit) * var(--pen)); }
+path.fine { stroke-width: calc(1.05 * var(--unit) * var(--pen)); }
+path.line { stroke-width: calc(1.5 * var(--unit) * var(--pen)); }
+path.edge { stroke-width: calc(2.4 * var(--unit) * var(--pen)); }
+/* on a sheet that is squeezed for a phone the pen is not squeezed with it: its lines are as heavy from side to side as from above to below.
+   (And Chrome loses its graphics over squeezed lines now and then, on many laptops: the whole browser goes blank for a moment.) Such lines
+   are measured outside of the sheet, so here is how large one of its units is, and a little less: upright lines stand closer now */
+.uneven { --held: non-scaling-stroke; --unit: calc(.8 * var(--win) / var(--w)); }
+path:is(.hair, .fine, .line, .edge) { vector-effect: var(--held, none); }
 path.ball.lit { stroke: var(--lit); } path.ball.shade { stroke: var(--shade); }
 path.mist { stroke: color-mix(in oklab, var(--ink) 42%, var(--ground)); }
 path.snow { stroke: var(--lit); }

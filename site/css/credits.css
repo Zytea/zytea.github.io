@@ -24,7 +24,8 @@ main { position: relative; background: var(--night); }
 .opens { position: relative; height: 100svh; min-height: 360px; overflow: clip; }
 .opens h1 { position: absolute; left: calc(var(--stem) + 34px); top: calc(66px + 50 * var(--u)); }
 .opens h1 .title { --k: calc((var(--win) - var(--stem) - 34px - var(--edge)) / var(--tw)); }
-.opens .frame { -webkit-mask-image: linear-gradient(#000 84%, transparent 99.5%); mask-image: linear-gradient(#000 84%, transparent 99.5%); }
+/* she fades out before the opening ends. --seen: how much of her frame is in it, which in a wide window is not all of it */
+.opens .frame { --top: 0px; --seen: min(calc(860 * var(--f)), calc(max(100svh, 360px) - var(--top))); --fades: linear-gradient(#000 calc(.84 * var(--seen)), transparent calc(.995 * var(--seen))); top: var(--top); -webkit-mask-image: var(--fades); mask-image: var(--fades); }
 .opens .her { filter: drop-shadow(0 0 calc(2 * var(--f)) #fdf0d8); }
 .opens .says { position: absolute; left: calc(var(--stem) + 34px); bottom: calc(40 * var(--u)); width: min(calc(690 * var(--u)), 47vw); }
 .opens .says > p { text-wrap: balance; font-size: clamp(1.375rem, min(calc(38 * var(--u)), 6svh), 3.4rem); line-height: 1.22; font-weight: 600; letter-spacing: -.015em; }
@@ -163,11 +164,18 @@ main { position: relative; background: var(--night); }
 
 /* ---------- the last picture. The axis comes down between the two words and ends in the first star, and she stands before them */
 .closes { position: relative; height: 100svh; min-height: 360px; overflow: clip; color: #fff; background: var(--night); }
-.closes .far { --slowly: transparent, #0000000f 6%, #00000037 12%, #00000080 20%, #000000c8 28%, #000000f0 34%, #000 40% 62%, #000000f0 68%, #000000c8 75%, #00000080 83%, #00000037 90%, #0000000f 95%, transparent; -webkit-mask-image: linear-gradient(var(--slowly)); mask-image: linear-gradient(var(--slowly)); }
+/* --deep: how much of the painting lies below the window, when that is wide. In a very wide one it moves up by --up, until her head hides as much of
+   the title as elsewhere, and so her eyes are seen. --over is what then still lies below: the painting dissolves before that, and she with it */
+.closes .frame { --deep: max(0px, calc(860 * var(--f) - max(100svh, 360px))); --up: clamp(0px, .5 * (var(--deep) - 250 * var(--f)), 167 * var(--f) - 66px - 50 * var(--u) - .046 * (var(--win) - 2 * var(--edge))); --over: calc(var(--deep) - var(--up)); top: calc(-1 * var(--up));
+  --all: calc(100% - var(--over)); --fade: max(.3 * var(--all), 38% - .5 * var(--over));
+  --sinks: linear-gradient(#000 calc(var(--all) - var(--fade)), #000000f0 calc(var(--all) - .84 * var(--fade)), #000000c8 calc(var(--all) - .66 * var(--fade)), #00000080 calc(var(--all) - .45 * var(--fade)), #00000037 calc(var(--all) - .26 * var(--fade)), #0000000f calc(var(--all) - .13 * var(--fade)), transparent var(--all)); }
+.closes .far { --comes: transparent, #0000000f 6%, #00000037 12%, #00000080 20%, #000000c8 28%, #000000f0 34%, #000 40%; --slowly: linear-gradient(var(--comes)), var(--sinks); -webkit-mask-image: var(--slowly); -webkit-mask-composite: source-in; mask-image: var(--slowly); mask-composite: intersect; }
 .closes h2 { position: absolute; left: var(--edge); top: calc(66px + 50 * var(--u)); }
 .closes h2 .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
 .closes h2 .title + .title { display: none; }
-.closes .is-front .view { -webkit-mask: var(--her) 0 0 / 100% 100%; mask: var(--her) 0 0 / 100% 100%; }
+/* she before the title. This layer dissolves before its own lower end: further down she is in the painting behind it anyway */
+.closes .is-front .view { --till: min(59%, var(--all)); --hers: linear-gradient(#000 calc(var(--till) - 15%), #000000e6 calc(var(--till) - 12%), #000000b0 calc(var(--till) - 9%), #00000066 calc(var(--till) - 6%), #00000026 calc(var(--till) - 3%), transparent var(--till)), var(--her) 0 0 / 100% 100%;
+  -webkit-mask: var(--hers); -webkit-mask-composite: source-in; mask: var(--hers); mask-composite: intersect; }
 .down { position: absolute; left: calc(50% - 1.15px); top: 0; width: 2.3px; height: calc(66px + 50 * var(--u)); background: #fff; }
 .closes > .star { left: 50%; top: calc(66px + 50 * var(--u)); }
 .closes .tells { position: absolute; left: var(--edge); bottom: 60px; width: 460px; }
@@ -184,10 +192,9 @@ main { position: relative; background: var(--night); }
 /* a telephone that is held level: she stands lower, or she would hide half of the title */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .opens h1, .closes h2 { top: 74px; }
-  .opens .frame { --cx: 740; top: 40px; }
+  .opens .frame { --cx: 740; --top: 40px; }
   .opens .says { bottom: 12px; width: 45vw; }
-  .closes .frame { top: 20px; }
-  .closes .frame:first-child { -webkit-mask-image: linear-gradient(#000 calc(100svh - 150px), transparent calc(100svh - 24px)); mask-image: linear-gradient(#000 calc(100svh - 150px), transparent calc(100svh - 24px)); }
+  .closes .frame { --deep: max(0px, calc(860 * var(--f) + 20px - max(100svh, 360px))); --up: clamp(0px, .5 * (var(--deep) - 250 * var(--f)), 167 * var(--f) - 54px - .046 * (var(--win) - 2 * var(--edge))); top: calc(20px - var(--up)); }
   .down { height: 74px; }
   .closes > .star { top: 74px; }
   .closes .tells { bottom: 14px; }
@@ -248,11 +255,22 @@ main { position: relative; background: var(--night); }
   .closes > .star { top: 84px; }
   .closes .tells { right: var(--edge); bottom: 36px; width: auto; }
 }
+/* a small telephone that is held level: there the title has room for one line only */
+@media (max-width: 699px) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .closes h2 { top: 74px; }
+  .closes h2 .title { display: block; }
+  .closes h2 .title + .title { display: none; }
+  .down { height: 74px; }
+  .closes > .star { top: 74px; }
+  .closes .tells { bottom: 14px; }
+}
 
 /* ---------- with the scroll */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
     .sky { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; -webkit-mask-image: none; mask-image: none; }
+    /* when the bar of a phone's browser has gone away, the sky is higher than what is drawn in it, and the glow of the sun goes on down there */
+    .west:has(.bloom) { --drawn: calc(860 * var(--f)); --all: var(--open) 0 0 / 100% var(--drawn) no-repeat, linear-gradient(#000 0 0) 0 calc(var(--drawn) - 2px) / 100% 100% no-repeat; bottom: calc(100svh - 100lvh); -webkit-mask: var(--all); mask: var(--all); }
     .names::before { background: linear-gradient(#7c7282 30svh, #625c72e0 90svh, #4c4a60d4 calc(100% - 60svh), #4c4a60); }
     .sky .dusk, .sky .sun, .sky .bloom, .opens h1 { animation: linear both; animation-timeline: scroll(root); }
     .sky .dusk { animation-name: reddens; animation-range: 10svh 270svh; }
@@ -318,4 +336,8 @@ main { position: relative; background: var(--night); }
   .sky { position: absolute; height: 100svh; margin: 0; opacity: .3; }
   .is-lit::before { forced-color-adjust: none; }
 }
-@media print { html { background: #fff; } .closes { break-before: page; } }
+@media print {
+  html { background: #fff; }
+  .closes { break-before: page; }
+  .closes .far { --slowly: linear-gradient(var(--comes), #000 62%, #00000080 83%, transparent); }          /* of two masks Chrome brings only one to paper */
+}

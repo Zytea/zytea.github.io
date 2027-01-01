@@ -1,6 +1,6 @@
 /* The page about me: the light under the tree and what becomes of it while the page goes by. The light itself is drawn by shade.js, and
    whatever only fades or moves is in about.css. */
-import { $, $$, chance, clamp, density, mix, ready, smooth } from './draw.js';
+import { $, $$, chance, clamp, density, mix, ready, smooth, softly } from './draw.js';
 import { SLOPES, drawn, folded, numbers, rope, through } from './name.js';
 import { markPath } from './mark.js';
 import { cast, hers, ride, wall } from './shade.js';
@@ -88,6 +88,8 @@ wall(sheet, letters).then(l => {
   root.classList.toggle('is-lit', !!l);
   if (l && still) fitted(sheet, '0px', lay);
   else if (l) watch(stage, shine, { always: true });
+  // a phone may take the light away to save memory: then the Moon goes too, and they get dark ink again
+  if (l && !still) sheet.addEventListener('webglcontextlost', () => { sheet.remove(); root.classList.remove('is-lit'); });
 });
 
 /* ---------- she stands in the same light */
@@ -183,36 +185,36 @@ fitted($('.deep'), '2600px', heaven);
    goes on for the door below it. Red is what lies level, green how much shade it takes, blue how it bulges (shade.js) */
 const car = $('.car'), drive = $('.ride');
 function bodywork() {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), soft = (r, colour, draw) => { x.filter = `blur(${r}px)`; x.fillStyle = colour; x.beginPath(); draw(); x.fill(); x.filter = 'none'; }, shape = (...p) => p.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b));
-  Object.assign(c, { width: 1400, height: 800 });
+  const paper = (width, height) => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d'), x = paper(1400, 800);
+  const shape = (...p) => new Path2D(`M${p.join('L')}Z`), round = (...p) => { const o = new Path2D(); o.ellipse(...p); return o; };
+  const soft = (r, colour, path) => softly(x, r, d => { d.shadowColor = colour; d.fill(path); });
   x.fillStyle = '#00ff80';
   x.fillRect(0, 0, 1400, 800);
   x.globalCompositeOperation = 'lighter';
   // the bonnet, the boot, the brim of her hat
-  soft(44, '#ff0000', () => shape([-160, 160], [150, 190], [60, 380], [290, 500], [-160, 540]));
-  soft(36, '#ff0000', () => shape([1050, 190], [1560, 260], [1560, 400], [1190, 420], [1060, 380]));
+  soft(44, '#ff0000', shape([-160, 160], [150, 190], [60, 380], [290, 500], [-160, 540]));
+  soft(36, '#ff0000', shape([1050, 190], [1560, 260], [1560, 400], [1190, 420], [1060, 380]));
   x.globalCompositeOperation = 'source-over';
   // round things: her hat, and the two edges on which the flank bends away
-  soft(26, '#80ffff', () => x.ellipse(900, 120, 70, 90, -.5, 0, 7));
-  soft(20, '#40ffc0', () => shape([330, 470], [1140, 412], [1440, 396], [1440, 440], [1140, 452], [330, 512]));
-  soft(26, '#00ff48', () => shape([-60, 672], [1460, 610], [1460, 690], [-60, 760]));
+  soft(26, '#80ffff', round(900, 120, 70, 90, -.5, 0, 7));
+  soft(20, '#40ffc0', shape([330, 470], [1140, 412], [1440, 396], [1440, 440], [1140, 452], [330, 512]));
+  soft(26, '#00ff48', shape([-60, 672], [1460, 610], [1460, 690], [-60, 760]));
   // what is written on the door stands in the sun
-  soft(34, '#004c80', () => shape([520, 470], [1010, 440], [1000, 640], [540, 668]));
+  soft(34, '#004c80', shape([520, 470], [1010, 440], [1000, 640], [540, 668]));
   // the glass, her arms and what is dark inside take little shade, and her face takes none
-  soft(9, '#007080', () => shape([350, 62], [470, 62], [404, 250], [300, 450], [110, 425], [80, 330]));
-  soft(14, '#006080', () => shape([440, 225], [700, 225], [760, 180], [900, 200], [1040, 300], [1040, 410], [440, 440]));
-  soft(12, '#000080', () => x.ellipse(805, 215, 62, 72, 0, 0, 7));
+  soft(9, '#007080', shape([350, 62], [470, 62], [404, 250], [300, 450], [110, 425], [80, 330]));
+  soft(14, '#006080', shape([440, 225], [700, 225], [760, 180], [900, 200], [1040, 300], [1040, 410], [440, 440]));
+  soft(12, '#000080', round(805, 215, 62, 72, 0, 0, 7));
   // and outside of the car there is nothing
   x.globalCompositeOperation = 'multiply';
-  const cut = document.createElement('canvas'), y = cut.getContext('2d');
-  Object.assign(cut, { width: 1400, height: 800 });
+  const y = paper(1400, 800);
   y.fillStyle = '#ff00ff';
   y.fillRect(0, 0, 1400, 800);
   y.fillStyle = '#fff';
   y.fill(new Path2D(drive.dataset.car));
   y.fillRect(0, 610, 1400, 190);
-  x.drawImage(cut, 0, 0);
-  return c;
+  x.drawImage(y.canvas, 0, 0);
+  return x.canvas;
 }
 near(drive, '2600px').then(() => ride(drive, bodywork())).then(draw => {
   let before = 0, way = 0;

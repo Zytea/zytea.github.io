@@ -500,6 +500,9 @@ html:not(.js) .how { display: none; }
   .field { width: auto; min-height: 0; margin: 0; padding-top: calc(790 * var(--u)); }
   /* the mask is larger than what it hides, or it would cut off the globe above and the station beside */
   .scene { top: 0; bottom: auto; -webkit-mask: linear-gradient(#000 86.7%, transparent 98.7%) 50% 100% / 300% 150% no-repeat; mask: linear-gradient(#000 86.7%, transparent 98.7%) 50% 100% / 300% 150% no-repeat; -webkit-mask-clip: no-clip; mask-clip: no-clip; }
+  /* Safari takes the word no-clip and cuts it off at the edge of the box all the same. So there the box itself is higher, as in a wide window. What
+     tells Safari from the others is a word of the same kind that it does not take */
+  @supports not (mask-clip: view-box) { .scene { box-sizing: content-box; border-top: 130px solid transparent; margin-top: -130px; --low: linear-gradient(to top, transparent calc(16 * var(--u)), #000 calc(166 * var(--u))); -webkit-mask: var(--low); mask: var(--low); } }
   .first .name { z-index: 12; left: auto; right: var(--edge); top: calc(830 * var(--u)); width: var(--m); height: calc(var(--m) / 2); }
   .falls { display: none; }
   .now::before { left: calc(100% - var(--edge) - var(--m) * .75833); width: calc(var(--m) / 60); height: 120px; }
@@ -542,6 +545,7 @@ html:not(.js) .how { display: none; }
   .field { display: grid; grid-template-columns: 100%; }
   .scene, .side { grid-area: 1 / 1; }
   .scene { position: sticky; top: 0; bottom: auto; }
+  @supports not (mask-clip: view-box) { .scene { top: -130px; } }
   .first .name { top: 62px; }
   .side { margin-top: calc(62px + var(--m) * .455); }
 }

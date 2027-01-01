@@ -8,7 +8,7 @@
      night()      the new map as a night, dark at first, then lit from one place outwards
 
    x, y: the pole on the canvas, turn: how far the sky has turned, in degrees, p: how far the drawing has come, from 0 to 1 */
-import { RAD, TAU, chance, clamp, density, glint, mix, smooth } from './draw.js';
+import { RAD, TAU, chance, clamp, density, glint, mix, smooth, softly } from './draw.js';
 import { northAt } from './north.js';
 import { constellations } from './sky.js';
 import { title } from './type.js';
@@ -63,16 +63,14 @@ function lamp(c, ink, x, y, r) {
   }
   c.drawImage(one, x - r, y - r, 2 * r, 2 * r);
 }
-/* no star shines through a word: what lies behind these boxes is wiped out again. [x, y, w, h, how much]. Only the shadows of the boxes fall on the
-   drawing, they themselves lie far outside: so nothing has an edge, and round a box all fades over nearly twice as many pixels as soft says */
+/* no star shines through a word: what lies behind these boxes is wiped out again. [x, y, w, h, how much]. Nothing gets an edge from it, and round
+   a box all fades over nearly twice as many pixels as soft says */
 function hush(c, boxes = [], soft = 84) {
-  const k = c.getTransform().a, away = 2 * c.canvas.width + 4000, more = soft * .8;
+  const more = soft * .8;
   c.save();
   c.globalCompositeOperation = 'destination-out';
   c.globalAlpha = 1;
-  c.shadowBlur = soft * k;
-  c.shadowOffsetX = away;
-  for (const [x, y, w, h, much = 1] of boxes) { c.shadowColor = `rgba(0,0,0,${much})`; c.fillRect(x - more - away / k, y - more, w + 2 * more, h + 2 * more); }
+  softly(c, soft / 2, d => { for (const [x, y, w, h, much = 1] of boxes) { d.shadowColor = `rgba(0,0,0,${much})`; d.fillRect(x - more, y - more, w + 2 * more, h + 2 * more); } });
   c.restore();
 }
 /* and where single lights stand, none of them is cut in two: a star near a word is not there, nor is a line that would run through one.

@@ -61,7 +61,7 @@ html:not(.js) .age[data-year] { display: none; }
 /* ---------- the stem of the signature, and a light at every year. Under the year stands the name: at the place where one is, and at every other one that somebody
    points at. While somebody writes when they were born, all of them say how old one is in that year instead */
 .years { position: fixed; z-index: 30; left: 0; top: 0; bottom: 0; pointer-events: none; }
-@media (min-width: 1001px) { .years { clip-path: inset(58px -260px 0 -60px); } }                                  /* the stem begins where that of the mark ends */
+@media (min-width: 1001px) { .years { clip-path: inset(58px -100vw 0 -60px); } }                                  /* the stem begins where that of the mark ends */
 .years ol { position: absolute; left: calc(var(--stem) - 22px); top: 50%; translate: 0 -50%; height: calc((var(--rail) - 36px) * 12 / 11); display: flex; flex-direction: column; }
 /* every mark has its own ink, white or dark, by what stands behind it, and carries its own piece of the stem (atlas.js). The first piece begins above the window, the last one ends below it */
 .years li { position: relative; flex: 1; display: flex; align-items: center; color: #121824; --under: #e4e9f0; --light: url(light-steel.svg); --here: url(light-here.svg); transition: color .25s; }
@@ -285,9 +285,10 @@ html:not(.js) .is-trails { background: repeating-radial-gradient(circle, #dbe6ea
 
 /* ---------- no date yet */
 .at-open .hold { background: #232b39; }
-/* the light comes in aslant, at 62.7 degrees. It gets weaker beside itself, and where the words stand it goes out by and by */
-.at-open .frame::after { --quiet: radial-gradient(calc(680 * var(--f)) calc(470 * var(--f)) at calc(1340 * var(--f)) calc(655 * var(--f)), #1b222e 46%, #1b222ee0 58%, #1b222e94 72%, #1b222e3d 86%, #1b222e00); content: ""; position: absolute; inset: 0; background: var(--quiet),
-  linear-gradient(62.7deg, #1b222e00 56%, #1b222e8c 60%, #1b222ee6 64%, #1b222e 70%), linear-gradient(#1b222eb0, transparent 24%, transparent 72%, #1b222e),
+/* the light comes in aslant, at 62.7 degrees. It gets weaker beside itself, and where the words stand it goes out by and by. --seen: how
+   much of the painting is in the window, when that is wide: below, it dissolves before the window ends */
+.at-open .frame::after { --seen: min(100%, calc(var(--high) + var(--up, 0) * var(--f))); --quiet: radial-gradient(calc(680 * var(--f)) calc(470 * var(--f)) at calc(1340 * var(--f)) calc(655 * var(--f)), #1b222e 46%, #1b222ee0 58%, #1b222e94 72%, #1b222e3d 86%, #1b222e00); content: ""; position: absolute; inset: 0; background: var(--quiet),
+  linear-gradient(62.7deg, #1b222e00 56%, #1b222e8c 60%, #1b222ee6 64%, #1b222e 70%), linear-gradient(#1b222eb0, transparent 24%, transparent calc(.72 * var(--seen)), #1b222e calc(.998 * var(--seen))),
   radial-gradient(calc(var(--left) + 40px) calc(600 * var(--f)) at calc(var(--cx, 800) * var(--f) - var(--win) / 2 + 50px) 50%, #1b222ee6 44%, #1b222e00); }
 .at-open .year { --wide: calc(560 * var(--u)); right: var(--edge); top: calc(74px + 40 * var(--u)); }
 .at-open .tells { right: var(--edge); bottom: calc(70 * var(--u)); --broad: 480; }
@@ -591,7 +592,7 @@ html:not(.js) .is-trails { background: repeating-radial-gradient(circle, #dbe6ea
 @media (max-width: 1000px), (max-aspect-ratio: 5/4) {
   .chart { --left: calc(var(--edge) + 48px); }
   .years ol { --rail: 70vh; width: 44px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  .years a, .years a:focus-visible, .years .is-own { min-width: 0; padding: 0; width: 44px; height: 100%; margin: 0; }
+  .years a, .years a:focus-visible, .years .is-own { min-width: 0; padding: 0; width: 44px; height: 100%; margin: 0; -webkit-user-drag: none; }
   .years a::before { top: calc(50% - 1px); }
   .years a::after { top: 50%; }
   /* only the mark under a thumb (rail.js), or the one that somebody points at, says what it is: large, beside the thumb and on a shade */
@@ -875,6 +876,24 @@ html:not(.js) .is-trails { background: repeating-radial-gradient(circle, #dbe6ea
   .passes { translate: calc(752 * var(--f)) calc(306 * var(--f)); }          /* the red star comes out on the other side of the disc, away from the words */
 }
 @media (min-aspect-ratio: 5/4) and (max-height: 559px) and (max-width: 699px) { .chart { --left: var(--edge); } }
+/* a low window of a computer: there the years stand beside the stem, and the words to the right of them */
+@media (min-aspect-ratio: 5/4) and (max-height: 559px) and (min-width: 1001px) {
+  .chart { --left: calc(var(--edge) + 150px); --column: min(56vw - var(--left), 460px); }
+  .at-tonight .hold > .year { margin-top: 160px; }          /* below the dish of the craft */
+  .at-titan { --cx: 530; }          /* her face stays free */
+  .at-record { --column: min(52vw - var(--left), 460px); }          /* and so does the record */
+  .behind-her { --lx: 400; }          /* beside the word Tonight, not on it */
+}
+@media (min-aspect-ratio: 9/4) and (max-height: 559px) and (min-width: 1001px) { .craft { --shrunk: .32; } }
+@media (min-aspect-ratio: 14/5) and (max-height: 559px) and (min-width: 1001px) { .at-tonight { --cx: 690; } }          /* beside the great time, not above it */
+/* where the window is wide the stem stands further in: the rock and the painting of the violin player make room for the years. In the widest ones it would run
+   right through the pictures, so the years are not shown there */
+@media (min-aspect-ratio: 9/4) and (min-width: 1001px) {
+  .rock { left: calc(372 * var(--f)); }
+  .at-lisa { --cx: 800; }
+  .at-lisa :is(.view, .behind-her) { translate: calc(55 * var(--f)) 0; }
+}
+@media (min-aspect-ratio: 29/10) and (min-width: 1001px) { .years { visibility: hidden; } }
 /* a phone lying down, with the bars of its browser: the date says the year, the great one would hang in the fog of the menu and push the last words out of the
    window. What is counted stands in the line that says what it is */
 @media (min-aspect-ratio: 5/4) and (max-height: 375px) {

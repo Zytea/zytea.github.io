@@ -160,7 +160,7 @@ html:not(.js) .here { display: none; }
 /* ---------- the morning. --c: one unit of the field of 1600 on which the car lies: it is always as wide as the window, and longer than high.
    --tall: the car with its door, which is higher than the window: one scrolls down along it.
    Where nothing moves the night gets light behind the trees, and only then comes the car */
-.morning { --c: max(calc(var(--win) / 1600), calc(100svh / 1000)); --tall: calc(1024 * var(--c)); --before: 30svh; --bark: linear-gradient(#6b7682, #8f98a8 var(--before)); position: relative; z-index: 1; margin-top: -2px; background: #e6e3ed; }
+.morning { --c: max(calc(var(--win) / 1600), calc(100svh / 1000)); --tall: max(100lvh, calc(1024 * var(--c))); --before: 30svh; --bark: linear-gradient(#6b7682, #8f98a8 var(--before)); position: relative; z-index: 1; margin-top: -2px; background: #e6e3ed; }
 .morning .from { position: absolute; left: 0; top: var(--before); }
 .morning .still { height: calc(var(--before) + var(--tall)); overflow: clip; }
 .morning .still > .sky { position: absolute; inset: 0; background: linear-gradient(#212a36, #36404d calc(.3 * var(--before)), #8893a3 calc(.86 * var(--before)), #d1d6e2 calc(1.3 * var(--before)), #dbdde7 calc(var(--before) + 34svh), #e6e3ed 80%); }
@@ -254,9 +254,11 @@ details:not([open]) summary svg { rotate: -90deg; }
     :is(.meet, .made, .moon, .space, .morning) { view-timeline-inset: 0px; }
     /* the first three parts lie over each other: she goes while the grid lights up, and the letters fold while the light gets thin.
        In windows from the top: .meet 0 to 1.42, .made .5 to 2.5, .moon 1.9 to 3.98 */
-    .js .stage { position: sticky; top: 0; height: 100svh; }
+    /* as high as the window is when the bar of a phone's browser has gone away, or a pale strip would stay below it */
+    .js .stage { position: sticky; top: 0; height: 100lvh; }
+    .js .stage :is(.wall, .seams) { height: 100lvh; }
     .js :is(.stage, .wall) { -webkit-mask: none; mask: none; }
-    .js .meet { height: 142svh; margin-top: -100svh; }
+    .js .meet { height: 142svh; margin-top: -100lvh; }
     .js .made { height: 200svh; margin-top: -92svh; scroll-margin-top: calc(-36svh - 92px); }
     .js .moon { height: 208svh; margin-top: -60svh; background: none; scroll-margin-top: calc(-38svh - 92px); }
     .js .moon > .trunk, .js .board .name { display: none; }
@@ -314,7 +316,8 @@ details:not([open]) summary svg { rotate: -90deg; }
     .disc.is-turning .print { animation-play-state: running; }
     @keyframes turns { to { rotate: 1turn; } }
     /* the record in front tilts and moves away; its cover goes first, then the grooves, and in the same place lies a galaxy */
-    .js .space .still { position: sticky; inset: 0; overflow: clip; }
+    .js .space .still { position: sticky; inset: 0; height: 100lvh; overflow: clip; }
+    .js .vast { margin-bottom: calc(100lvh - 100svh); }
     .js .space .from { top: calc(100svh + 44px); }
     .js .space .trunk { top: 0; }
     .js .is-last { margin-top: 0; }
@@ -393,7 +396,7 @@ details:not([open]) summary svg { rotate: -90deg; }
   .disc, .ours { --r: calc(var(--td) * var(--g)); left: calc(var(--tx) / 390 * 100% - var(--r) / 2); top: calc(var(--ty) / 844 * 100% - var(--r) / 2); }
   .says { --t: max(calc(5 + 1100 / var(--td)), calc(2700 / var(--td))); rotate: calc(var(--there) * 1deg); }
   .close { --wide: calc(620 * var(--g)); left: calc(-30 * var(--g) - var(--wide) / 2); top: calc(100% + 60 * var(--g) - var(--wide) / 2); }
-  .is-last, .ours { --tx: 195; --ty: 400; --td: 276; --tilted: translate(calc(18 * var(--g)), calc(-168 * var(--g))) perspective(calc(820 * var(--g))) rotate(-24deg) rotateX(59deg) scale(1.145); }
+  .is-last, .ours { --tx: 195; --ty: 400; --td: 276; top: calc(var(--ty) / 844 * 100svh - var(--r) / 2); --tilted: translate(calc(18 * var(--g)), calc(-168 * var(--g))) perspective(calc(820 * var(--g))) rotate(-24deg) rotateX(59deg) scale(1.145); }
   /* the words are as long as they are, so of these records one is measured from above and two from below */
   .records { --long: calc(480px + 380 * var(--g)); height: var(--long); }
   .records .discs { inset: auto 0 0; }
@@ -401,12 +404,12 @@ details:not([open]) summary svg { rotate: -90deg; }
   .records .disc:last-child { left: calc(var(--tx) / 390 * 100% - var(--r) / 2); top: calc(var(--ty) * var(--g) - var(--long) - var(--r) / 2); }
   .love { left: var(--right); right: var(--edge); top: calc(105 * var(--g) + 26px); width: auto; }
   .love p + p { margin-top: 16px; font-size: 1.125rem; }
-  .here { left: calc(50% + 92 * var(--g)); top: calc(400 / 844 * 100% - 150 * var(--g)); }
+  .here { left: calc(50% + 92 * var(--g)); top: calc(400 / 844 * 100svh - 150 * var(--g)); }
   .here i::after { width: calc(42 * var(--g)); top: 7px; left: 8px; transform: rotate(53.13deg); }
   .here span { left: auto; right: calc(-1 * (var(--win) / 2 - 92 * var(--g) - var(--edge))); top: calc(44 * var(--g)); text-align: right; }
   .vast { left: var(--right); right: var(--edge); bottom: calc(18px + 3svh); width: auto; }
   .vast p + p { font-size: 1.125rem; }
-  .morning { --c: min(calc(var(--win) / 640), calc(100svh / 1180)); --tall: max(100svh, calc(850 * var(--c) + 310px)); }
+  .morning { --c: min(calc(var(--win) / 640), calc(100svh / 1180)); --tall: max(100lvh, calc(850 * var(--c) + 310px)); }
   .morning .trunk { height: calc(var(--before) + 40px + 1svh + 322 * var(--c)); }
   .morning .still::after { content: ""; position: absolute; left: calc(var(--trunk) - 1.2px); top: calc(var(--before) + 40px + 1svh + 850 * var(--c)); bottom: 0; width: 2.4px; background: linear-gradient(#8f98a800, #8f98a8 60px); }
   .car { top: calc(var(--before) + 40px + 1svh); left: calc(50% - 850 * var(--c)); }

@@ -551,7 +551,7 @@ document.fonts.ready.then(measure);
 Promise.all([$('.scene img'), her].map(e => e && ready(e))).then(all => all.includes(false) || shine());
 // the tune ends when the page is out of sight: behind another tab, or on the way to another page
 const leave = () => { if (sound.playing) { sound.stop(); state(); } };
-document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else go(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { leave(); sound.rest(); } else go(); });
 addEventListener('pagehide', leave);
 
 // from here on it can be played

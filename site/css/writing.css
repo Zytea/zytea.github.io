@@ -74,7 +74,7 @@
 
 /* ---------- all of them. One flies away from Jupiter, and back at the end (site/js/flight.js). Two things stand still in the window meanwhile: .stage behind, with the sky and its
    stars, and .front with all that moves. --way: how long one flies back at the end */
-.flight { --way: 110svh; --night: #161e2b; --to: #2b3546; --sky: radial-gradient(ellipse 70% 80% at 84% 44%, #3a4861 0, #2f3c5180 46%, #2b374a00), linear-gradient(#2b3749, #1f2939 50%, #171f2d); --day: radial-gradient(ellipse 76% 70% at 40% 108%, #8ea2ba 0, #62748d 36%, #47556b00 84%), linear-gradient(#171f2d, #202a3b 22%, #303c4f 44%, #3a475b 74%, var(--to)); --over: calc(190 * var(--f)); position: relative; isolation: isolate; margin-top: calc(-1 * var(--over)); background: var(--night); }
+.flight { --way: 110svh; --night: #161e2b; --to: #2b3546; --sky: radial-gradient(ellipse 70% 80% at 84% 44%, #3a4861 0, #2f3c5180 46%, #2b374a00), linear-gradient(#2b3749, #1f2939 50%, #171f2d); --day: radial-gradient(ellipse 76% 70% at 40% 108%, #8ea2ba 0, #62748d 36%, #47556b00 84%), linear-gradient(#171f2d, #202a3b 22%, #303c4f 44%, #3a475b 74%, var(--to)); --over: calc(190 * var(--f)); position: relative; isolation: isolate; margin-top: calc(-1 * var(--over)); background: color-mix(in srgb, var(--to) calc(100% * var(--back, 0)), var(--night)); }
 .stage, .front { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
 .behind, .ahead { height: 100svh; overflow: clip; }
 .behind, .flies .ahead { position: sticky; top: 0; }

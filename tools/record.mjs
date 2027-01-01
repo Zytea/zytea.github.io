@@ -58,7 +58,7 @@ export function record(text, unit = 27.5) {
     from: turned(start - unit * .8), to: turned(end + unit * .9),
     svg: `<svg class="far-roll" viewBox="-1150 -372 2300 900"><defs><clipPath id="far-round"><ellipse cy="${n1(rim.cy)}" rx="${n1(rim.rx)}" ry="${n1(rim.ry)}"/></clipPath></defs>
       <g class="orbits">${orbits.map(line).join('')}</g><g class="tunes">${kinds.map(d => `<path d="${d}"/>`).join('')}</g></svg>
-      <svg class="far-roll is-played" viewBox="-1150 -372 2300 900">${['soft', ''].map(c => `<g class="notes ${c}">${word.map((row, i) => `<path d="${row.map(([a, b]) => note(ovals[i], a, b)).join('')}"/>`).join('')}</g>`).join('')}</svg>
+      <svg class="far-roll is-played" viewBox="-1150 -372 2300 900"><defs><filter id="far-soft" filterUnits="userSpaceOnUse" x="-690" y="80" width="1380" height="448" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter></defs>${[' soft" filter="url(#far-soft)', ''].map(c => `<g class="notes${c}">${word.map((row, i) => `<path d="${row.map(([a, b]) => note(ovals[i], a, b)).join('')}"/>`).join('')}</g>`).join('')}</svg>
       <svg class="far-roll" viewBox="-1150 -372 2300 900"><g clip-path="url(#far-round)"><g class="arm"><path d="M14 0H1500"/><path d="M14 0H1500"/></g></g></svg>`
   };
 }

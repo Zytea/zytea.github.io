@@ -280,8 +280,8 @@ function namesIn(box) {
 }
 
 /* The whole sky beyond the planets. box: where the names go
-   draw(back, front, o): o = { z, alpha, words, cx, cy, r, inc, roll, rot, time, ms, w, h, shade(x, y), avoid, mouse, named, short,
-   type, least, on(x, y), tell(name, words) }. words: how much of the names may show. on: whether a place lies within
+   draw(back, front, o): o = { z, alpha, words, cx, cy, r, inc, roll, rot, time, ms, w, h, low, shade(x, y), avoid, mouse, named,
+   short, type, least, on(x, y), tell(name, words) }. words: how much of the names may show. low: where they end, when the picture goes on below them. on: whether a place lies within
    the ring of the page. tell hears what the
    thing at the pointer has to say. words: the same at different lengths, the longest first. short: the disc is
    small. Every name is said in one language only, and there is no room for what a thing has to say: the page writes that
@@ -329,7 +329,7 @@ export function universe(box, tools) {
         );
       });
       back.alpha = front.alpha = 1;
-      names.settle(o);
+      names.settle({ ...o, h: o.low ?? o.h });
     }
   };
 }

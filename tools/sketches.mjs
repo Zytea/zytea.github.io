@@ -21,8 +21,8 @@ import { RAD, TAU, across, along, behind, bend, block, camera, chance, cross, do
 
 const { abs, acos, cos, exp, hypot, log, max, min, round, sin, sqrt } = Math;
 // a part of a drawing, that is a group with a name, once more in another place, k times as large, or k times as broad and l times as high: for
-// the upright sheet. moved() does the same with the places of the words
-const named = (id, svg) => `<g id="${id}">${svg}</g>`, put = (id, x, y, k = 1, l = k) => `<use href="#${id}" transform="translate(${x} ${y})${k === 1 && l === 1 ? '' : ` scale(${k} ${l})`}"/>`, moved = (x, y, k = 1, l = k) => p => [x + p[0] * k, y + p[1] * l];
+// the upright sheet. moved() does the same with the places of the words. "uneven" are those that are squeezed: see the pen in repo.css
+const named = (id, svg) => `<g id="${id}">${svg}</g>`, put = (id, x, y, k = 1, l = k) => `<use href="#${id}"${k === l ? '' : ' class="uneven"'} transform="translate(${x} ${y})${k === 1 && l === 1 ? '' : ` scale(${k} ${l})`}"/>`, moved = (x, y, k = 1, l = k) => p => [x + p[0] * k, y + p[1] * l];
 // the same drawing the other way round: on every second page the one that runs out of the window does so on the right
 const mirrored = s => {
   const turn = svg => svg && `<g transform="matrix(-1 0 0 1 ${s.w} 0)">${svg}</g>`, other = { left: 'right', right: 'left' };

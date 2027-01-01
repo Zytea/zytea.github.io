@@ -25,9 +25,10 @@
 
 /* ---------- first light */
 .end.to-first { --sx: calc(1130 * var(--q)); --unit-of-word: calc((var(--win) - 2 * var(--edge)) / 79.9); }
-.to-first .far-over { inset: calc(-1 * var(--fall)) 0 var(--line); overflow: clip; }
+/* the glow of the Sun reaches higher than a low window: it comes in softly */
+.to-first .far-over { --comes: linear-gradient(transparent, #000 calc(60 * var(--u))); inset: calc(-1 * var(--fall)) 0 var(--line); overflow: clip; -webkit-mask-image: var(--comes); mask-image: var(--comes); }
 .to-first .far-dots { opacity: .5; -webkit-mask-image: linear-gradient(#000 20%, transparent 70%); mask-image: linear-gradient(#000 20%, transparent 70%); }
-.to-first .far-station { width: calc(330 * var(--q)); left: calc(150 * var(--q)); bottom: calc(250 * var(--q)); opacity: .52; }
+.to-first .far-station { width: calc(330 * var(--q)); left: calc(150 * var(--q)); bottom: min(250 * var(--q), 100cqh + var(--fall) - var(--line) - 190 * var(--q)); opacity: .52; }          /* lower, where there is less sky above the water */
 .to-first :is(.far-sun, .far-bloom) { border-radius: 50%; }
 .to-first .far-sun { left: calc(var(--sx) - 250 * var(--q)); bottom: calc(-250 * var(--q)); width: calc(500 * var(--q)); height: calc(500 * var(--q)); background: radial-gradient(circle at 50% 30%, #fffefa 30%, #fef7ea 60%, #fbecd3 90%); box-shadow: 0 0 calc(40 * var(--q)) calc(6 * var(--q)) #fdf0d8b0; }
 .to-first .far-bloom { left: calc(var(--sx) - 760 * var(--q)); bottom: calc(-700 * var(--q)); width: calc(1520 * var(--q)); height: calc(1400 * var(--q)); background: radial-gradient(closest-side, #fff2dd 28%, #fbe7d2aa 44%, #f1dcd055 68%, #f1dcd000); }
@@ -47,7 +48,8 @@
    of it on which the foot of the page begins. The rope and its hook hang --hang units down before, --down when the piece lies, --up at last */
 .end.to-repos { --line: 0px; --foot: 772; --pan: 0px; --least: calc(440 * var(--q)); }
 .to-repos .far-dots { top: calc(-1 * var(--fall)); height: calc(var(--fall) + 46%); opacity: .5; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
-.to-repos .far-clouds { left: calc(-330 * var(--q)); bottom: calc(-190 * var(--q)); width: calc(2380 * var(--q)); max-width: none; opacity: .62; -webkit-mask-image: linear-gradient(transparent 8%, #000 60%, #000 74%, transparent 97%); mask-image: linear-gradient(transparent 8%, #000 60%, #000 74%, transparent 97%); }
+/* in a very wide window the clouds are higher than this part of the page: they begin below its edge */
+.to-repos .far-clouds { --fades: linear-gradient(transparent max(8%, 750 * var(--q) - 100cqh - var(--fall)), #000 60%, #000 74%, transparent 97%); left: calc(-330 * var(--q)); bottom: calc(-190 * var(--q)); width: calc(2380 * var(--q)); max-width: none; opacity: .62; -webkit-mask-image: var(--fades); mask-image: var(--fades); }
 /* the first light: a narrow warm band on the horizon beyond the crane, and the haze round it. --gx --gy: the Sun, in units of the site */
 .far-glow { --gx: 1690; --gy: 430; inset: calc(-1 * var(--fall)) 0 0; --at: calc(var(--pan) + var(--gx) * var(--q)) calc(100cqh + var(--fall) - var(--foot) * var(--q) - var(--clear, 0px) + var(--gy) * var(--q));
   background: radial-gradient(calc(612 * var(--q)) calc(210 * var(--q)) at var(--at), #ffd3a2f0, #ffd9b28c 46%, #ffdfc400), radial-gradient(calc(940 * var(--q)) calc(660 * var(--q)) at var(--at), #fdeee3f0 4%, #f1dfdcb8 24%, #cfc9d984 44%, #9fb0d04a 68%, #8ea3c800);
@@ -87,7 +89,8 @@
 .far-way { fill: none; stroke: #ff5a3c; stroke-width: 2.8; stroke-dasharray: 11 8; }
 .far-hull .far-walks { left: calc(var(--wx) * var(--q)); bottom: calc((857 - var(--wy)) * var(--q)); height: calc(74 * var(--q)); width: auto; max-width: none; translate: -50% 0; filter: brightness(.5) contrast(1.1) saturate(.8); }
 .far-hull .far-here { left: calc(var(--wx) * var(--q)); top: calc(var(--wy) * var(--q)); --light: url(light-here.svg); }
-.to-module .far-clouds { left: calc(-240 * var(--q)); top: calc(-.4 * var(--fall)); width: calc(2080 * var(--q)); max-width: none; opacity: .8; -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 62%, transparent 96%); mask-image: linear-gradient(transparent, #000 34%, #000 62%, transparent 96%); }
+/* --gone: where the clouds have dissolved. In a low window that is beside the last line of the foot, for the page ends there */
+.to-module .far-clouds { --gone: min(96%, calc(100cqh + .4 * var(--fall) + 40px)); --fades: linear-gradient(transparent, #000 34%, #000 calc(var(--gone) - 34%), transparent var(--gone)); left: calc(-240 * var(--q)); top: calc(-.4 * var(--fall)); width: calc(2080 * var(--q)); max-width: none; opacity: .8; -webkit-mask-image: var(--fades); mask-image: var(--fades); }
 .to-module .far-dots { top: calc(-1 * var(--fall)); height: calc(100% + var(--fall)); opacity: .6; -webkit-mask-image: linear-gradient(transparent 20%, #000 60%); mask-image: linear-gradient(transparent 20%, #000 60%); }
 .to-module .next .go { left: auto; right: 0; top: calc(100cqh - 70 * var(--u) - 12px); text-align: right; }
 .to-module.is-turned .next .go { right: auto; left: 0; text-align: left; }
@@ -118,7 +121,8 @@
   --rise: min(290 * var(--q), 100cqh - 84px - var(--line) - 4 * var(--k)); --least: calc(var(--line) + 390 * var(--u));
   --dx: calc(var(--edge) + 21.02 * var(--k) - var(--at) + 47.4 * var(--side) * var(--one)); --dy: calc(var(--rise) - 100 * var(--one)); }
 .to-sky > .far-air { bottom: var(--line); }
-.to-sky .far-night { left: var(--pan); bottom: calc(var(--line) - 160 * var(--p)); width: calc(1600 * var(--p)); }
+/* --over: how much of the night lies above this part of the page, when the window is low: it comes in softly, and is all there above the hills */
+.to-sky .far-night { --over: max(0px, calc(560 * var(--p) + var(--line) - 100cqh - var(--fall))); --comes: linear-gradient(transparent var(--over), #000 min(3 * var(--over), var(--over) + 200 * var(--p))); left: var(--pan); bottom: calc(var(--line) - 160 * var(--p)); width: calc(1600 * var(--p)); -webkit-mask-image: var(--comes); mask-image: var(--comes); }
 .to-sky .far-ridge { left: var(--pan); bottom: calc(var(--line) - 270 * var(--p)); width: calc(1600 * var(--p)); }
 .far-dome { left: calc(var(--at) - 190 * var(--one)); bottom: calc(var(--line) - 19 * var(--one)); width: calc(380 * var(--one)); overflow: visible; transform: scaleX(var(--side)); }
 .far-dome .s { fill: none; stroke: #0b111b; stroke-opacity: .42; stroke-width: .5; }
@@ -131,13 +135,13 @@
 .far-dome .k { fill: none; stroke: #0b111b; stroke-width: .9; }
 .far-dome .e { fill: none; stroke: #ffbe85; stroke-width: 1.1; }
 .far-dome .rim { fill: none; stroke: #c6d3e4; stroke-opacity: .55; stroke-width: .7; }
-.far-laser { left: calc(var(--at) - 47.4 * var(--side) * var(--one)); bottom: calc(var(--line) + 100 * var(--one)); width: hypot(var(--dx), var(--dy)); height: 2px; margin-bottom: -1px; transform-origin: 0 50%; rotate: atan2(-1 * var(--dy), var(--dx)); background: linear-gradient(90deg, #ffd2a6, #ff9a66 40%, #ff8a5ab0); box-shadow: 0 0 9px 1px #ff6a4870; }
+.far-laser { left: calc(var(--at) - 47.4 * var(--side) * var(--one)); bottom: calc(var(--line) + 100 * var(--one)); width: hypot(var(--dx), var(--dy)); height: 2px; margin-bottom: -1px; transform-origin: 0 50%; --laser-x: var(--dx); --laser-y: calc(-1 * var(--dy)); rotate: atan2(var(--laser-y), var(--laser-x)); background: linear-gradient(90deg, #ffd2a6, #ff9a66 40%, #ff8a5ab0); box-shadow: 0 0 9px 1px #ff6a4870; }
 .to-sky .afar .far-guide { left: calc(var(--edge) + 21.02 * var(--k)); top: auto; bottom: calc(var(--line) + var(--rise)); margin: 0 0 calc(var(--s) / -2) calc(var(--s) / -2); --light: url(light-here.svg); }
 .to-sky .far-walks { left: calc(652 * var(--p) + var(--pan)); bottom: calc(var(--line) - 107 * var(--p)); height: calc(116 * var(--q)); width: auto; filter: brightness(.34) contrast(1.05) saturate(.7) drop-shadow(calc(.7 * var(--q)) calc(-.5 * var(--q)) 0 #a9b9cf); }
 .to-sky .next b { bottom: calc(var(--line) + var(--rise)); line-height: 0; }
 .figure-in-the-sky { width: calc(var(--tw) * var(--k)); margin: calc(-1 * var(--k)); fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .figure-in-the-sky g:first-child { stroke: #dfe8f5; stroke-opacity: .82; stroke-width: calc(.055px * var(--fat)); }
-.figure-in-the-sky g + g { stroke-width: calc(.17px * var(--fat)); filter: drop-shadow(0 0 .11px #cfe0ff); }
+.figure-in-the-sky g + g { stroke-width: calc(.17px * var(--fat)); }
 .figure-in-the-sky g + g :nth-child(2) { stroke-width: calc(.25px * var(--fat)); } .figure-in-the-sky g + g :nth-child(3) { stroke-width: calc(.36px * var(--fat)); }
 .to-sky .next .go { bottom: calc(var(--line) + var(--rise) - 38 * var(--u) - 54px); }
 
@@ -194,7 +198,7 @@
 .far-roll { fill: none; stroke-linecap: round; }
 .far-roll .orbits { stroke: #c3d2e8; stroke-opacity: .34; stroke-width: 1.3; }
 .far-roll .tunes { stroke: #b9cae4; stroke-opacity: .72; stroke-width: 7; } .far-roll .tunes :last-child { stroke: #e3f06f; }
-.far-roll .notes { stroke: #fff6e6; stroke-width: 18; } .far-roll .soft { stroke: #ffe2b4; stroke-width: 40; stroke-opacity: .2; filter: blur(9px); }
+.far-roll .notes { stroke: #fff6e6; stroke-width: 18; } .far-roll .soft { stroke: #ffe2b4; stroke-width: 40; stroke-opacity: .2; }
 .far-roll.is-played { -webkit-mask-image: conic-gradient(from 90deg at 50% 41.333%, transparent var(--sweep), #000 calc(var(--sweep) + .8deg)); mask-image: conic-gradient(from 90deg at 50% 41.333%, transparent var(--sweep), #000 calc(var(--sweep) + .8deg)); }
 .far-roll .arm { rotate: var(--sweep); stroke: #f0fa86; stroke-width: 4; stroke-linecap: butt; } .far-roll .arm :first-child { stroke-width: 26; stroke-opacity: .16; }
 .far-haze { left: 50%; bottom: calc(var(--cy) - 330 * var(--q)); width: calc(1700 * var(--q)); height: calc(760 * var(--q)); margin-left: calc(-850 * var(--q)); rotate: -9deg; background: radial-gradient(closest-side, #6d83a566, #4a5d7a33 55%, #3a4a6400); }
@@ -208,7 +212,7 @@
 .to-about > .far-air { bottom: var(--line); }
 /* in a low window the picture hangs higher, so that the wall is light again where the words are */
 .far-wall { inset: calc(-1 * var(--fall)) 0 var(--line); overflow: clip; }
-.far-wall div { right: 0; top: calc(var(--fall) + min(-100 * var(--p), 100cqh - var(--line) - 770 * var(--p))); width: calc(1600 * var(--p)); height: calc(860 * var(--p)); } .far-wall img { left: 0; top: 0; width: 100%; }
+.far-wall div { --hangs: calc(var(--fall) + min(-100 * var(--p), 100cqh - var(--line) - 770 * var(--p))); --over: max(0px, calc(-1 * var(--hangs))); --comes: linear-gradient(transparent var(--over), #000 calc(2.4 * var(--over))); right: 0; top: var(--hangs); width: calc(1600 * var(--p)); height: calc(860 * var(--p)); -webkit-mask-image: var(--comes); mask-image: var(--comes); } .far-wall img { left: 0; top: 0; width: 100%; }
 .far-suns { left: var(--edge); top: var(--top); width: calc(var(--tw) * var(--k)); overflow: visible; fill: none; stroke: #fff6e0; stroke-linecap: round; stroke-width: .62px; stroke-opacity: .7; margin-left: calc(-.7 * var(--k)); filter: blur(.5px) drop-shadow(0 0 calc(.5 * var(--k)) #ffeecb70); }
 .far-suns :nth-child(2) { stroke-width: .84px; stroke-opacity: .6; } .far-suns :nth-child(3) { stroke-width: 1.3px; stroke-opacity: .5; }
 .far-floor { left: 0; right: 0; bottom: 0; height: var(--line); background: linear-gradient(#d3dbd6, #bfcac9); border-top: 1.5px solid #8b9a99; }
@@ -284,7 +288,7 @@
   .end.to-atlas { --q: calc(var(--win) / 1600); --line: calc(388 * var(--q)); --least: calc(var(--line) + 140px); --sx: 1245; --sy: 13; }
   .far-earth.is-wide { display: block; } .far-earth.is-tall { display: none; } .to-atlas .next .go { bottom: calc(var(--line) + 2px); }
   .to-atlas .far-station { left: calc(.46 * var(--win)); }
-  .end.to-sky { --p: calc(var(--win) / 1300); --q: calc(var(--win) / 1240); --line: 74px; --least: calc(var(--line) + 290px); --rise: 150px; --fat: 1.3; }
+  .end.to-sky { --p: calc(var(--win) / 1300); --q: min(calc(var(--win) / 1240), .82px); --line: 74px; --least: calc(var(--line) + 290px); --rise: 150px; --fat: 1.3; }
   .to-sky .next .go { bottom: calc(var(--line) + var(--rise) - 78px); }
   .end.to-writing { --line: calc(345 * var(--p) + 22px); --least: calc(var(--line) + 104px); --jw: calc(.42 * var(--win)); --jy: calc(var(--below) + 26px); }
   .to-writing .next .go { bottom: 4px; }
@@ -372,3 +376,6 @@
 @media (forced-colors: active) { .is-afar b > .vh:only-child { position: static; display: block; width: auto; height: auto; clip-path: none; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.1; } }
 @property --so-far { syntax: '<percentage>'; inherits: false; initial-value: 106%; }
 @property --sweep { syntax: '<angle>'; inherits: true; initial-value: 20deg; }
+/* older Firefox and Safari take only finished lengths into atan2() */
+@property --laser-x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --laser-y { syntax: '<length>'; inherits: true; initial-value: 0px; }

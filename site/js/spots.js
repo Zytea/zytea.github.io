@@ -78,7 +78,7 @@ const LIGHT = `#version 300 es
   vec3 edgeon(vec2 u, float seed, float warm) {
     float x = abs(u.x), ragged = clouds(vec3(u.x * 9., u.y * 40., seed * 9.)), y = u.y - .014 * sin(u.x * 3. + seed * 6.), high = .034 + .03 * exp(-x * 4.),
       disc = exp(-x * 2.7) * exp(-abs(y) / high) * (1. - smoothstep(.6, 1., x)) * (.75 + .6 * ragged), core = 1.7 * exp(-length(vec2(u.x, y * 1.55)) * 13.),
-      lane = exp(-pow((y + .004) / (.009 + .012 * ragged), 2.)) * (1. - smoothstep(.55, .92, x)) * (.55 + .8 * ragged);
+      off = (y + .004) / (.009 + .012 * ragged), lane = exp(-off * off) * (1. - smoothstep(.55, .92, x)) * (.55 + .8 * ragged);
     return (mix(mix(IVORY, OLD, warm), mix(STEEL, IVORY, warm), smoothstep(.1, .7, x)) * disc * 1.7 + mix(IVORY, OLD, warm * .7) * core) * mix(vec3(1.), vec3(.2, .12, .08), clamp(lane, 0., .92));
   }
   // a star that is much nearer than all of this: the mirror of the telescope gives it six long rays and two short ones

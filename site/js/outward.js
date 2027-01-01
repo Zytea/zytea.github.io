@@ -20,7 +20,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia(
   LOG = STEPS.map(s => Math.log10(s.ly)), FROM = Math.log10(MOON), LAST = STEPS.length - 1,
   LIGHTS = STEPS.map(s => ({ night: rgb(s.night), glow: rgb(s.glow) }));
 
-let W = 0, H = 0, high = 0, unit = 1, dpr = 1, edge = 0, body = 0,   // the window; edge: where the ruler is, body: how far the words reach
+let W = 0, H = 0, deep = 0, high = 0, unit = 1, dpr = 1, edge = 0, body = 0,   // the window; deep: how far down its picture goes, edge: where the ruler is, body: how far the words reach
   brief = false,                                                     // in a small ring every name is said in one language only
   type = 1.2,                                                        // how large the names are
   poses = {}, road = [], lean = [], spots = [], rests = [], shots = [], halts = [], stay = 1,
@@ -54,6 +54,7 @@ const OUT = 1.045, BALL = [2, 6], VIEWS = [
 function size() {
   W = stage.clientWidth;
   H = stage.clientHeight;
+  deep = cloth.clientHeight;
   heard = '';
   dpr = density();
   const s = small.matches;
@@ -314,10 +315,10 @@ function draw(now) {
   slow = mix(slow, dt, .05);
   if (drawn > 90 && slow > .034 && dpr > 1) { dpr = Math.max(1, dpr - .5); slow = 0; drawn = 1; }
   // the picture comes out of the words on the left, and goes under the ruler on the right
-  paper.begin(W, H, dpr, small.matches ? [] : [body - 190 * unit, body + 30 * unit, mix(.12, 1, Math.max(way, bye, here)), edge - 30, edge + 40, .3]);
+  paper.begin(W, deep, dpr, small.matches ? [] : [body - 190 * unit, body + 30 * unit, mix(.12, 1, Math.max(way, bye, here)), edge - 30, edge + 40, .3]);
   discs = [];
   const time = calm.matches ? 40 : now / 1000, much = mix(.4, 1, here) * smooth(.9, .15, z) * (1 - shot);
-  if (much > .01) stars(back, { w: W, h: small.matches ? high : H, ms: Date.now(), time, alpha: much });
+  if (much > .01) stars(back, { w: W, h: small.matches ? high : deep, ms: Date.now(), time, alpha: much });
   if (open) {
     // at the end the words go up through the last picture, and that makes room for them
     const low = small.matches ? H + 80 : poses.bye.cy + poses.bye.r, quiet = Math.max(shot, bye ? smooth(low + 9, low - .27 * H, (small.matches ? quote : told).getBoundingClientRect().top) : 0),
@@ -329,7 +330,7 @@ function draw(now) {
     }
     const words = avoid();
     sky.draw(back, front, {
-      ...look, alpha, words: smooth(.35, .05, Math.max(quiet, here)), on: onDisc, time, ms: Date.now() + days * 864e5, w: W, h: H,
+      ...look, alpha, words: smooth(.35, .05, Math.max(quiet, here)), on: onDisc, time, ms: Date.now() + days * 864e5, w: W, h: deep, low: H,
       avoid: words, shade: onHer, mouse, named, apart, short: brief, tell, type, least: 14
     });
   }

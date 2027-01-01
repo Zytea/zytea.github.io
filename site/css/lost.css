@@ -8,6 +8,7 @@
     radial-gradient(74% calc(var(--car-top) + 620 * var(--f)) at 88% 4%, #ffffff 0, #f7f0e4 22%, #f5f2ed 44%, #fff0 82%), linear-gradient(90deg, #8c9db1, #b1becc 46%, #dde3e9); }
 .drive { position: absolute; inset: 0; isolation: isolate; }
 .drive .frame { top: calc(var(--car-top) - 104 * var(--f)); }
+.drive::after { content: ""; position: absolute; inset: auto 0 0; height: calc(60 * var(--f)); background: linear-gradient(#e6e3e300, #e6e3e3); pointer-events: none; }          /* however low the window, the door of the car is gone where the page ends */
 
 /* the trees: their greys become the blue and the light of a bright day, and above they dissolve into the sky */
 .trees { filter: url(#breeze); -webkit-mask: linear-gradient(transparent 1%, #000 38% 56%, transparent 64%); mask: linear-gradient(transparent 1%, #000 38% 56%, transparent 64%); }

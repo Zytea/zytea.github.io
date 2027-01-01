@@ -35,14 +35,15 @@ export function dots(seed, n, w, h) {
 const both = (text, most, weight = .62) => html`<span class="is-long">${titleSvg(text, { weight })}</span><span class="is-high">${titleSvg(text, { weight, most })}</span>`;
 const walker = (site, cls = '') => site.pictures.visitor && picture(site, 'visitor', { cls: `far-walks${cls && ' ' + cls}`, sizes: '70px' });
 
-// a name as a figure of the sky: thin lines, and a star where they meet. The last of them is left out, for the one that is made from the ground
+// a name as a figure of the sky: thin lines, and a star where they meet, with a halo (Safari knows no other filter inside of a drawing). The
+// last of them is left out, for the one that is made from the ground
 function figure(text) {
   const { lines, w, h } = lettering(text, Infinity, () => .9), any = chance(23), sizes = ['', '', ''], had = new Set(), last = lines.at(-1).at(-1).join(' ');
   for (const [x, y] of lines.flat()) {
     const at = x + ' ' + y; if (had.has(at) || at === last) continue;
     had.add(at); const r = any(); sizes[r < .22 ? 2 : r < .6 ? 1 : 0] += `M${at}h0`;
   }
-  return `<svg class="figure-in-the-sky" viewBox="-1 -1 ${+(w + 2).toFixed(2)} ${h + 2}" style="--tw:${+(w + 2).toFixed(2)}" aria-hidden="true"><g>${lines.map((l, i) => `<path pathLength="1" style="--i:${i}" d="M${l.map(p => p.join(' ')).join('L')}"/>`).join('')}</g><g>${sizes.map(d => `<path d="${d}"/>`).join('')}</g></svg>`;
+  return `<svg class="figure-in-the-sky" viewBox="-1 -1 ${+(w + 2).toFixed(2)} ${h + 2}" style="--tw:${+(w + 2).toFixed(2)}" aria-hidden="true"><g>${lines.map((l, i) => `<path pathLength="1" style="--i:${i}" d="M${l.map(p => p.join(' ')).join('L')}"/>`).join('')}</g><g filter="url(#far-halo)">${sizes.map(d => `<path d="${d}"/>`).join('')}</g><filter id="far-halo" filterUnits="userSpaceOnUse" x="-1" y="-1" width="${+(w + 2).toFixed(2)}" height="${h + 2}" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation=".11" flood-color="#cfe0ff"/></filter></svg>`;
 }
 
 // Jupiter and its four large moons as they stand this evening, on their one line
@@ -107,7 +108,8 @@ export const scenes = {
   '/repos/*': (site, how) => aboard(site, how),
   /* ---------- their name, still being built: a crane lets down the last piece of it (tools/girders.mjs) */
   '/repos/': (site, { from }) => ({
-    name: 'repos', ground: '#c3cad6', hers: ['summer', 'visitor'], fall: '32svh', air: [from, '#1b2331', '#263146', '#3a475f', '#5a6882', '#8593ab', '#aebacb', '#c3cad6'],
+    // in a very wide window there is more sky, or the ring and the crane would not have room below the page
+    name: 'repos', ground: '#c3cad6', hers: ['summer', 'visitor'], fall: 'max(32svh, min(242 * var(--q), 682 * var(--q) - 100svh + 150px))', air: [from, '#1b2331', '#263146', '#3a475f', '#5a6882', '#8593ab', '#aebacb', '#c3cad6'],
     back: html`
       ${dots(71, 240, 1600, 760)}
       ${site.pictures.summer && picture(site, 'summer', { cls: 'far-clouds', sizes: '(max-aspect-ratio: 5/4) 220vw, 150vw' })}<i class="far-glow"></i>

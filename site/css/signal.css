@@ -25,10 +25,11 @@
 .stage {
   --q: min(calc(var(--win) / 1600), calc(100svh / 860)); --f: max(calc(var(--win) / 1990), calc(100svh / 860)); --cy: max(calc(440 * var(--q)), calc(377 * var(--f) + 50px));
   --unit: calc(max(.72px, var(--q)));
-  position: relative; z-index: 1; height: 100svh; overflow: clip; isolation: isolate; background: var(--ground); color: #fff; user-select: none; -webkit-user-select: none; forced-color-adjust: none; print-color-adjust: exact;
+  --stage: 100svh; position: relative; z-index: 1; height: var(--stage); overflow: clip; isolation: isolate; background: var(--ground); color: #fff; user-select: none; -webkit-user-select: none; forced-color-adjust: none; print-color-adjust: exact;
 }
 .stage > * { position: absolute; }
-.scene { left: calc(50% - 1006 * var(--f)); top: calc(var(--cy) - 452 * var(--f)); width: calc(2007 * var(--f)); height: calc(861 * var(--f)); isolation: isolate; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); pointer-events: none; }
+/* --ends: in a wide window the painting goes on below the stage, and has dissolved where that ends */
+.scene { --ends: min(97%, calc(var(--stage) - var(--cy) + 452 * var(--f))); --fades: linear-gradient(#000 calc(var(--ends) - 23%), transparent var(--ends)); left: calc(50% - 1006 * var(--f)); top: calc(var(--cy) - 452 * var(--f)); width: calc(2007 * var(--f)); height: calc(861 * var(--f)); isolation: isolate; -webkit-mask-image: var(--fades); mask-image: var(--fades); pointer-events: none; }
 .scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* the light falls on the clock and only a little on her */
 .scene > i { -webkit-mask: var(--her) center / 100% 100% no-repeat; mask: var(--her) center / 100% 100% no-repeat; }
@@ -362,7 +363,7 @@ html:not(.js) .disc canvas { background: repeating-radial-gradient(circle, trans
 }
 /* a phone or a tablet held upright: the orbits are larger than the window, and one looks at them. One plays below, in the table */
 @media (max-width: 699px), (max-width: 859px) and (max-aspect-ratio: 4/5) {
-  .stage { --f: min(calc(var(--win) / 640), calc(100svh / 1150)); --q: calc(.5926 * var(--f)); --cy: max(46svh, min(calc(377 * var(--f) + 184px), 50svh)); --unit: calc(1.7 * var(--q)); height: max(100svh, 640px); }
+  .stage { --f: min(calc(var(--win) / 640), calc(100svh / 1150)); --q: calc(.5926 * var(--f)); --cy: max(46svh, min(calc(377 * var(--f) + 184px), 50svh)); --unit: calc(1.7 * var(--q)); --stage: max(100svh, 640px); }
   .names text { font-size: 44px; }
   .names .wide { display: none; }
   .names .tall { display: inline; }
@@ -391,7 +392,7 @@ html:not(.js) .disc canvas { background: repeating-radial-gradient(circle, trans
 }
 /* a phone on its side */
 @media (max-height: 480px) and (min-aspect-ratio: 5/4) {
-  .stage { --q: calc(100svh / 1230); --f: max(calc(var(--win) / 1950), calc(100svh / 860)); --cy: calc(377 * var(--f) + 56px); --unit: .46px; height: max(100svh, 300px); }
+  .stage { --q: calc(100svh / 1230); --f: max(calc(var(--win) / 1950), calc(100svh / 860)); --cy: calc(377 * var(--f) + 56px); --unit: .46px; --stage: max(100svh, 300px); overflow-y: visible; }          /* the line of the tunes lies close to the edge: its lights shine beyond that */
   .names text { font-size: 48px; }
   .says { top: 66px; }
   .says p { max-width: 12em; margin-top: 10px; font-size: 1rem; }
@@ -456,7 +457,7 @@ html:not(.js) .disc canvas { background: repeating-radial-gradient(circle, trans
 @keyframes goes { to { opacity: 0; } }
 @media print {
   .console, .link, .go:not(a), .show, .bar { display: none; }
-  .stage { height: 640px; }
+  .stage { --stage: 640px; }
 }
 /* somebody's own colours: the instrument keeps its own, or nobody could see which lights are on */
 @media (forced-colors: active) {

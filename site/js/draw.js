@@ -28,7 +28,26 @@ export const take = name => { try { const value = sessionStorage.getItem(name); 
 // how many pixels to draw for each CSS pixel; more than two cannot be seen and costs a lot
 export const density = (most = 2) => Math.min(most, globalThis.devicePixelRatio || 1);
 
-// a star with four points, h high and w wide on each side
+/* Soft shapes on a canvas, as soft as a blur of r units would make them. paint(d) fills them, each in the colour d.shadowColor. Safari knows no
+   blur here, and it makes wide shadows too hard. So the shapes lie beside a small picture, only their shadows fall into it, 4 pixels soft, and
+   it is laid over c enlarged */
+let small;
+export function softly(c, r, paint) {
+  small ??= document.createElement('canvas');
+  const t = c.getTransform(), q = Math.min(1, 4 / (r * t.a)), d = small.getContext('2d');
+  small.width = Math.ceil(c.canvas.width * q) + 4;
+  small.height = Math.ceil(c.canvas.height * q) + 4;
+  const away = 2 * small.width + 1000;
+  d.setTransform(t.a * q, 0, 0, t.d * q, t.e * q + 2 - away, t.f * q + 2);
+  d.shadowOffsetX = away;
+  d.shadowBlur = 2 * r * t.a * q;
+  paint(d);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(small, -2 / q, -2 / q, small.width / q, small.height / q);
+  c.restore();
+}
+
 // a light with eight points, h high on each side: up and down it reaches farthest. A small one has thicker rays, or it would vanish
 export function glint(c, x, y, h, v = h < 7 ? .24 : .13) {
   for (let i = 0; i < 16; i++) {
