@@ -1,8 +1,9 @@
-/* How TCP feels its way. "Here" sends messages through a brass iris to "there", and for every message an answer comes
+/* How TCP feels its way. "Here" sends messages through an iris to "there", and for every message an answer comes
    home in a wide arc. Nobody tells "here" how far the iris is open. It only decides how many messages may be under
    way at the same time, its window, and learns from what comes back. The globe has one line for each of them, so it
    breathes with the window. Around it runs a clock: one turn is one minute, and the hand writes the window onto the
-   rim. The dotted line is what fits at most, a red star a message that got lost.
+   rim, bar by bar. The dotted line is what fits at most, a red star a message that got lost. Messages are white stars,
+   answers small beads; a black bead tells of a gap.
 
    This is a real simulation, message by message, 25 steps a second, the same on every visit:
      the way    the iris lets one message after another through, ROOM of them in the time of one round trip. WAIT can
@@ -17,15 +18,12 @@
 
    To change it: TRIP is the length of a round trip in seconds when nobody waits (longer is calmer), ROOM how far the
    iris is open at first, LEAST and MOST how far it can close and open. */
-import { INK, SOFT, BRASS, RED, BLUE, STEEL, PI, TAU, clamp, mix, sides } from './kit.js';
+import { FACE, HERS, INK, LIGHT, RED, SOFT, PI, TAU, clamp, ink, mix, sides } from './kit.js';
 
 const TRIP = 3, ROOM = 7, WAIT = 3, LEAST = 3, MOST = 14, LINES = 26, STEP = 1 / 25, SPAN = 60, AHEAD = 58, HURRY = 5;
 // OUT: seconds from a shore to the iris, HOME: all the way back. GAP: between two that wait
-const OUT = TRIP * .21, HOME = TRIP * .58, GAP = .055, GOLDEN = PI * (3 - Math.sqrt(5)), DARK = '#7d5f2a';
-const METAL = [
-  '255,252,243', '229,208,166', '212,183,128', '245,234,208', '255,252,243', '236,218,180', '212,183,128',
-  '245,234,208', '255,252,243'
-];      // brass, all the way round
+const OUT = TRIP * .21, HOME = TRIP * .58, GAP = .055, GOLDEN = PI * (3 - Math.sqrt(5)),
+  LEAVES = 11;       // the blades of the iris
 const { cos, sin, abs, floor, round, min, max, hypot, sqrt } = Math;
 const list = (n, f) => Array.from({ length: n }, (_, i) => f(i)),
   ease = (from, to, dt) => from + (to - from) * (1 - Math.exp(-dt * 3));
@@ -148,7 +146,7 @@ function step(s) {
 
 export default {
   ratio: 1.06,
-  label: 'Two small worlds, here and there, with a brass iris between them. Lights go out through the iris, and '
+  label: 'Two small worlds, here and there, with an iris between them. Lights go out through the iris, and '
     + 'their answers come home in wide arcs that form a globe. The globe grows line by line until a light is lost, '
     + 'and then it shrinks to half. A clock around it writes down one minute of this.',
   hint: 'Drag to open or close the iris, or tap a light to lose it',
@@ -172,24 +170,19 @@ export default {
     const R = small ? (h - 30) / 2 : min(h * .472, w * (w < 540 ? .42 : .44)),
       x0 = w / 2,
       y0 = small ? R + 4 : h * .488,
+      fat = small ? .72 : 1,
+      zone = small ? 4.5 : 7,
+      size = small ? 13 : max(13.5, w * .0195),
       B = R * .71,
       tall = R * .0113,
       hand = t / SPAN * TAU - PI / 2,
       on = (r, a) => [x0 + cos(a) * r, y0 + sin(a) * r],
       when = q => q / SPAN * TAU - PI / 2;
-    const fade = (rgb, most) => {
-        const g = c.createConicGradient(hand, x0, y0);
-        [[0, 0], [.045, 0], [.12, .3], [.6, .62], [1, 1]].forEach(([q, v]) => g.addColorStop(
-          q,
-          `rgba(${rgb},${v * most})`
-        ));
-        return g;
-      },
-      stroke = (width, colour) => {
-        c.lineWidth = width;
-        c.strokeStyle = colour;
-        c.stroke();
-      };
+    const stroke = (width, colour) => {
+      c.lineWidth = width;
+      c.strokeStyle = colour;
+      c.stroke();
+    };
 
     // the view. X runs from here to there, and every line of the globe lies in a plane through this axis: it leaves
     // through the iris and comes home on the outside, both times on a part of a circle
@@ -197,8 +190,8 @@ export default {
       [cy, sy, cp, sp, cl, sl] = [.5, .2, -.14].flatMap(a => [cos(a), sin(a)]),
       turn = j => j * GOLDEN + (still ? 0 : time * .05),
       near = p => sin(turn(p.j ?? p)),
-      E = .275,
-      g = .058,
+      E = .35,
+      g = .068,
       open = g * sqrt(s.room) + .008;
     const see = (X, Y, Z) => {
       const x = X * cy + Z * sy, z = Z * cy - X * sy, y = Y * cp - z * sp, f = D * (1 + (z * cp + Y * sp) * .1);
@@ -210,7 +203,7 @@ export default {
       },
       disc = (r, a) => see(0, r * cos(a), r * sin(a)),
       circle = r => list(97, i => disc(r, i / 96 * TAU));
-    const high = q => .3 + .0275 * q,
+    const high = q => .43 + .0225 * q,
       H = high(ease(net.size, net.window, lag)),
       out = (j, x) => bow(min(g * sqrt(j + .6), open * .97), turn(j), x),
       home = (j, u) => bow(H, turn(j), u),
@@ -229,150 +222,176 @@ export default {
       if (d < w * .13) lose(net, p);
     }
 
-    // blue glass, and a rim of brass with sixty seconds on it
-    const glass = c.createRadialGradient(x0, y0, B * .2, x0, y0, B);
-    [[0, 0], [.55, .025], [.85, .08], [1, .17]].forEach(([q, v]) => glass.addColorStop(q, `rgba(43,79,198,${v})`));
-    k.dot(x0, y0, B, glass);
-    const brass = c.createConicGradient(-2.4, x0, y0);
-    METAL.forEach((v, i) => brass.addColorStop(i / (METAL.length - 1), `rgb(${v})`));
-    c.beginPath();
-    c.arc(x0, y0, R, 0, TAU);
-    c.arc(x0, y0, R * .974, 0, TAU, true);
-    c.fillStyle = brass;
-    c.fill();
-    c.beginPath();
-    for (let i = 0; i < 60; i++) {
-      const a = i / 60 * TAU;
-      c.moveTo(...on(R, a));
-      c.lineTo(...on(R * (i % 5 ? .986 : .974), a));
-    }
-    stroke(.7, DARK);
-    k.ring(x0, y0, R, { width: 1.2, colour: DARK });
-    k.ring(x0, y0, R * .974, { width: .7, colour: DARK });
-    for (let i = 1; i <= 6; i++)
-      if (small) k.dot(...on(R * .94, i * PI / 3 - PI / 2), 1.3, DARK);
-      else k.text(String(i * 10), ...on(R * .925, i * PI / 3 - PI / 2), { size: 12, align: 'center', colour: DARK });
+    // the clock: white, with a field for every second on its edge, and circles for 5, 10 and 15 messages
+    k.disc(x0, y0, R, LIGHT, 0);
+    k.zebra(x0, y0, R - zone, R, 30, { turn: -PI / 2, width: 1.2 * fat });
+    k.ring(x0, y0, R, { width: 1.8 * fat });
     c.beginPath();
     for (let v = 5; v <= 15; v += 5) { c.moveTo(x0 + B + v * tall, y0); c.arc(x0, y0, B + v * tall, 0, TAU); }
-    stroke(.5, 'rgba(20,26,51,.16)');
-
-    // one minute: the window grows outwards from the inner ring, and the hand writes
-    const past = [...net.past, [t, net.window, fits]], ridge = past.map(q => on(B + q[1] * tall, when(q[0])));
-    const rubber = c.createRadialGradient(x0, y0, B, x0, y0, B + 13 * tall);
-    rubber.addColorStop(0, 'rgba(0,0,0,.95)');
-    rubber.addColorStop(1, 'rgba(0,0,0,0)');      // the foot of the golden band is rubbed out
-    k.path(ridge);
-    c.arc(x0, y0, B, when(t), when(past[0][0]), true);
-    c.closePath();
-    c.fillStyle = fade('255,200,104', .62);
-    c.fill();
-    c.globalCompositeOperation = 'destination-out';
-    c.fillStyle = rubber;
-    c.fill();
-    c.globalCompositeOperation = 'source-over';
+    stroke(.9 * fat, ink(.36));
     c.beginPath();
-    for (const q of past)
-      if (round(q[0] * 5) % 2 === 0) { c.moveTo(...on(B, when(q[0]))); c.lineTo(...on(B + q[1] * tall, when(q[0]))); }
-    stroke(.6, fade('28,44,104', .6));
-    k.line(past.map(q => on(B + q[2] * tall, when(q[0]))), 1, fade('125,95,42', 1), [1.2, 3.6]);
-    k.line(ridge, 1.4, fade('20,26,51', 1));
-    k.ring(x0, y0, B, { width: 1.1, colour: INK });
-    for (const [q, limit] of net.lost)
-      k.star(
-        ...on(B + limit * tall, when(q)),
-        small ? 5 : 8,
-        `rgba(200,36,43,${clamp((1 - (t - q) / SPAN) * 1.5, 0, 1)})`
-      );
-    const tip = on(B + net.window * tall, hand);
-    k.line([on(B * .985, hand), tip], 1.2, INK);
-    k.glow(...tip, R * .06, '255,206,112', .9);
-    k.star(...tip, small ? 6 : 10, INK);
+    for (let i = 0; i < 60; i++) {
+      const a = i / 60 * TAU - PI / 2;
+      c.moveTo(...on(R - zone, a));
+      c.lineTo(...on(R - zone - (i % 10 ? i % 5 ? 3 : 5.5 : 5.5) * fat, a));
+    }
+    stroke(1.1 * fat, INK);
 
-    // the globe is drawn from behind to the front, with the lights where they belong. A new line starts as light
+    // one minute: a bar for every moment, as long as the window was wide; the older, the thinner. The hand writes
+    const past = [...net.past, [t, net.window, fits]].filter(q => t - q[0] < SPAN * .965),
+      ridge = past.map(q => on(B + q[1] * tall, when(q[0]))),
+      every = small ? 3 : 2;
+    for (let n = 0; n < 6; n++) {
+      c.beginPath();
+      for (const q of past)
+        if (round(q[0] * 5) % every === 0 && min(5, floor((t - q[0]) / SPAN * 6)) === n) {
+          c.moveTo(...on(B, when(q[0])));
+          c.lineTo(...on(B + q[1] * tall, when(q[0])));
+        }
+      c.lineCap = 'butt';
+      stroke((small ? 3 : 5) * (1 - n * .15), INK);
+    }
+    c.lineCap = 'round';
+    k.line(past.map(q => on(B + q[2] * tall, when(q[0]))), 2 * fat, INK, [.6, 5 * fat]);
+    k.line(ridge, 1.6 * fat, INK);
+    k.disc(x0, y0, B, HERS, 0);
+    for (let q = 1; q < 6; q++) k.ring(x0, y0, B * q / 6, { width: .8 * fat, colour: ink(.26) });
+    c.beginPath();
+    for (let i = 0; i < 60; i += small ? 2 : 1) {
+      const a = i / 60 * TAU, r = i % 5 ? 4 / 6 : 1 / 6;
+      c.moveTo(...on(B * r, a));
+      c.lineTo(...on(B, a));
+    }
+    stroke(.8 * fat, ink(.26));
+    k.ring(x0, y0, B, { width: 2.4 * fat });
+    for (const [q, limit] of net.lost)
+      if (t - q < SPAN * .965) {
+        const p = on(B + limit * tall, when(q)), z = (small ? 9.5 : 17) * (1 - .35 * (t - q) / SPAN);
+        k.star(...p, z + (small ? 4 : 6.5), LIGHT);
+        k.star(...p, z, RED);
+      }
+    const tip = on(B + net.window * tall, hand);
+    k.line([on(B, hand), on(R + 1, hand)], small ? 4 : 6, INK);
+    k.line([on(B, hand), on(R + 1, hand)], small ? 1.8 : 2.8, LIGHT);
+    k.disc(...tip, small ? 4.4 : 7, LIGHT, 2 * fat);
+    k.star(...tip, small ? 3.8 : 6);
+    for (let i = 1; i <= 6; i++) {      // the hand passes under the seconds
+      const a = i * PI / 3 - PI / 2;
+      k.text(String(i * 10), ...on(R - zone - (small ? 11 : 15.5), a), {
+        size: small ? 12.5 : size, align: 'center', halo: LIGHT, turn: a + (i > 1 && i < 5 ? -PI / 2 : PI / 2)
+      });
+    }
+
+    // the globe is drawn from behind to the front, with the lights where they belong. A new line starts strong
     const field = front => net.lit.forEach((v, j) => {
       const d = near(j);
       if (v < .02 || d > 0 !== front) return;
       const P = list(41, i => home(j, i / 20 - 1));
-      if (net.line[j] && v < .96) k.line(P, 3, `rgba(255,196,84,${.9 * (1 - v) * calm})`);
-      k.line(P, front ? 1.1 : .8, `rgba(24,38,92,${v * mix(.42, front ? .85 : .16, abs(d))})`);
+      k.line(P, (front ? 1.9 : 1.1) * fat * v, front ? INK : ink(.62));
     });
     const threads = (a, b) => net.lit.forEach((v, j) => {
-      if (v > .02) k.line(list(7, i => out(j, mix(a, b, i / 6))), .8, `rgba(160,124,60,${v * .75})`);
+      if (v > .02) k.line(list(7, i => out(j, mix(a, b, i / 6))), 1.2 * fat * v, INK);
     });
     const lights = test => {
       for (const p of net.lights)
         if (p.leg !== 'lost' && test(p)) {
           const answer = p.leg === 'home',
             at = answer ? back(p) : place(net, p, lag),
-            P = list(7, i => answer ? home(p.j, min(1, at + i * .045)) : out(p.j, max(-1, at - i * .045)));
-          const [tail, glow, core] = !answer ? ['214,160,60', '255,196,84', p.again ? RED : DARK]
-            : p.alarm ? ['200,36,43', '232,90,80', RED]
-            : ['43,79,198', '110,140,240', BLUE];
-          c.globalAlpha = calm;
-          k.taper(P, D * .013, .2, `rgba(${tail},${answer ? .5 : .75})`);
-          k.glow(...P[0], D * (answer ? .06 : .085), glow, answer ? .5 : .8);
-          k.star(...P[0], D * (answer ? .034 : .04), core);
-          c.globalAlpha = 1;
+            P = list(7, i => answer ? home(p.j, min(1, at + i * .045)) : out(p.j, max(-1, at - i * .045))),
+            z = (small ? .62 : 1) * calm;
+          if (answer) {      // an answer: a bead, black when it tells of a gap
+            k.taper(P, 4.4 * z, .4, INK);
+            k.disc(...P[0], 4.2 * z, p.alarm ? INK : LIGHT, 1.6 * fat);
+          } else {      // a message: a white star with a black shore; a second one round it when it is sent again
+            k.taper(P, 6.4 * z, .6, INK);
+            k.taper(P, 3.2 * z, .2, LIGHT);
+            k.star(...P[0], 21 * z, INK);
+            k.star(...P[0], 14.5 * z, LIGHT);
+            if (p.again) k.ring(...P[0], 12 * z, { width: 1.6 * fat });
+          }
         }
     };
-    const waist = c.createLinearGradient(x0 - H * D * .4, y0, x0 + H * D * .4, y0);
-    waist.addColorStop(.1, 'rgba(20,26,51,.35)');
-    waist.addColorStop(.7, INK);
-    k.glow(x0, y0, D * .8, '255,236,200', .7);
-    k.line(circle(high(s.room + WAIT)), .9, BRASS, [1.2, 4]);
+    k.line(circle(high(s.room + WAIT)), 1.6 * fat, INK, [.6, 5 * fat]);
     field(false);
     lights(p => p.leg === 'home' && near(p) <= 0);
     threads(0, 1);
     lights(p => p.leg === 'over' && p.x > 0);
 
-    // the iris: twenty blades that touch the edge of the opening, and on the rim a lever that shows how far it is
-    // open
-    const rim = circle(E),
-      eye = circle(open),
+    // the iris: blades whose edges touch the opening, in a ring with a lever that shows how far it is open
+    const wide1 = E * 1.13,
       lap = Math.acos(open / E),
-      metal = c.createLinearGradient(x0 - D * .1, y0 - D * E, x0 + D * .1, y0 + D * E);
-    ['rgba(250,244,230,.85)', 'rgba(214,192,146,.55)', 'rgba(244,236,218,.8)'].forEach((v, i) => metal.addColorStop(
-      i / 2,
-      v
-    ));
-    k.glow(x0, y0, open * D * 1.5, '255,206,112', .75 * Math.exp((net.passed - t) * 3));
-    k.path(rim, true);
-    eye.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p));
-    c.fillStyle = metal;
-    c.fill('evenodd');
-    const bar = (a, r, b, q) => { c.moveTo(...disc(r, a)); c.lineTo(...disc(q, b)); },
-      lever = v => mix(-1, 1, (v - LEAST) / (MOST - LEAST)),
-      a0 = lever(s.room);
+      half = PI / LEAVES,
+      corner = open / cos(half),
+      spin = i => i / LEAVES * TAU,
+      point = (r, a) => [r * cos(a), r * sin(a)],
+      put = ([u, v]) => see(0, u, v),
+      mouth = list(LEAVES, i => disc(corner, spin(i) + lap + half)),
+      trace = (P, way) => { P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); };
     c.beginPath();
-    for (let i = 0; i < 20; i++) bar(i / 20 * TAU, E, i / 20 * TAU + lap, open);
-    for (let v = LEAST; v <= MOST; v++) bar(lever(v), E * 1.05, lever(v), E * 1.09);
-    bar(a0, E * 1.05, a0, E * 1.16);
-    stroke(.8, BRASS);
-    k.line(rim, 1.5, BRASS);
-    k.line(circle(E * 1.05), .7, BRASS);
-    k.line(eye, 1.2, DARK);
-    k.star(...disc(E * 1.2, a0), D * .026, DARK);
+    trace(circle(wide1));
+    trace(mouth);
+    c.fillStyle = LIGHT;
+    c.fill('evenodd');
+    const flash = Math.exp((net.passed - t) * 4) * calm;
+    if (flash > .05) {      // one more has just gone through: a white lip in the opening, which shrinks
+      c.save();
+      k.path(mouth, true);
+      c.clip();
+      stroke((small ? 9 : 16) * flash + 3 * fat, INK);
+      stroke((small ? 9 : 16) * flash, LIGHT);
+      c.restore();
+    }
+    const edges = new Path2D(), shade = new Path2D();
+    for (let i = 0; i < LEAVES; i++) {
+      const from = point(E, spin(i)), to = point(corner, spin(i) + lap + half), first = point(corner, spin(i) + lap - half);
+      edges.moveTo(...put(from));
+      edges.lineTo(...put(to));
+      for (let q = 1; q < (small ? 4 : 7); q++) {      // each blade lies in the shadow of the next
+        const a = point(E, spin(i) - q * .062), b = [0, 1].map(n => mix(from[n], first[n], 1 - q * (small ? .24 : .135)));
+        shade.moveTo(...put(a));
+        shade.lineTo(...put(b));
+      }
+    }
+    c.lineWidth = .9 * fat;
+    c.strokeStyle = INK;
+    c.stroke(shade);
+    c.lineWidth = 1.8 * fat;
+    c.stroke(edges);
+    k.path(mouth, true);
+    stroke(2.2 * fat, INK);
+    const lever = v => mix(-1.15, 1.15, (v - LEAST) / (MOST - LEAST)), a0 = lever(s.room);
+    c.beginPath();
+    for (let v = LEAST; v <= MOST; v++) { c.moveTo(...disc(E * 1.02, lever(v))); c.lineTo(...disc(E * 1.09, lever(v))); }
+    stroke(1.4 * fat, INK);
+    k.path(circle(E), true);
+    stroke(1.4 * fat, INK);
+    k.path(circle(wide1), true);
+    stroke(2.4 * fat, INK);
+    k.line([disc(E, a0), disc(E * 1.36, a0)], small ? 4 : 6.4, INK);
+    k.line([disc(E, a0), disc(E * 1.36, a0)], small ? 1.8 : 3, LIGHT);
+    k.disc(...disc(E * 1.36, a0), small ? 3.4 : 5.6, LIGHT, 2 * fat);
 
     threads(-1, 0);
     lights(p => p.leg === 'out' || p.leg === 'wait' || p.leg === 'over' && p.x <= 0);
-    k.line(circle(H), 1.1, waist);
+    k.line(circle(H), 1.6 * fat, INK);
     field(true);
     lights(p => p.leg === 'home' && near(p) > 0);
-    net.lit.forEach((v, j) => { if (v > .02) k.dot(...home(j, 0), v * (near(j) > 0 ? 2.4 : 1.7), INK); });
+    net.lit.forEach((v, j) => { if (v > .1) k.disc(...home(j, 0), v * (small ? 1.8 : 2.8), LIGHT, 1.3 * fat); });
     for (const p of net.lights)
       if (p.leg === 'lost') {
-        const [x, y] = spot(p), f = min(1, (p.t + lag) / 2.4), d = y + f * f * D * .6;
-        k.glow(x, d, D * .08, '232,80,70', .5 * (1 - f));
-        k.star(x, d, D * .05, `rgba(200,36,43,${1 - f})`);
+        const [x, y] = spot(p), f = min(1, (p.t + lag) / 2.4), d = y + f * f * D * .6, z = (small ? .62 : 1) * sqrt(1 - f);
+        k.star(x, d, 28 * z, LIGHT);
+        k.star(x, d, 20 * z, RED);
       }
 
     // the two shores
-    const F = see(-1, 0, 0), G = see(1, 0, 0), a = D * .078, b = D * .064;
-    k.glow(...F, D * .22, '255,226,170', .5);
-    k.globe(...F, a, STEEL);
-    k.globe(...G, b, BRASS);
-    k.text('here', F[0], F[1] + a + 11, { align: 'center', size: 12.5 });
-    k.text('there', G[0], G[1] - b - 11, { align: 'center', size: 12.5 });
+    const F = see(-1, 0, 0), G = see(1, 0, 0), a = D * .092, b = D * .076;
+    for (const [p, r] of [[F, a], [G, b]]) {
+      k.disc(...p, r + (small ? 3 : 5), LIGHT, 1.6 * fat);
+      k.globe(...p, r, LIGHT, [-.6, -.7], 1.6 * fat);
+    }
+    k.text('here', F[0] + a * (small ? 1.9 : .95), F[1] + a + (small ? 11 : 16), { align: 'center', size, weight: 600, halo: HERS });
+    k.text('there', G[0] - b * (small ? 1.4 : .8), G[1] - b - (small ? 11 : 16), { align: 'center', size, weight: 600, halo: HERS });
 
     // what is going on, in words
     const spared = t - net.spared < 3,
@@ -383,14 +402,14 @@ export default {
         : 'one more every round',
       n = floor(net.window),
       [L, M] = sides(w, small);
-    if (wide) {
-      const big = w * .062, y = h - 34;
-      k.text(String(n), L, y - big * .62, { size: big, weight: 300, halo: false });
-      k.text('messages at a time', L, y, { size: 13, weight: 600 });
-      k.text(mood, L, y + 18, { size: 12, colour: SOFT });
-      k.text(String(fits), M, y - big * .62, { size: big, weight: 300, halo: false, align: 'right', colour: DARK });
-      k.text('fit at most', M, y, { size: 13, weight: 600, align: 'right' });
-      k.text(`${room} pass, ${WAIT} wait`, M, y + 18, { size: 12, colour: SOFT, align: 'right' });
+    if (!small) {
+      const big = w * .035, y = h - 13, row = w * .029;
+      k.text(String(n), L, y - row * 2.05, { size: big, face: FACE, halo: false });
+      k.text(n === 1 ? 'message at a time' : 'messages at a time', L, y - row, { size, weight: 600, halo: false });
+      k.text(mood, L, y, { size, colour: SOFT, halo: false });
+      k.text(String(fits), M, y - row * 2.05, { size: big, face: FACE, halo: false, align: 'right' });
+      k.text('fit at most', M, y - row, { size, weight: 600, align: 'right', halo: false });
+      k.text(`${room} pass, ${WAIT} wait`, M, y, { size, colour: SOFT, align: 'right', halo: false });
     } else
       k.text(
         time - s.held < 2.5 && pulled ? `room for ${room}, ${WAIT} more can wait`
@@ -398,7 +417,7 @@ export default {
           : `${n} at a time, ${mood}`,
         L,
         h - 9,
-        { size: 12 }
+        { size, halo: false }
       );
   }
 };

@@ -1,216 +1,173 @@
-/* Sky: seven steps from the planets to the edge of all that can be seen. The scene has a ruler to travel on, a few
-   words for each step, and the universe itself, which is in universe.js.
+/* The Atlas: which year one is in, what is counted there while one looks, when the three pictures are drawn that are too rich for lines (days.js), and the
+   day that somebody puts on the chart. How the worlds follow each other is in atlas.css. */
+import { $, $$ } from './draw.js';
+import { BORN, light, said, span, turns, voyager, way } from './days-to-come.js';
+import { slide } from './rail.js';
+import { titleSvg, canWrite, fitting, inLetters } from './type.js';
 
-   The universe is the heaviest thing on this site. So that no page has to wait for it, it is fetched when somebody is
-   on the way here, or a few seconds after the page has opened. */
-import { $, $$, PI, clamp, clock, mix, setText, smooth, wrap } from './draw.js';
-import { STEPS, grown, reach } from './steps.js';
-import { orbit } from './orbit.js';
+const days = $$('.day'), rail = $('.years'), top = $('#top'), years = new Map($$('a', rail).map(a => [a.hash.slice(1), a])), end = $('.end'), born = $('.born');
 
-const LINE = [226, 236, 255],
-  NIGHT = {
-    ink: '#f2f6ff', paper: '#22386b', ground: '#2c4a80', red: '#ff9d7a', blue: '#9cc0ff', grey: '#9fb2d6',
-    line: LINE, dark: true
-  };
-// one ring for every power of ten. They pass by on the way from one step to the next
-const RINGS = [
-  ...['1 light day', '10 light days', '100 light days'].map((name, i) => ({ ly: 10 ** i / 365.25, name })),
-  ...[
-    '1 light year', '10 light years', '100 light years', '1,000 light years', '10,000 light years',
-    '100,000 light years', '1 million light years', '10 million light years', '100 million light years',
-    '1 billion light years', '10 billion light years'
-  ].map((name, i) => ({ ly: 10 ** i, name }))
-];
-// a distance as the time that light needs for it, for that is how far back one sees
-const far = ly => {
-  const n = (v, d = 0) => v.toLocaleString('en', { maximumFractionDigits: d }), days = ly * 365.25;
-  return days < 1 ? `${n(days * 24, 1)} light hours`
-    : days < 60 ? (v => `${v} light ${v === '1' ? 'day' : 'days'}`)(n(days, days < 9.5 ? 1 : 0))
-    : ly < .95 ? `${n(ly, 1)} light years`
-    : ly < 1e6 ? (v => `${v} light ${v === '1' ? 'year' : 'years'}`)(n(+ly.toPrecision(2)))
-    : ly < 1e9 ? `${n(ly / 1e6, ly < 1e7 ? 1 : 0)} million light years`
-    : `${n(ly / 1e9, 1)} billion light years`;
-};
-
-export function atlas(section, { wake, dive, soon }) {
-  let z = 0;
-  if (!section) return { step: () => 0, lines: () => [[1, 1]] };          // the page of her paintings has only the sky
-  const tags = $('.asp-tags', section),
-    ruler = $('.asp-ruler', section),
-    hand = $('.asp-hand', section),
-    wide = $('.asp-reach', section),
-    texts = $$('.asp-step', section),
-    days = $('.asp-days', section),
-    couplet = $('.asp-couplet', section);
-  let go = () => {}, shown = -1, turn = 0, places = [], words = [], verse = [];
-  let sky = null, asked = false, since = 0, tries = 0;                // the universe, and when it came
-  const fetchSky = () => {
-    if (asked) return;
-    asked = true;
-    // some browsers remember for good that an address failed: the next try gets another one
-    import('./universe.js' + (tries++ ? '?' + tries : '')).then(
-      m => {
-        sky = m.universe(tags, { colours: NIGHT });
-        since = performance.now();
-        wake();
-      },
-      () => setTimeout(() => { asked = false; }, 4000)
-    );      // no network just now: ask again later
-  };
-  if (soon) fetchSky();
-  else setTimeout(fetchSky, 7000);
-  $$('button', ruler).forEach((b, i) => b.addEventListener('click', () => go(i)));
-  // the star on it can be pulled along with a mouse, and a click beside a mark goes to the nearest one. A finger swipes
-  // here as everywhere
-  let pull = null, pulled = -1e9;
-  const along = e => {
-    const { top, height } = ruler.getBoundingClientRect(),
-      y = (e.clientY - top) / height * ruler.offsetHeight,
-      i = clamp(places.findLastIndex(p => p <= y), 0, places.length - 2);
-    return clamp(i + (y - places[i]) / (places[i + 1] - places[i]), 0, places.length - 1);
-  };
-  const drop = e => {
-    if (e.pointerId !== pull?.id) return;
-    if (pull.on) { go(Math.round(pull.to)); pulled = e.timeStamp; }
-    pull = null;
-  };
-  if (!dive) {
-    ruler.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'touch' && !e.button && !pull?.on) pull = { id: e.pointerId, y: e.clientY, on: false };
-    });
-    ruler.addEventListener('pointermove', e => {
-      if (e.pointerId !== pull?.id) return;
-      if (!e.buttons) return drop(e);                        // it was let go of somewhere else
-      if (!pull.on && Math.abs(e.clientY - pull.y) < 6) return;
-      if (!pull.on) { pull.on = true; ruler.setPointerCapture(pull.id); }
-      api.slide(pull.to = along(e));
-    });
-    ruler.addEventListener('pointerup', drop);
-    ruler.addEventListener('pointercancel', drop);
-    ruler.addEventListener('click', e => {
-      if (e.timeStamp - pulled < 90) e.stopPropagation();
-      else if (e.target === ruler) go(Math.round(along(e)));
-    }, true);
+/* ---------- what stands behind a place in the window. A world comes in through a mask, and the mask itself says how much of the world one sees at a place:
+   so its shape is written down in atlas.css and nowhere else. The answer is a function of x and y, from 0 to 1 */
+const cut = (text, by) => { let deep = 0; const out = ['']; for (const c of text) { deep += (c === '(') - (c === ')'); if (c === by && !deep) out.push(''); else out[out.length - 1] += c; } return out.map(t => t.trim()); },
+  // calc(50% - 30px) of so many pixels
+  size = (text, all) => [...text.matchAll(/([+-]?) ?(-?[\d.]+)(px|%)/g)].reduce((sum, [, sign, n, unit]) => sum + (sign === '-' ? -n : +n) * (unit === '%' ? all / 100 : 1), 0);
+function through(e, late = 0) {
+  const { visibility, maskImage } = getComputedStyle(e), box = e.getBoundingClientRect(), { left, width: w, height: h } = box;
+  if (visibility === 'hidden') return () => 0;
+  if (maskImage === 'none') return (x, y) => +(y >= box.top + late && y <= box.bottom + late);
+  const [shape, from, to] = cut(maskImage.slice(maskImage.indexOf('(') + 1, -1), ','), [a, b] = [from, to].map(t => parseFloat(t.split(' ').at(-1)) / 100), opens = from.startsWith('rgba');
+  let at;
+  if (shape.endsWith('deg')) {
+    const turn = parseFloat(shape) * Math.PI / 180, [s, c] = [Math.sin(turn), Math.cos(turn)], long = Math.abs(w * s) + Math.abs(h * c);
+    at = (x, y) => ((x - w / 2) * s - (y - h / 2) * c) / long + .5;
+  } else {
+    const [mx, my] = cut(shape.split(' at ')[1], ' ').map((t, i) => size(t, i ? h : w)), long = Math.hypot(Math.max(mx, w - mx), Math.max(my, h - my));
+    at = (x, y) => Math.hypot(x - mx, y - my) / long;
   }
-  $('.asp-today', section)?.addEventListener('click', () => api.today());
-  days?.addEventListener('input', () => api.turnTo(+days.value));
-  const api = {
-    today() {},
-    turnTo() {},
-    slide() {},
-    set go(f) { go = f; },
-    lay(L) {
-      sky?.lay();
-      tags.style.setProperty('--type', L.type);
-      places = $$('button', ruler).map(b => b.offsetTop + b.offsetHeight / 2);
-      // where the words of the page stand no name of the sky is written. Of the ruler on a phone only the line counts
-      const box = e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight];
-      words = [$('.asp-title', section), ruler, wide].map(box);
-      if (L.phone) [words[0][2], words[1][0]] = [L.w, L.w - 22];
-      verse = couplet?.offsetWidth ? [box(couplet)] : [];             // it shows at the last step
-    },
-    step(F) {
-      if (F) {
-        const d = F.from('sky'), first = F.at - (d > 0 ? d : 0);
-        z = Math.abs(d) > .5
-          ? (d < 0 ? 0 : STEPS.length - 1)
-          : clamp(
-            F.a.scene === 'sky' && F.b.scene === 'sky' ? mix(F.a.step, F.b.step, F.f)
-              : F.name === 'sky' ? F.step
-              : first,
-            0,
-            STEPS.length - 1
-          );
-      }
-      return z;
-    },
-    // the line of this step and that of the next: how large each is, and how much of it shows
-    lines() {
-      const i = Math.floor(z);
-      return z === i
-        ? [[1, 1]]
-        : [i, i + 1]
-          .map(j => grown(j, z))
-          .map(S => [S, smooth(.03, .3, S) * smooth(3.4, 1.2, S)])
-          .filter(([, seen]) => seen > .01);
-    },
-    draw(back, front, F, L) {
-      const d = F.from('sky'), alpha = smooth(.42, .06, Math.abs(d));
-      tags.style.visibility = alpha > .5 ? '' : 'hidden';
-      if (alpha <= 0) return;
-      const p = F.pose, i = Math.round(z);
-      if (!F.calm) turn = z < .6 ? 0 : wrap(turn + F.dt * .012);
-      fetchSky();
-      // where something is written no name of the sky may stand
-      const full = dive && F.at > .5
-        // on the long page the words pass by
-        ? [...L.passing]
-        // on a phone there is room for one line below the ring, about what was touched
-        : [...words, ...i > 5 ? verse : [], [0, L.phone ? p.cy + p.r + 28 + 8 * L.type : L.h - L.navH - 8, L.w, L.h]];
-      // on the way the rings of ten, a hundred, a thousand pass by
-      const way = alpha * smooth(.04, .16, Math.abs(z - i)) * (L.phone ? .8 : 1);
-      if (way > .01)
-        for (const { ly, name } of RINGS) {
-          const S = ly / reach(z), seen = way * smooth(.05, .3, S) * smooth(3, 1.3, S);
-          if (seen < .01) continue;
-          const at = orbit({ ...p, r: p.r * S });
-          for (const [pen, from, k] of [[back, PI / 2, .34], [front, -PI / 2, .6]]) {
-            pen.alpha = seen * k;
-            pen.line(Array.from({ length: 73 }, (_, j) => at(from + PI * j / 72)), 1, LINE);
-          }
-          // its distance, where it comes nearest to us, but never beyond the edge of the window
-          const tall = Math.max(L.least, L.phone ? 11 : 12 * L.s), long = 10 + name.length * tall * .57,
-            edge = (L.w - (L.phone ? 38 : 8) - long - p.cx) / (p.r * S) - .14,
-            [x, y] = at(Math.min(.5, Math.asin(clamp(edge, -1, 1)))),
-            box = [x + 10, y + tall * .3, x + long, y + tall * 1.7],
-            meets = ([a, b, c, d]) => box[0] < c && box[2] > a && box[1] < d && box[3] > b;
-          if (S < .3 || F.covers(x, y) > .3 || y > L.h - L.navH * 2 || full.some(meets)) continue;
-          full.push(box);
-          front.alpha = seen * smooth(.3, .55, S);
-          front.text(name, 500, [x + 10, y + tall], [tall, 0], [0, tall], LINE, [24, 40, 96, .5], 'left');
-        }
-      back.alpha = front.alpha = 1;
-      sky?.draw(back, front, {
-        z,
-        alpha: alpha * (F.calm ? 1 : smooth(0, 700, performance.now() - since)),
-        cx: p.cx,
-        cy: p.cy,
-        r: p.r,
-        inc: p.inc,
-        roll: p.roll,
-        rot: z < .6 ? p.rot : p.rot + turn * smooth(.6, 1, z),
-        time: F.time,
-        ms: F.ms,
-        w: L.w,
-        h: L.h,
-        shade: F.covers,
-        avoid: full,
-        mouse: F.mouse,
-        short: L.phone,
-        type: L.type,
-        least: L.least,
-        colours: NIGHT
-      });
-      if (places.length) {
-        const a = Math.floor(z), y = mix(places[a], places[Math.min(a + 1, places.length - 1)], z - a);
-        hand.style.transform = `translateY(${y.toFixed(1)}px)`;
-        setText(wide, far(reach(z)));
-      }
-      if (i !== shown) {
-        shown = i;
-        couplet?.classList.toggle('is-on', i === STEPS.length - 1 && !dive);
-        texts.forEach((e, j) => { e.classList.toggle('is-on', i === j); e.inert = i !== j; });
-        $$('button', ruler).forEach((b, j) => j === i
-          ? b.setAttribute('aria-current', 'step')
-          : b.removeAttribute('aria-current'));
-        wake();
-      }
-      if (!i && days) {
-        const c = clock(F.ms), day = Math.round((F.ms - F.now) / 864e5);
-        setText($('.asp-when', section), c.date + (Math.abs(day) > .5 ? '' : ', now'));
-        if (document.activeElement !== days) days.value = clamp(day, -400, 400);
-      }
-    }
-  };
-  return api;
+  return (x, y) => { const t = Math.min(1, Math.max(0, (at(x - left, y - box.top) - a) / (b - a))); return opens ? t : 1 - t; };
 }
+
+/* ---------- where one is, and in which ink the menu and every mark of the stem are written: white or dark, for each by how bright it is behind it. That is told by
+   the grounds of the worlds that stand there, each as much as one sees of it. DARK: how bright a dark ground is, EVEN: where both inks are read equally well */
+let here = null, gone = false, inks = [];
+const upright = matchMedia('(max-aspect-ratio: 5/4)'), DARK = 34, EVEN = 124,
+  // the browser gives a colour back as #a3b1c4 or as rgb(163, 177, 196)
+  bright = (e, which) => { const c = getComputedStyle(e).getPropertyValue(which), [r, g, b] = c.includes('(') ? c.match(/[\d.]+/g) : c.match(/[\da-f]{2}/gi).map(n => parseInt(n, 16)); return .3 * r + .59 * g + .11 * b; },
+  // a bright sky is brighter below than above
+  sky = e => { const [a, b] = [bright(e, '--ground'), bright(e, '--b')]; return y => a + (b - a) * Math.min(1, y / innerHeight / .6); };
+// where the marks stand in the window. That changes only with its size
+const measure = () => { inks = $$('li', rail).map(e => { const { left, top, width, height } = $('a', e).getBoundingClientRect(); return { e, x: left + width / 2, y: top + height / 2 }; }); };
+function come() {
+  const high = innerHeight, tall = days[1].offsetHeight > high * 1.5,
+    // where the worlds stand below each other, the upper part of each has the colour in which the one above it ends
+    seen = days.filter(d => { const { top, bottom } = d.getBoundingClientRect(); return top < high && bottom > 0; }).map(d => {
+      const day = $('.is-day', d), frame = $('.frame', d).getBoundingClientRect(), tells = $('.tells', d), [wide, poster = wide] = d.dataset.land?.split(',') ?? [],
+        // from here on a bright world is dark: where its ground begins, or upright the shade under its words
+        land = day && upright.matches ? tells.getBoundingClientRect().top + parseFloat(getComputedStyle(tells, '::before').top) + 44
+          : wide ? frame.top + frame.height * (upright.matches ? poster : wide) / 860 : Infinity;
+      return { d, day, land, cover: through($('.hold', d), tall ? 0 : 40), light: day && through(day), sky: d.classList.contains('is-dark') ? () => DARK : sky(d), high: day && sky(day) };
+    }),
+    behind = (x, y) => seen.findLast(w => w.cover(x, y) >= .5) ?? seen[0],
+    level = (w, x, y) => y > w.land ? DARK : w.day ? w.sky(y) + (w.high(y) - w.sky(y)) * w.light(x, y) : w.sky(y),
+    isDark = (x, y) => seen.reduce((sum, w, i) => sum + (level(w, x, y) - sum) * (i ? w.cover(x, y) : 1), DARK) < EVEN;
+  rail.classList.toggle('is-over', end.getBoundingClientRect().top < high * .55);
+  // the end of the page begins in the colour of the last world and ends in that of the next page
+  const over = end.getBoundingClientRect().top + (innerWidth > 859 ? innerWidth * .19 : 280) <= 44;
+  if (seen.length) {
+    for (const { e, x, y } of inks) e.classList.toggle('is-dark', isDark(x, y));
+    // the menu lies on the ground of one world, and its ink goes with that. Where the worlds stand below each other, the land of one may pass under it
+    const x = innerWidth * .6, w = behind(x, 26), dark = level(w, x, 26) < EVEN, look = getComputedStyle(over ? end : w.day && !dark ? w.day : w.d);
+    top.classList.toggle('is-dark', dark);
+    top.classList.toggle('is-bright', !dark);
+    top.style.setProperty('--ground', look.getPropertyValue(!over && w.land < 26 ? '--d' : '--ground'));
+    dark ? top.style.removeProperty('--ink') : top.style.setProperty('--ink', look.getPropertyValue('--ink'));
+  }
+  const now = seen.length ? behind(innerWidth / 2, high * (tall ? .5 : .4)).d : here;
+  if (now === here && over === gone) return;
+  here = now;
+  gone = over;
+  yours();
+  for (const [id, a] of years) id === now.dataset.day ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  for (const d of days) d.classList.toggle('is-live', d === now);
+  count();
+}
+// while somebody says when they were born, the stem tells the ages instead of the names
+function yours() { rail.classList.toggle('is-yours', here === days[0] && born.contains(document.activeElement)); }
+// one frame later than the page has moved: only then do the masks know it
+let due = 0;
+const soon = () => { due ||= requestAnimationFrame(() => requestAnimationFrame(() => { due = 0; come(); })); };
+addEventListener('scroll', soon, { passive: true });
+addEventListener('resize', () => { measure(); soon(); });
+
+// ---------- what is counted: only in the world that one looks at
+const clock = $('.at-tonight .year'), ages = $$('.age[data-year]'), told = new Map($$('[data-live]').map(e => [e.closest('.day'), e]));
+let shown = '';
+function count() {
+  if (document.hidden) return;
+  const e = told.get(here), ms = Date.now();
+  if (e) {
+    const { live, at, sent, far } = e.dataset, text = said({ live, at, sent, far }, ms);
+    if (e.put !== text) e.innerHTML = e.put = text;
+  }
+  if (here === days[0]) {
+    const now = span(light(voyager(ms)));
+    if (now !== shown) clock.innerHTML = titleSvg(shown = now, { weight: .5 });
+  }
+}
+setInterval(count, 250);
+// and how far the music has come by today, and the song
+for (const [day, e] of told) if (e.dataset.sent) day.style.setProperty('--part', way(e.dataset).toFixed(4));
+measure();
+come();
+slide($('ol', rail), [...years.values()]);
+// a light that is still on begins anew
+const glint = list => { for (const e of [...ages, ...years.values()]) e.classList.remove('glints'); void rail.offsetWidth; for (const e of list) e.classList.add('glints'); };
+
+/* ---------- the Earth, the comet and the turning stars are drawn when they come near, or as soon as somebody presses the link to their day. After the window
+   has changed, once more */
+const drawn = $$('[data-draws]'), draw = async e => {
+  const m = await import('./days.js');
+  e.wide = e.offsetWidth;
+  // it is not seen while it is made, and then comes softly
+  e.style.visibility = 'hidden';
+  if (!await m[e.dataset.draws](e)) return;
+  e.style.visibility = '';
+  e.animate([{ opacity: 0, offset: 0 }], { duration: 700, easing: 'ease-out' });
+};
+const begin = d => { near.unobserve(d); for (const e of $$('[data-draws]', d)) if (!e.wide) draw(e); },
+  near = new IntersectionObserver(all => { for (const { isIntersecting, target } of all) if (isIntersecting) begin(target); }, { rootMargin: '1200px' });
+for (const d of new Set(drawn.map(e => e.closest('.day')))) near.observe(d);
+rail.addEventListener('click', e => { const a = e.target.closest('a'); if (a) begin($(a.hash).closest('.day')); });
+let wait = 0;
+addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { for (const e of drawn) if (e.wide && Math.abs(e.offsetWidth - e.wide) > 60) draw(e); }, 400); });
+
+// ---------- a link in a world that is not in the window yet: the page goes there
+$('.chart').addEventListener('focusin', e => {
+  const day = e.target.closest('.day');
+  if (!day || day === here) return;
+  const y = $('.at', day).getBoundingClientRect().top + scrollY;
+  if (Math.abs(scrollY - y) > innerHeight * .4) scrollTo({ top: y, behavior: 'instant' });
+});
+
+/* ---------- a day of one's own, in the letters of the signature. The last mark of the stem says it too, in every world. It is kept in this browser and nowhere else */
+const own = $('.own'), mine = $('.mine'), KEY = 'my day', word = $('input', own), open = years.get('open'), someday = $('b', open).textContent, name = open.ariaLabel,
+  keep = text => { try { text ? localStorage.setItem(KEY, text) : localStorage.removeItem(KEY); } catch {} };
+function write(text) {
+  const t = text.trim(), T = inLetters(t);
+  // broken into lines so that the letters get as large as they can
+  mine.innerHTML = t && canWrite(t) ? titleSvg(T, { weight: .56, most: fitting(T, 480, 112, 12).most }) : '';
+  mine.firstChild?.setAttribute('preserveAspectRatio', 'xMinYMid');
+  if (t && !mine.firstChild) mine.append(Object.assign(document.createElement('b'), { className: 'set', textContent: t }));
+  open.classList.toggle('is-own', !!t);
+  $('b', open).textContent = t || someday;
+  open.ariaLabel = t ? `${someday}: ${t}` : name;
+}
+own.hidden = false;
+
+/* ---------- how old one will be on each of these days. In the first world one says when one was born: then all the lines follow, the stem tells
+   the ages for as long as one is at it, and the nearest line glints once, as soon as one is there */
+const since = $('input', born), answer = $('output', born), asks = answer.textContent, marks = $$('[data-turns]'), last = ages.at(-1).dataset.year,
+  isYear = y => +y > 1899 && +y < 2101;
+function tell(changed) {
+  const y = +since.value, known = isYear(y), now = new Date().getFullYear(), n = year => year - y, sure = year => known && n(year) > 0 && n(year) <= 110;
+  for (const e of ages) e.innerHTML = known ? turns(+e.dataset.year, y, { about: 'about' in e.dataset }) : '';
+  for (const e of marks) e.textContent = sure(e.dataset.turns) ? `you turn ${n(e.dataset.turns)}` : '';
+  if (!changed) return;
+  const from = days.indexOf(here), next = ages.find(e => days.indexOf(e.closest('.day')) >= from && +e.dataset.year >= now), to = next?.dataset.year;
+  answer.textContent = sure(to) && sure(last) && to !== last ? `You turn ${n(to)} in ${to}, and ${n(last)} in ${last}.` : asks;
+  glint(next && sure(to) ? [next, years.get(next.closest('.day').dataset.day)] : []);
+}
+born.hidden = false;
+try { const kept = localStorage.getItem('born'); since.value = isYear(kept) ? kept : BORN; } catch {}
+tell();
+since.addEventListener('input', () => { tell(true); try { isYear(since.value) && +since.value !== BORN ? localStorage.setItem('born', since.value) : localStorage.removeItem('born'); } catch {} });
+for (const what of ['focusin', 'focusout']) born.addEventListener(what, () => setTimeout(yours));
+// nobody was born in no year, or in the year 12: whoever leaves that there reads again what it said at first
+since.addEventListener('change', () => { if (!isYear(since.value)) { since.value = BORN; tell(); answer.textContent = asks; } });
+born.addEventListener('submit', e => { e.preventDefault(); since.blur(); });
+try { word.value = localStorage.getItem(KEY) || ''; } catch {}
+write(word.value);
+word.addEventListener('input', () => { write(word.value); keep(word.value.trim()); });
+word.addEventListener('change', () => glint(word.value.trim() ? [open] : []));
+own.addEventListener('submit', e => { e.preventDefault(); word.blur(); });

@@ -1,12 +1,17 @@
 /* One number written with 32 lights: this is how every computer keeps it (IEEE 754, single precision). Here the
-   number is a distance in kilometres. Light 1 is the sign. Lights 2 to 9 are worth 128, 64, 32 ... 1 doublings: laid
-   end to end they carry the brass hand along the outer scale, where every mark is twice as far as the one before. The
-   other 23 add the rest, and each sends a thread to the mark it is worth, half of what the light before it is worth.
-   The last one is the smallest step there is, the gap to the next number (blue): always 23 marks behind the hand, so
-   it grows as the number grows. The inner ruler shows the real neighbours of the number. What lies between two of its
-   marks cannot be written at all; at a red star the gap doubles. To change it: PLACES are the stops (name on the
-   scale, what is said there, what is said behind it, kilometres), TOUR is their order, GO and STAY are seconds. */
-import { INK, SOFT, BRASS, BLUE, RED, PI, TAU, FACE, clamp, mix, smooth } from './kit.js';
+   number is a distance in kilometres. A light that is on is a white star in a black round, one that is off an empty
+   ring. Light 1 is the sign. Lights 2 to 9 are worth 128, 64, 32 ... 1 doublings: laid end to end, as black pieces in
+   the white rim, they carry the hand along the scale, where every mark is twice as far as the one before; its edge has
+   a field for every ten doublings. The other 23 add the rest, and each sends a thread to the mark it is worth, half of
+   what the light before it is worth. The last one is the smallest step there is, the gap to the next number. Red is
+   this gap and nothing else: its thread and its needle, always 23 marks behind the hand, so that it grows as the
+   number grows, and its place on the white ruler in the middle, which shows the real neighbours of the number. What
+   lies between two marks of the ruler cannot be written at all; at a star the gap doubles.
+
+   To change it: PLACES are the stops (name on the scale, what is said there, what is said behind it, kilometres),
+   TOUR is their order, GO and STAY are seconds. */
+import { INK, SOFT, LIGHT, HERS, RED, PI, TAU, FACE, READ, clamp, font as letters, mix, smooth } from './kit.js';
+import { glint } from '../draw.js';
 
 const PLACES = [
   ['atom', 'across an atom', 'wider than an atom', 1.06e-13],
@@ -29,17 +34,7 @@ const GO = 2,
   HIGH = 128,
   SPAN = PI * 200 / 180,
   YEAR = 9.4607e12,
-  FAN = PI * 186 / 180 / 33.2,
-  LIGHT = '255,200,100',
-  GOLD = '#7d5e28',
-  GREY = '#8b94a9';
-const METAL = [
-  [0, '#fffcf3'], [.12, '#dcc18c'], [.27, '#b48d50'], [.42, '#efdfba'], [.55, '#fffcf3'], [.7, '#c49e5e'],
-  [.86, '#ecd9b0'], [1, '#fffcf3']
-];
-const FIRE = ['255,200,100', '#fffcf2', '#fbdc9c', '#eeb250'],
-  // the halo of a light, then its colours from the middle to the rim
-  EMBER = ['255,140,110', '#fff6f2', '#f2ada0', '#dd5a4b'];
+  FAN = PI * 186 / 180 / 33.2;
 // the same 32 bits, once as a number and once as a row of lights
 const F = new Float32Array(1),
   B = new Uint32Array(F.buffer),
@@ -64,7 +59,7 @@ function figures(v, b) { // as many digits as the neighbours leave it
   return `${sign}${commas(i)}${f ? '.' + f : ''} km`;
 }
 function length(g) {
-  const [n, unit] = g > 1e11 ? [g / YEAR, 'light years']
+  const [n, unit] = g > 1e11 ? [g / YEAR, 'light-years']
     : g >= 1 ? [g, 'km']
     : g >= 1e-3 || g < 1e-6 ? [g * 1e3, 'm']
     : [g * 1e6, 'mm'];
@@ -94,7 +89,7 @@ function trip(s, time) {
 
 export default {
   ratio: 1.55,
-  label: 'A round brass instrument with 32 small lights that together write one number, a distance in kilometres. A '
+  label: 'A round instrument with 32 small lights that together write one number, a distance in kilometres. A '
     + 'hand shows its size on a scale from nothing to infinity, and a fine ruler shows the numbers next to it.',
   hint: 'Touch a light, or drag to change the number',
   start() {
@@ -111,7 +106,11 @@ export default {
       R = Math.min(w * .452, (h - (small ? 40 : 66 * big)) / 1.174),
       Y = R + (small ? 18 : 44 * big),
       u = small ? .56 : clamp(R / 390, .7, 1.2 * big),
-      tight = R < 250;
+      tight = R < 250,
+      fat = small ? .72 : 1,
+      zone = small ? 4.5 : 7 * big,
+      brim = R - zone,                                            // the white rim: a divided edge, and the scale
+      sea = brim - (small ? 5.5 : 9 * big);
     const at = (a, r) => [X + Math.sin(a) * r, Y - Math.cos(a) * r],
       K = SPAN / (HIGH - LOW),
       angle = e => (e - LOW) * K - SPAN / 2,
@@ -207,7 +206,7 @@ export default {
       odd = power(bits) === 255,
       on = i => bits >>> 31 - i & 1;
     // told: the light that is spoken of
-    const tone = on(0) ? RED : BRASS, told = s.free && time < s.lit + 4 || near === s.light ? s.light : -1;
+    const told = s.free && time < s.lit + 4 || near === s.light ? s.light : -1;
     const arc = (r, a, b, width, colour) => k.ring(X, Y, r, { from: a - PI / 2, to: b - PI / 2, width, colour });
     const spokes = (list, width, colour, alpha = 1) => {
       c.beginPath();
@@ -222,92 +221,107 @@ export default {
       c.stroke();
       c.globalAlpha = 1;
     };
-    const say = (text, x, y, { size, weight = 500, colour = INK, align = 'center', room = 1e9 }) => {
-      const T = text.split('^'), face = [size, Math.max(12, size * .6)];
-      if (T.length < 2 && room > 1e8) return k.text(text, x, y, { size, weight, colour, align, halo: false });
-      const W = T.map((z, i) => { c.font = `${weight} ${face[i % 2]}px ${FACE}`; return c.measureText(z).width; });
+    const say = (text, x, y, { size, weight = 500, colour = INK, align = 'center', room = 1e9, face = READ }) => {
+      const T = text.split('^'), tall = [size, Math.max(12.5, size * .6)];
+      if (T.length < 2 && room > 1e8) return k.text(text, x, y, { size, weight, colour, align, face, halo: false });
+      const W = T.map((z, i) => { c.font = letters(tall[i % 2], weight, face); return c.measureText(z).width; });
       const sum = W.reduce((n, z) => n + z, 0);
-      if (sum > room) return say(text, x, y, { size: size * room / sum, weight, colour, align });
+      if (sum > room) return say(text, x, y, { size: size * room / sum, weight, colour, align, face });
       x -= sum * { left: 0, center: .5, right: 1 }[align];
       T.forEach((z, i) => {
-        k.text(z, x, y - (i % 2) * size * .42, { size: face[i % 2], weight, colour, halo: false });
+        k.text(z, x, y - (i % 2) * size * .42, { size: tall[i % 2], weight, colour, face, halo: false });
         x += W[i];
       });
     };
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
-    // the outer scale: every mark is twice as far as the one before. The stars on it are the places of the journey
-    const body = c.createRadialGradient(X, Y, ring * .9, X, Y, R);
-    body.addColorStop(0, 'rgba(120,150,212,0)');
-    body.addColorStop(1, 'rgba(120,150,212,.27)');
-    c.beginPath();
-    c.arc(X, Y, R, -SPAN / 2 - PI / 2, SPAN / 2 - PI / 2);
-    c.arc(X, Y, ring * .9, SPAN / 2 - PI / 2, -SPAN / 2 - PI / 2, true);
-    c.fillStyle = body;
+    // the dial: the blue half of a disc in a white rim, cut off straight below
+    const ends = [-SPAN / 2, SPAN / 2],
+      sector = (r, r1) => {
+        c.beginPath();
+        c.arc(X, Y, r, ends[0] - PI / 2, ends[1] - PI / 2);
+        if (r1) c.arc(X, Y, r1, ends[1] - PI / 2, ends[0] - PI / 2, true);
+        c.closePath();
+      },
+      pen = (width, colour = INK) => {
+        c.lineWidth = width;
+        c.strokeStyle = colour;
+        c.stroke();
+      },
+      // a piece of the scale, or of its edge
+      band = (a, b, colour, r = sea, r1 = brim) => {
+        c.beginPath();
+        c.arc(X, Y, r1, a - PI / 2, b - PI / 2);
+        c.arc(X, Y, r, b - PI / 2, a - PI / 2, true);
+        c.closePath();
+        c.fillStyle = colour;
+        c.fill();
+      };
+    sector(sea);
+    c.fillStyle = HERS;
     c.fill();
-    for (const a of [-SPAN / 2, SPAN / 2]) k.taper([at(a, R), at(a, ring * .92)], 1.2, .3, INK);
-    const thin = [], thick = [];
-    for (let e = LOW; e <= HIGH; e++)
-      (e % 10 ? thin : thick).push([angle(e), R, R + (e % 10 ? e < -126 ? 2 : 4 : 8) * u]);
-    spokes(thin, .6, SOFT);
-    spokes(thick, 1, INK);
-    for (let i = 1; i < 7; i++)
-      arc(R - 7 * u - i * i * .75 * u, -SPAN / 2, SPAN / 2, .5, `rgba(43,72,150,${.3 - i * .04})`);
-    const band = (a, b, colour) => {
-      c.beginPath();
-      c.arc(X, Y, R - 3.5 * u, a - PI / 2, b - PI / 2);
-      c.lineCap = 'butt';
-      c.lineWidth = 7 * u;
-      c.strokeStyle = colour;
-      c.stroke();
-      c.lineCap = 'round';
-    };
-    const metal = c.createConicGradient(2.3, X, Y);
-    for (const [q, z] of METAL) metal.addColorStop(q, z);
-    band(-SPAN / 2, SPAN / 2, '#e3eaf4');
+    sector(R, sea);
+    c.fillStyle = LIGHT;
+    c.fill();
+    for (let e = LOW + 9; e < HIGH; e += 20) band(angle(e), angle(Math.min(HIGH, e + 10)), INK, brim, R);
     const named = [], bright = i => i === place || i === goal || i === aim;
     spots.forEach((a, i) => PLACES[i][0]
-      && k.star(...at(a, R + 6 * u), (bright(i) ? 9 : 6.5) * u, bright(i) ? BRASS : INK));
+      && k.star(...at(a, R + 9 * u), (bright(i) ? 12 : 8) * u, INK));
     if (!small)
       [place, goal, aim, ...FIRST].forEach(i => {
         const name = PLACES[i]?.[0];
         if (
           !name
-          || named.some(j => Math.abs(spots[i] - spots[j]) * (R + 21 * big) < (
-              (name.length + PLACES[j][0].length) * 4 + 8
+          || named.some(j => Math.abs(spots[i] - spots[j]) * (R + 24 * big) < (
+              (name.length + PLACES[j][0].length) * 4.2 + 8
             )
             * big)
         )
           return;
         named.push(i);
-        k.text(name, ...at(spots[i], R + 21 * big), {
-          size: 12 * big,
-          weight: bright(i) ? 600 : 500,
-          colour: bright(i) ? GOLD : SOFT,
+        k.text(name, ...at(spots[i], R + 24 * big), {
+          size: 13 * big,
+          weight: bright(i) ? 700 : 500,
+          colour: bright(i) ? INK : SOFT,
           align: 'center',
           turn: spots[i],
           halo: false
         });
       });
-    [['0', -1, 13], ['∞', 1, 19]].forEach(([text, side, size]) => {
-      const [x, y] = at(side * SPAN / 2, R);
-      k.text(text, x, y + 14 * big, { size: size * big, colour: SOFT, align: 'center', halo: false });
+    [['0', -1, 14], ['∞', 1, 21]].forEach(([text, side, size]) => {
+      const [x, y] = at(side * SPAN / 2, (R + sea) / 2);
+      k.text(text, x, y + 14 * big, { size: size * big, weight: 600, align: 'center', halo: false });
     });
 
     // what the lights are worth: the first eight lay their doublings end to end, the others send a thread to their
     // mark
-    const hand = angle(odd ? HIGH : size(stored)), end = R - 8 * u, clear = clamp(1 - 2.4 * fast, 0, 1);
-    band(-SPAN / 2, hand, metal);
-    if (on(0)) band(-SPAN / 2, hand, 'rgba(200,36,43,.35)');
+    const hand = angle(odd ? HIGH : size(stored)), end = sea - 1, clear = clamp(1 - 2.4 * fast, 0, 1), joints = [];
+    band(ends[0], hand, INK);
     for (let i = 1, e = -127; i < 9 && !odd; i++)
       if (on(i)) {
-        if (i === told) band(angle(e), angle(e + 2 ** (8 - i)), 'rgba(255,190,70,.75)');
+        const from = angle(e), to = angle(e + 2 ** (8 - i));
+        if (i === told) band(from + 1.5 / R, to - 1.5 / R, LIGHT, sea + 2 * fat, brim - 1.6 * fat);
         e += 2 ** (8 - i);
-        if (e < E) spokes([[angle(e), R - 7 * u, R]], 1, '#5d4418');
+        if (e < E) joints.push([to, sea, brim]);
       }
-    arc(R, -SPAN / 2, SPAN / 2, 1, INK);
-    arc(R - 7 * u, -SPAN / 2, SPAN / 2, .7, '#8a6a30');
+    const thin = [], lit = [];
+    for (let e = LOW; e <= HIGH; e += small ? 5 : 1)
+      (angle(e) < hand ? lit : thin).push([
+        angle(e),
+        sea,
+        sea + (e % 10 === -9 || e % 10 === 1 ? .72 : e % 5 ? .3 : .45) * (brim - sea)
+      ]);
+    c.lineCap = 'butt';
+    spokes(thin, 1 * fat, INK);
+    spokes(lit, .9 * fat, LIGHT);
+    spokes(joints, 2.4 * fat, LIGHT);
+    c.lineCap = 'round';
+    arc(brim, ...ends, 1.2 * fat, INK);
+    sector(R);
+    pen(1.8 * fat);
+    sector(sea);
+    pen(2.4 * fat);
     const course = (i, x) => at(mix(L[i][3], angle(E + 8 - i), x), mix(ring, end, x + .06 * Math.sin(x * TAU))),
       eye = course(20, FAN / (FAN + K));  // all threads run through one eyelet
     const thread = (i, grown) => {
@@ -324,32 +338,32 @@ export default {
       c.globalAlpha = 1;
     };
     if (!odd && clear) {
-      threads(L.map((_, i) => i).filter(i => i > 8 && on(i)), .7, BRASS, .5);
-      threads([31], .9, BLUE, .8);
-      if (told > 8) {
+      threads(L.map((_, i) => i).filter(i => i > 8 && i < 31 && on(i)), 1 * fat, INK, 1);
+      if (told > 8 && told < 31) {
         if (!on(told)) c.setLineDash([3, 5]);
-        threads([told], 1.6, told < 31 ? BRASS : BLUE, 1);
+        threads([told], 2.8 * fat, INK, 1);
         c.setLineDash([]);
       }
+      threads([31], 3.8 * fat, LIGHT, 1);
+      threads([31], (told > 30 ? 2.8 : 1.7) * fat, RED, 1);
       c.globalAlpha = clear;
-      k.dot(...eye, 2.6 * u, '#fffaf0');
-      k.ring(...eye, 2.6 * u, { width: 1, colour: BRASS });
+      k.disc(...eye, 4.6 * u, LIGHT, 1.6 * fat);
+      k.dot(...eye, 1.5 * u);
       c.globalAlpha = 1;
     }
     const needle = (a, from, to, half, dark, light) => { // two facets, like the needle of a compass
-      const [A, Z] = [at(a, from), at(a, to)], belly = mix(from, to, .34);
-      [[-1, light], [1, dark]].forEach(([side, colour]) => {
-        c.beginPath();
-        c.moveTo(...A);
-        c.lineTo(...at(a + side * half / belly, belly));
-        c.lineTo(...Z);
+      const [A, Z] = [at(a, from), at(a, to)], belly = mix(from, to, .34), side = s => at(a + s * half / belly, belly);
+      k.path([A, side(-1), Z, side(1)], true);
+      pen(5 * fat, LIGHT);
+      pen(2.2 * fat, dark);
+      for (const [s, colour] of [[-1, light], [1, dark]]) {
+        k.path([A, side(s), Z], true);
         c.fillStyle = colour;
         c.fill();
-      });
+      }
     };
-    if (!odd) needle(angle(E - 23), R * .938, R + 8 * u, 2 * u, BLUE, '#8fa5ea');
-    k.glow(...at(hand, R), 19 * u, LIGHT, .8);
-    needle(hand, R * .9, R + 10 * u, 3.2 * u, tone, on(0) ? '#f0a3a0' : '#e6c67f');
+    if (!odd) needle(angle(E - 23), R * .885, R + 9 * u, 4 * u, RED, LIGHT);
+    needle(hand, R * .868, R + 15 * u, 7 * u, INK, LIGHT);
 
     // the lights themselves. While the number runs, each is as bright as it was on average over the last moments
     const past = s.free || still ? [bits] : [0, .03, .06, .09, .12].map(d => bitsOf(trip(s, time - d).v));
@@ -362,46 +376,20 @@ export default {
           c.arc(x, y, q, 0, TAU);
         }
       },
-      dark = L.filter(l => l[4] <= .5);
-    arc(ring, L[0][3], L[31][3], .6, 'rgba(20,26,51,.22)');
+      line = 1.5 * fat;
+    arc(ring, L[0][3], L[31][3], 1 * fat, INK);
     round(L);
-    c.fillStyle = '#f1f5fa';
+    c.fillStyle = HERS;
     c.fill();
-    for (const [M, colour, [halo, ...fire]] of [[L.slice(0, 1), RED, EMBER], [L.slice(1), BRASS, FIRE]]) {
-      const shining = M.filter(l => l[4]), g = c.createRadialGradient(0, 0, 0, 0, 0, 3);
-      if (!shining.length) continue;  // one flame for all, moved and scaled to each light
-      fire.forEach((z, i) => g.addColorStop([.08, .22, .333][i], z));
-      g.addColorStop(.334, `rgba(${halo},.42)`);
-      g.addColorStop(1, `rgba(${halo},0)`);
-      for (const [x, y, r, , bright] of shining) {
-        c.save();
-        c.translate(x, y);
-        c.scale(r, r);
-        c.globalAlpha = 1 - (1 - bright) ** 2;
-        c.fillStyle = g;
-        c.fillRect(-3, -3, 6, 6);
-        c.restore();
-      }
-      c.beginPath();
-      for (const [x, y, r, , bright] of shining)
-        for (const z of [-r, r]) {
-          c.moveTo(x - r * .17 * bright, y + z);
-          c.lineTo(x, y + z * 2);
-          c.lineTo(x + r * .17 * bright, y + z);
-        }
-      c.fillStyle = colour;
-      c.fill();
-      round(shining.filter(l => l[4] > .5));
-      c.lineWidth = .8;
-      c.strokeStyle = colour;
-      c.stroke();
-    }
-    round(dark);
-    c.lineWidth = .8;
-    c.strokeStyle = GREY;
-    c.stroke();
-    round(dark, .8 * u);
-    c.fillStyle = GREY;
+    pen(line);
+    c.beginPath();
+    for (const [x, y, r, , bright] of L)
+      if (bright > .04) { const q = (r + 1.1 * fat) * Math.sqrt(bright); c.moveTo(x + q, y); c.arc(x, y, q, 0, TAU); }
+    c.fillStyle = INK;
+    c.fill();
+    c.beginPath();
+    for (const [x, y, r, , bright] of L) if (bright > .5) glint(c, x, y, r * .98, .2);
+    c.fillStyle = LIGHT;
     c.fill();
     const under = ring - 17 * u,
       share = (power(bits) ? 1 : 0) + (bits & 0x7fffff) / 2 ** 23,
@@ -412,21 +400,29 @@ export default {
       [9, 31, odd ? '' : `× ${(Math.floor(share * digits) / digits).toFixed(Math.log10(digits))}`]
     ]) {
       const a = L[i][3] - 7 * u / R, b = L[j][3] + 7 * u / R, m = (a + b) / 2;
-      arc(under, a, b, .8, INK);
-      spokes([[a, under, under + 4 * u], [b, under, under + 4 * u]], .8, INK);
-      const size = tight && i !== 1 ? 12 : 14 * big, [x, y] = at(m, under - (tight ? 9 : 14 * big));
-      say(text, x, y, { size, weight: 600, colour: i || !on(0) ? INK : RED, align: m > .2 ? 'right' : 'left' });
+      arc(under, a, b, 1.5 * fat, INK);
+      spokes([[a, under, under + 5 * u], [b, under, under + 5 * u]], 1.5 * fat, INK);
+      const size = tight && i !== 1 ? 12.5 : 14.5 * big, [x, y] = at(m, under - (tight ? 9 : 14 * big));
+      say(text, x, y, { size, weight: 700, align: m > .2 ? 'right' : 'left' });
     }
 
     // the ruler of the neighbours, pulled past under the needle. The longer a mark, the more lights at the end of its
     // number are dark
     const reach = tight ? .66 : 1.02, px = scale(v) / rul, T = [[], [], []], half = bits & 0x7fffffff;
-    arc(rul, -reach, reach, 1, INK);
-    arc(rul - 21 * u, -reach, reach, .5, 'rgba(20,26,51,.3)');
+    const deep = rul - 22 * u, plate = () => {
+      c.beginPath();
+      c.arc(X, Y, rul, -reach - PI / 2, reach - PI / 2);
+      c.arc(X, Y, deep, reach - PI / 2, -reach - PI / 2, true);
+      c.closePath();
+    };
+    plate();
+    c.fillStyle = LIGHT;
+    c.fill();
+    c.lineCap = 'butt';
     if (fast) {
       const blur = [];
-      for (let a = 0; a < reach; a += .012) blur.push([a, rul, rul - 4.5 * u], [-a, rul, rul - 4.5 * u]);
-      spokes(blur, .8, INK, .3 * fast);
+      for (let a = 0; a < reach; a += .016) blur.push([a, rul, rul - 5 * u], [-a, rul, rul - 5 * u]);
+      spokes(blur, 1 * fat, INK, clamp(2.4 * fast, 0, 1));
     }  // too fast to tell the marks apart
     if (!odd && clear) {
       for (const side of [-1, 1])
@@ -435,17 +431,22 @@ export default {
           if (m < 0 || m >= 0x7f800000 || Math.abs(a) > reach) break;
           let z = 0;
           while (z < 5 && !(m >> z & 1)) z++;
-          T[Math.abs(a) < .5 ? 0 : Math.abs(a) < .85 ? 1 : 2].push([a, rul, rul - (4.5 + z * 3) * u]);
-          if (m && !(m & 0x7fffff)) k.star(...at(a, rul - 29 * u), 7 * u, RED);
+          T[z > 3 ? 2 : z > 1 ? 1 : 0].push([a, rul, rul - (5.5 + z * 3) * u]);
+          if (m && !(m & 0x7fffff)) k.star(...at(a, deep - 11 * u), 8 * u, INK);
         }
-      T.forEach((l, i) => spokes(l, .9, INK, clear * [1, .62, .3][i]));
       const a = (stored - v) * px, b = a + minus(bits) * gap * px;
-      arc(rul + 4 * u, Math.min(a, b), Math.max(a, b), 1.8 * u, BLUE);
+      band(Math.min(a, b), Math.max(a, b), RED, rul - 5.5 * u, rul);
+      T.forEach((l, i) => spokes(l, [1.1, 1.5, 2][i] * fat, INK, clear));
     }
-    needle(0, rul + 27 * u, rul + 6 * u, 3 * u, BRASS, '#e6c67f');
+    c.lineCap = 'round';
+    plate();
+    pen(1.8 * fat);
+    k.path([at(0, rul + 1), at(-6 * u / rul, rul + 15 * u), at(6 * u / rul, rul + 15 * u)], true);
+    c.fillStyle = INK;
+    c.fill();
 
     // what it says
-    const line = tight ? 12 : 13 * big,
+    const row = tight ? 13 : 14.5 * big,
       a = Math.abs(stored),
       passed = PLACES.findLast(z => z[0] && z[3] <= a),
       before = (bits ^ 1 << 31 - told) >>> 0,
@@ -459,25 +460,24 @@ export default {
     const does = !told ? 'turns it round'
       : told < 9 ? `${on(told) ? 'doubles' : 'halves'} it ${times(2 ** (8 - told))}`
       : `${on(told) ? tight ? '+' : 'adds' : tight ? '−' : 'takes away'} ${length(2 ** (E + 8 - told))}`;
-    say(where + (on(0) && a && !tight ? ', the other way' : ''), X, Y - R * .235, {
-      size: line,
-      weight: 600,
-      colour: GOLD
+    say(where + (on(0) && a && !tight ? ', the other way' : ''), X, Y - R * (tight ? .262 : .27), {
+      size: row,
+      weight: 600
     });
-    say(figures(stored, bits), X, Y - R * .1, {
-      size: (small ? 17 : clamp(R * .088, 19, 36 * big)) * (a === Infinity ? 1.8 : 1),
-      weight: 330,
-      room: R * 1.38
+    say(figures(stored, bits), X, Y - R * .115, {
+      size: (small ? 18 : clamp(R * .108, 19, 46 * big)) * (a === Infinity ? 1.8 : 1),
+      face: FACE,
+      room: R * 1.42
     });
-    if (plain)
-      say((tight ? '' : 'this light ') + does, X, Y + R * .03, {
-        size: line,
-        colour: told < 31 ? told ? GOLD : RED : BLUE
-      });
-    else if (!odd)
-      say(tight ? `gap: ${length(gap)}` : `the next number is ${length(gap)} farther`, X, Y + R * .03, {
-        size: line,
-        colour: BLUE
-      });
+    const low = Y + R * (tight ? .03 : .045);
+    if (plain) say((tight ? '' : 'this light ') + does, X, low, { size: row, weight: told > 30 ? 600 : 500 });
+    else if (!odd) { // with the sign of the gap before it
+      const text = tight ? `gap ${length(gap)}` : `the next number is ${length(gap)} farther`, long = 15 * fat;
+      c.font = letters(row, 500);
+      const wide = c.measureText(text.replaceAll('^', '')).width * (text.includes('^') ? .96 : 1) + long;
+      say(text, X + long / 2, low, { size: row });
+      c.fillStyle = RED;
+      if (!k.mute) c.fillRect(X - wide / 2 - long * .2, low - row * .42, long * .5, row * .76);
+    }
   }
 };

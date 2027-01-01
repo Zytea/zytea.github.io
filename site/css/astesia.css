@@ -1,0 +1,333 @@
+/* The page about her: tools/astesia.mjs has the HTML. The light runs through the whole page without a break: what one part ends in is
+   what the next one begins with. Mist, a long night, a sunset, a chart in steel, a night in the snow, ivory paper, and night again.
+   All of it is grey that leans to a hue; what is red is the Sun that goes down, and then the pen with which she corrects the map.
+
+   Three parts stand still in the window (.stands), and site/js/astesia.js moves them by the scrolling:
+     --gate    how long such a part takes to come over the one before it, in hundredths of the height of the window
+     --stay    how long it plays after that
+     --over    how long the next one takes to cover it. The next one lies as far up in the page (margin-top)
+     --p       how far it has played, from 0 to 1. Without it, everything stands as it does at the end */
+.is-hers { --h: calc(100svh / 860); --fine: clamp(1rem, calc(16 * var(--u)), 1.5rem); }
+
+/* ---------- the row of her lives. They walk on the signature: its stem comes down at the left and runs on to the right as their ground.
+   --foot is the place below that, for two lines of words; the title is as wide as the window, and the heads reach up into it */
+.lives { --ink: #1c2332; --foot: 118px; --span: calc(var(--win) - 2 * var(--edge)); --name: calc(var(--span) * .0948); --tall: calc(100svh - 84px - .64 * var(--name) - var(--foot)); position: relative; height: calc(100svh + max(70svh, 900px)); color: var(--ink); }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 420px; overflow: clip; touch-action: pan-y; cursor: grab; }
+.stage.is-held { cursor: grabbing; }
+.grounds { position: absolute; inset: 0; isolation: isolate; }
+.ground { position: absolute; inset: 0; background: linear-gradient(transparent 34%, color-mix(in srgb, var(--a) 62%, #f4f2f1) 92%), radial-gradient(52vmax 60vh at var(--lamp, 43%) 66%, var(--a), transparent), linear-gradient(var(--b), color-mix(in srgb, var(--a) 46%, var(--b)) 72%); }
+.stage > .drawn { position: absolute; left: var(--edge); top: 84px; color: #fff; }
+.stage > .drawn .title { --k: calc(var(--span) / var(--tw)); }
+.stage > :not(.says) { user-select: none; -webkit-user-select: none; }
+.stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: max(34%, calc(var(--foot) + 110px)); background: linear-gradient(#39415300, #394153d0 48%, #394153); opacity: var(--leave, 0); pointer-events: none; }
+.stage > .row, .stage > .at, .stage > .who, .stage > .says { z-index: 1; }
+.stage > .floor { z-index: 0; }          /* the thread passes behind her */
+.row { position: absolute; left: 0; bottom: var(--foot); height: var(--tall); width: max-content; will-change: transform; }
+.row img { height: 100%; width: auto; pointer-events: none; }
+.floor { position: absolute; left: calc(var(--stem) - 1.15px); right: 0; top: var(--below); bottom: calc(var(--foot) - 1.15px); border: solid var(--ink); border-width: 0 0 2.3px 2.3px; border-image: linear-gradient(#fbfbfc 6%, var(--ink) 52%) 1; pointer-events: none; }
+.stage .at { --light: var(--here); left: 0; top: auto; bottom: calc(var(--foot) - 64px); margin: 0 -64px; will-change: transform; }
+/* while the night comes up behind them they turn from ink to white */
+.who, .says { position: absolute; white-space: nowrap; color: color-mix(in srgb, #fbfbfc clamp(0%, (var(--leave, 0) - .42) * 1200%, 100%), var(--ink)); }
+.who { left: 0; bottom: calc(var(--foot) - 52px); font-weight: 600; will-change: transform; }
+/* without scripts no light walks along her lives, so nobody can tell of whom the line speaks */
+html:not(.js) .stage > :is(.at, .who) { display: none; }
+.says { left: calc(var(--stem) + 0px); right: var(--edge); bottom: 22px; font-size: clamp(1.125rem, calc(23 * var(--u)), 2.1rem); line-height: 1.3; font-weight: 600; letter-spacing: -.012em; white-space: normal; }
+.says a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.says a:hover { text-decoration-thickness: 3px; }
+
+/* ---------- the parts. Each covers the last row of pixels of the one before: where a part begins between two of them, a line would show */
+.part { position: relative; z-index: 0; overflow: clip; color: var(--ink); }
+:where(.part + .part) { margin-top: -2px; }
+.part .drawn { position: absolute; z-index: 0; }
+.part .title { --k: calc(var(--wide) / var(--tw)); }
+.her { position: absolute; z-index: 1; height: auto; pointer-events: none; }
+.part canvas { pointer-events: none; }
+.words { position: absolute; z-index: 3; }
+.words .text { font-size: clamp(1.125rem, calc(20 * var(--u)), 1.7rem); line-height: 1.55; }
+.words .text p + p { margin-top: .8em; }
+.plate { font-size: var(--fine); line-height: 1.5; }
+.plate b { font-weight: 500; }
+.plate a { margin-right: .5em; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.plate a:hover { text-decoration-thickness: 3px; }
+.plate .out { display: inline-block; width: 13px; height: 13px; }
+.words .note { margin-top: calc(34 * var(--u)); font-size: var(--fine); line-height: 1.5; color: var(--soft); }
+.note p + p { margin-top: .5em; }
+.note .plate { color: var(--ink); }
+.pic, .leaf, .pic > canvas, .leaf > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene { position: relative; height: max(100svh, calc(800 * var(--u))); overflow: clip; }
+
+/* a long night: the sky turns round its pole, which stands behind her head */
+.is-new-year { --soft: #dedfe5; height: calc(1200 * var(--u)); background: linear-gradient(#394153, #2c3343 14%, #232a38 46%, #33313f 82%, #453e4c); }
+.trails { --mask: linear-gradient(transparent, #000 20%, #000 74%, transparent), radial-gradient(circle at 28% 38%, #000 28%, #0005 54%); position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: var(--mask); mask-image: var(--mask); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.is-new-year .her { left: 0; bottom: 0; width: calc(940 * var(--u)); -webkit-mask-image: linear-gradient(#000 78%, transparent 99%); mask-image: linear-gradient(#000 78%, transparent 99%); }
+.is-new-year .drawn { --wide: calc(930 * var(--u)); left: calc(var(--side) + 606 * var(--u)); top: calc(122 * var(--u)); }
+.is-new-year .words { left: calc(var(--side) + 868 * var(--u)); top: calc(384 * var(--u)); width: calc(676 * var(--u)); }
+/* her name and that of her sister (tools/han.mjs). They lean, so the second stands under the shoulder of the first */
+.names { --tall: calc(128 * var(--u)); display: flex; margin: calc(8 * var(--u)) 0 calc(38 * var(--u)); }
+.names svg { height: var(--tall); width: auto; aspect-ratio: 360 / 132; fill: #f0d9ae; overflow: visible; }
+.names svg + svg { margin-left: calc(-.42 * var(--tall)); fill: #fff; }
+.js .names svg + svg { opacity: var(--two, 1); translate: calc((1 - var(--two, 1)) * -60 * var(--u)) 0; }
+
+/* sunset on the moor: the Sun goes down before her, and the stars go out */
+.is-autumn { --stay: 130; --tide: #2b3444; }
+.is-autumn .leaf { background: linear-gradient(90deg, #3b3f52b8, #3b3f5200 56%), linear-gradient(#1b2130, #333a4d 28%, #595c70 52%, #8b8490 68%, #b5a5a2 80%, #cbb9ad); }
+.dayside { position: absolute; inset: 0; background: radial-gradient(calc(760 * var(--h)) calc(460 * var(--h)) at calc(50% - 240 * var(--u)) 74%, #ffd9bd, #ffd9bd00), linear-gradient(#453e4c, #625867 18%, #8f7f86 40%, #bea69e 58%, #dcc6b1 72%, #ecdcc6 82%); opacity: calc(1.32 - var(--p, 1) * 1.9); }
+.sun { position: absolute; left: calc(50% - 240 * var(--u)); top: calc(100% - 402 * var(--h)); width: calc(250 * var(--h)); height: calc(250 * var(--h)); margin: calc(-125 * var(--h)); border-radius: 50%; background: linear-gradient(#ff7a56, #ff5a3c 46%, #ee4a30); box-shadow: 0 0 calc(150 * var(--h)) calc(46 * var(--h)) #ffb79aa0; translate: 0 calc(var(--p, .74) * 470 * var(--h)); }
+.moor { position: absolute; left: 0; bottom: -1px; width: 100%; height: calc(300 * var(--h)); fill: color-mix(in oklab, #82737a, #4c5062 calc(var(--p, 1) * 100%)); }
+.moor.is-near { z-index: 2; fill: color-mix(in oklab, #2e2a35, var(--tide) var(--late, 100%)); }
+.moor .grass { fill: none; stroke: color-mix(in oklab, #2e2a35, var(--tide) var(--late, 100%)); stroke-width: 1.7; stroke-linecap: round; }
+.is-autumn .her { left: calc(50% - 190 * var(--u)); top: calc(92 * var(--h)); width: calc(1180 * var(--h)); }
+.is-autumn .drawn { --wide: calc(760 * var(--u)); left: var(--edge); top: calc(104 * var(--u)); }
+.is-autumn .words { left: var(--edge); top: calc(372 * var(--u)); bottom: calc(26 * var(--u)); width: calc(500 * var(--u)); display: flex; flex-direction: column; }
+.is-autumn .plate { margin-top: auto; }
+/* a low window: the name of the painting stands on the moor at the other side */
+@media (max-height: 690px) and (min-width: 1001px) { .is-autumn .plate { position: absolute; right: auto; left: calc(var(--win) - 2 * var(--edge) - 340px); bottom: 0; width: 340px; text-align: right; } }
+
+/* where nothing stands still, the Sun is just going down, and the colours of two parts meet softly */
+.is-autumn { --p: .6; }
+.is-autumn .leaf::before { content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: calc(420 * var(--h)); background: linear-gradient(#453e4c, #453e4cc0 30%, #453e4c00); }
+.is-viola .held::before { content: ""; display: block; position: relative; z-index: 5; height: 430px; margin-bottom: -170px; background: linear-gradient(#303a4c, #566176 17%, #8f94a3 33%, #cbc8cd 49%, #ebe7e8 62%, #f1eeee00); pointer-events: none; }
+.is-viola .leaf::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 190px; background: linear-gradient(#f1eeee00, #f1eeeeb0 52%, #f1eeee); pointer-events: none; }
+
+/* steel: the old map, and what she measured. The band of her dress crosses the window */
+.is-violin { --soft: #dfe5ec; scroll-margin-top: calc(-440 * var(--u) - 92px); min-height: calc(1370 * var(--u)); padding: calc(930 * var(--u)) 0 calc(96 * var(--u)); background: linear-gradient(#2b3444, #4d5e75 24%, #475770 52%, #2e384a 82%, #1c2332); }
+/* the map grows out of the dark hill */
+.measured { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(transparent, #000 calc(240 * var(--u))); mask-image: linear-gradient(transparent, #000 calc(240 * var(--u))); }
+.is-violin .her { left: calc(50% - 890 * var(--u)); top: calc(64 * var(--u)); width: calc(1760 * var(--u)); }
+.is-violin .drawn { --wide: calc(1096 * var(--u)); left: calc(var(--side) + 448 * var(--u)); top: calc(660 * var(--u)); }
+.is-violin .words { position: relative; left: calc(var(--side) + 684 * var(--u)); top: 0; width: calc(860 * var(--u)); }
+.is-violin .words .text { columns: 2; column-gap: calc(44 * var(--u)); }
+.is-violin .words .note { columns: auto; }
+.is-violin .text p { break-inside: avoid; }
+
+/* night: a shell bends the light, and breaks open. --gx, --gy: where, in widths of the painting */
+.is-winter { --stay: 200; --f: max(calc(var(--win) / 1600), calc(100svh / 860)); --px: -548; --py: 0; --pw: 2007; --gx: .668; --gy: .124; background: linear-gradient(#1c2332 8px, #3b4558 0); }
+.is-winter .leaf { background: linear-gradient(#1c2332, #1d2534 40%, #3b4558); }
+.is-winter .shell { opacity: 0; }
+.is-ready .shell { opacity: 1; }
+.is-winter .pic > :is(.frame, .shell) { clip-path: inset(4px -100vw -100vh); }
+.is-winter .pic::before, .is-winter .pic::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; pointer-events: none; }
+.is-winter .pic::before { top: 0; height: 22%; background: linear-gradient(#1c2332, #1c233200); }
+.is-winter .pic::after { bottom: 0; height: 24%; background: linear-gradient(#3b455800, #303a4c); z-index: 0; }
+/* where no shell is drawn (no WebGL) the painting ends within a wide window: there it melts into the night */
+.is-winter:not(.is-ready) .view { -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 99%); mask-image: linear-gradient(90deg, #000 72%, transparent 99%); }
+/* her cut-out lies on the painting to the pixel, so that nothing bends her (figures.mjs: whole) */
+.is-winter .view { --x: var(--px) !important; --y: var(--py) !important; --w: var(--pw) !important; }
+.is-winter .her { left: calc(50% + (var(--px) - 800 + .29479 * var(--pw)) * var(--f)); top: calc((var(--py) + .07846 * var(--pw)) * var(--f)); width: calc(.41613 * var(--pw) * var(--f)); }
+.is-winter .drawn { --wide: 100%; z-index: 2; left: calc(50% + 34 * var(--f)); right: var(--edge); bottom: calc(26 * var(--u) + 44px); }
+.is-winter .drawn .title { width: 100%; height: auto; }
+.is-winter .words { left: calc(50% + 330 * var(--f)); right: var(--edge); top: calc(112 * var(--u)); bottom: calc(26 * var(--u)); }
+.is-winter .words .text { display: grid; }
+.is-winter .words .text > div + div { margin-top: .8em; }
+.is-winter .plate { position: absolute; right: 0; bottom: 0; white-space: nowrap; }
+
+/* ivory: the new map, and her in front of it */
+.is-viola { --ink: #1c2434; --soft: #4a5467; }
+.is-viola .leaf { background: radial-gradient(calc(900 * var(--u)) calc(620 * var(--u)) at 12% 88%, #d7dfe8, #d7dfe800), radial-gradient(calc(900 * var(--u)) calc(640 * var(--u)) at 96% 8%, #e4dce3, #e4dce300), radial-gradient(calc(700 * var(--u)) calc(500 * var(--u)) at 40% 0%, #fbf6ea, #fbf6ea00), linear-gradient(#f1eeee, #f4f2f1); }
+.part .map { left: calc(50% + 300 * var(--u)); top: calc(470 * var(--h)); right: auto; bottom: auto; width: calc(1420 * var(--u)); height: calc(1420 * var(--u)); margin: calc(-710 * var(--u)); position: absolute; }
+.is-viola .her { --s: min(var(--h), calc(1.18 * var(--u))); left: calc(50% - 300 * var(--s)); top: calc(58 * var(--h)); width: calc(1160 * var(--s)); -webkit-mask-image: linear-gradient(#000 74%, transparent 96%); mask-image: linear-gradient(#000 74%, transparent 96%); }
+.is-viola .drawn { --wide: calc(790 * var(--u)); left: var(--edge); top: calc(104 * var(--u)); }
+.is-viola .words { left: var(--edge); top: calc(344 * var(--u)); bottom: calc(26 * var(--u)); width: calc(470 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; }
+.is-viola .go { margin-top: calc(28 * var(--u)); --on: #fff; }
+.is-viola .plate { margin-top: auto; max-width: calc(410 * var(--u)); }
+.rim { display: none; }
+
+.is-autumn .lights { -webkit-mask-image: linear-gradient(transparent, #000 calc(56 * var(--u))); mask-image: linear-gradient(transparent, #000 calc(56 * var(--u))); }
+/* the map becomes the night, and one of her many lives lights it */
+.vow { --ground: #161c29; }
+.vow { --low: calc(78 * var(--h)); }
+.vow { --clear: 340px; }                                                           /* so high is the change from paper to night, before the first line */
+.vow .scene { height: calc(max(100svh, 800 * var(--u)) + var(--clear)); }
+.vow .leaf { background: linear-gradient(#f1eeee, #e2dad6 calc(.18 * var(--clear)), #c1b8bb calc(.36 * var(--clear)), #848999 calc(.62 * var(--clear)), #4c576b calc(.92 * var(--clear)), #242d3d calc(1.5 * var(--clear)), #161c29); }
+/* the last light along the ground, and the ground */
+.vow .leaf::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: var(--low); height: 58%; background: radial-gradient(calc(820 * var(--h)) 84% at 12% 100%, #f4dfc4, #d8c3b6 22%, #918c97b0 48%, #5a637600 82%), linear-gradient(#2b344600, #394357 46%, #5e677b 74%, #938d98 93%, #bfb0aa); }
+.vow .leaf::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--low); background: #161c29; }
+/* so far down the paper goes over into the night. On a wide window the night comes down behind her instead (.fall, below) */
+.vow .dusk { position: absolute; left: 0; right: 0; top: 0; height: var(--clear); pointer-events: none; }
+.fall, .unlit { display: none; }
+.vow :is(.night, .lamp) { z-index: 2; }
+.vow .floor { --foot: var(--low); z-index: 4; top: auto; left: 0; border-left: 0; }
+.vow .lamp { position: absolute; left: calc(var(--edge) + 96 * var(--u) + 28 * var(--h)); bottom: calc(var(--low) + 120 * var(--h)); width: calc(620 * var(--h)); height: calc(620 * var(--h)); margin: 0 0 calc(-310 * var(--h)) calc(-310 * var(--h)); background: radial-gradient(circle closest-side, #fff3d890, #f8dcae50 26%, #eec89a18 58%, #eec89a00); scale: calc(.4 + .6 * var(--p, 1)); opacity: var(--p, 1); pointer-events: none; }
+.vow .one { position: absolute; z-index: 5; left: calc(var(--edge) + 96 * var(--u)); bottom: calc(var(--low) - 3px); height: calc(204 * var(--h)); width: auto; }
+.vow blockquote { position: absolute; z-index: 4; left: var(--edge); right: var(--edge); top: calc(112 * var(--u) + var(--clear)); bottom: 0; }
+.latin > span:not(.vh) { display: grid; gap: calc(27 * var(--u)); }
+.latin > .tight { display: none !important; }
+.latin .title { --k: calc(9.2 * var(--u)) !important; }
+.vow blockquote > p:not(.latin) { margin-top: calc(18 * var(--u)); font-size: clamp(1.25rem, calc(26 * var(--u)), 2.4rem); line-height: 1.4; font-weight: 500; }
+.vow blockquote > .zh:not(.latin) { margin-top: calc(44 * var(--u)); }
+.vow footer { position: absolute; right: 0; bottom: calc((var(--low) - 1.5em) / 2); font-size: var(--fine); line-height: 1.5; color: var(--soft); }
+.vow footer a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.vow footer a:hover { text-decoration-thickness: 3px; }
+
+/* below the line lies still water, and the light of her lamp on it */
+.vow .water { --x0: calc(var(--edge) + 96 * var(--u) + 28 * var(--h)); position: relative; z-index: 3; height: calc(320 * var(--h)); margin-top: calc(-1 * var(--low)); overflow: clip; pointer-events: none; background: radial-gradient(calc(760 * var(--h)) 62% at var(--x0) 0, #c5a68a70, #8d879240 46%, #5a637600), radial-gradient(calc(1500 * var(--h)) 40% at var(--x0) 0, #5a637690, #5a637600), linear-gradient(#161c2900 calc(var(--low) - 1px), #161c29 var(--low)); }
+.vow .water .mist { --mist: #f0d9b8; --mask: radial-gradient(calc(130 * var(--h)) 118% at var(--x0) 0, #000 30%, transparent), radial-gradient(calc(1050 * var(--h)) 74% at var(--x0) 0, #0009, #0004 50%, transparent); position: absolute; left: 0; top: 0; width: 100%; height: 100%; -webkit-mask-image: var(--mask); mask-image: var(--mask); }
+.vow .water .mist path { scale: 1 -1; transform-origin: 50% 50%; transform-box: view-box; }
+
+/* ---------- narrow windows: she first, her part of the story below her */
+@media (max-width: 1000px) {
+  .lives { --foot: 164px; }
+  .part .drawn { position: relative; z-index: 2; }
+  .words { position: relative; left: auto; top: auto; width: auto; max-width: 620px; }
+  .is-new-year, .is-violin { --wide: min(calc(760 * var(--u)), 100%); height: auto; min-height: 0; padding: var(--room) var(--edge) calc(130 * var(--u)); }
+  :is(.is-new-year, .is-violin) .drawn { --wide: inherit; left: auto; top: auto; }
+  :is(.is-new-year, .is-violin) .title { width: var(--wide); height: auto; }
+  :is(.is-new-year, .is-violin) .words { left: auto; top: auto; width: auto; margin-top: calc(36 * var(--u)); }
+  .is-new-year { --room: calc(800 * var(--u)); }
+  .is-new-year .her { top: calc(60 * var(--u)); bottom: auto; width: calc(800 * var(--u)); -webkit-mask-image: linear-gradient(#000 62%, transparent 86%); mask-image: linear-gradient(#000 62%, transparent 86%); }
+  .trails { --mask: linear-gradient(transparent, #000 calc(200 * var(--u)), #000 calc(560 * var(--u)), #0004 calc(860 * var(--u)), transparent); height: calc(1300 * var(--u)); -webkit-mask-composite: source-over; mask-composite: add; }
+  .is-violin { --room: calc(860 * var(--u)); }
+  .is-violin .her { left: calc(-40 * var(--u)); top: calc(110 * var(--u)); width: calc(1420 * var(--u)); }
+  .is-violin .words .text { columns: auto; }
+
+  /* the picture stands still, and the words come up over it */
+  :is(.is-autumn, .is-viola) .scene { height: auto; overflow: visible; }
+  :is(.is-autumn, .is-viola) .leaf { position: relative; height: auto; }
+  :is(.is-autumn, .is-viola) .pic { position: relative; height: max(100svh, 520px); overflow: clip; }
+  :is(.is-autumn, .is-viola) .words { left: auto; top: auto; bottom: auto; width: auto; max-width: none; padding: 40px max(var(--edge), calc((var(--win) - 620px) / 2)) 80px; }
+  .is-viola .words { padding-top: 130px; }
+  .is-viola .leaf::after { display: none; }
+  :is(.is-autumn, .is-viola) .plate { margin-top: 34px; max-width: none; }
+  .is-autumn { --p: .42; }
+  .is-autumn .words { background: var(--tide); }
+  .is-winter .drawn { position: absolute; }
+  .is-autumn .drawn, .is-viola .drawn { --wide: min(calc(var(--win) - 2 * var(--edge)), 620px); position: absolute; left: var(--edge); top: 88px; }
+  .is-autumn .her { left: calc(62% - 199 * var(--h)); top: calc(190 * var(--h)); width: calc(700 * var(--h)); }
+  .sun { left: 22%; width: calc(190 * var(--h)); height: calc(190 * var(--h)); margin: calc(-95 * var(--h)); }
+  .dayside { background: radial-gradient(calc(620 * var(--h)) calc(420 * var(--h)) at 22% 74%, #ffd9bd, #ffd9bd00), linear-gradient(#453e4c, #625867 18%, #8f7f86 40%, #bea69e 58%, #dcc6b1 72%, #ecdcc6 82%); }
+  .moor { width: max(100%, calc(900 * var(--h))); }
+  .is-viola .words { margin-top: -130px; background: linear-gradient(#f4f2f100, #f4f2f1 120px, #f1eeee); }
+  .is-viola .her { left: calc(50% - 330 * var(--h)); top: calc(250 * var(--h)); width: calc(780 * var(--h)); }
+  .part .map { left: 62%; top: calc(440 * var(--h)); width: calc(1120 * var(--h)); height: calc(1120 * var(--h)); margin: calc(-560 * var(--h)); }
+
+  .vow .scene { height: auto; min-height: 100svh; }
+  .vow { --clear: calc(400 * var(--u)); }
+  .vow .leaf { position: relative; height: auto; padding: var(--clear) var(--edge) calc(420 * var(--h)); }
+  .vow blockquote { position: relative; left: auto; right: auto; top: auto; bottom: auto; }
+  .vow footer { position: static; right: auto; margin-top: calc(18 * var(--u)); color: #eef0f4; }
+  .vow footer a { display: inline-block; padding: 4px 0; }
+  .vow .map { top: 47%; }
+  .latin .title { --k: calc((var(--win) - 2 * var(--edge)) / 144) !important; }
+}
+/* the night stands still in the window in every shape. In an upright one she stands in the middle, and the words on the snow */
+@media (max-aspect-ratio: 5/4), (max-width: 1000px) and (min-height: 560px) {
+  .is-winter { --px: -213; --gx: .6; --gy: .07; }
+  .is-winter .drawn { --wide: min(calc(var(--win) - 2 * var(--edge)), 700px); position: absolute; left: var(--edge); right: auto; top: 88px; bottom: auto; }
+  .is-winter .drawn .title { width: var(--wide); }
+  .is-winter .words { position: absolute; left: var(--edge); right: var(--edge); top: auto; bottom: 26px; max-width: 640px; }
+  .is-winter .plate { position: static; margin-top: 18px; white-space: normal; }
+  .is-winter .words .text > div { align-self: end; }
+  .is-winter .pic::after { height: 50%; background: linear-gradient(#3b455800, #303a4ce0 56%, #3b4558); z-index: 1; }
+}
+@media (max-aspect-ratio: 3/4) {
+  .is-winter { --px: 191; --py: 116; --pw: 1250; --gx: .56; --gy: .03; }
+  .is-winter .pic::after { height: 56%; background: linear-gradient(#303a4c00, #303a4c 46%, #3b4558); }
+}
+@media (max-aspect-ratio: 3/4) and (min-width: 700px) {
+  .is-winter { --px: 75; --py: 88; --pw: 1480; }
+  .is-winter .pic::after { height: 48%; }
+}
+@media (max-width: 699px) {
+  .lives { --foot: 188px; --tall: calc(100svh - 78px - .64 * var(--name) - var(--foot)); }
+  .stage > .drawn { top: 78px; }
+  .says { left: var(--edge); bottom: 18px; }
+  .names { --tall: calc((var(--win) - 2 * var(--edge)) * .2); }
+  .latin > .wide { display: none !important; }
+  .latin > .tight { display: grid !important; }
+  .latin .title { --k: calc((var(--win) - 2 * var(--edge)) / 90) !important; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .lives { --foot: 86px; --span: calc((var(--win) - 2 * var(--edge)) * .56); --tall: calc(100svh - 62px - .5 * var(--name) - var(--foot)); }
+  .stage { min-height: 0; }
+  .stage > .drawn { top: 62px; }
+  .who { bottom: 56px; line-height: 1.2; font-size: 1rem; }
+  .says { bottom: 12px; font-size: 1rem; line-height: 1.2; }
+}
+
+/* a phone that lies on its side: nothing stands still, each picture has its own height, and the words come below it */
+@media (max-height: 559px) and (max-width: 1000px) and (min-aspect-ratio: 5/4) {
+  .is-hers { --h: calc(520px / 860); }
+  :is(.is-autumn, .is-viola) .pic { height: 520px; }
+  .is-autumn .drawn, .is-viola .drawn { --wide: calc(var(--win) * .47); top: 76px; }
+  .is-autumn .her { left: calc(50% - 30 * var(--h)); top: calc(96 * var(--h)); width: calc(1080 * var(--h)); }
+  .is-viola .her { left: calc(50% - 150 * var(--h)); top: calc(70 * var(--h)); width: calc(1060 * var(--h)); }
+  .is-viola .held::before { height: 300px; }
+  .part .map { left: 66%; }
+  .vow { --clear: calc(330 * var(--u)); }
+  .is-winter .scene, .is-winter .leaf { position: relative; height: auto; }
+  .is-winter .pic { position: relative; height: calc(860 * var(--f)); overflow: clip; }
+  .is-winter .drawn { bottom: 34px; }
+  .is-winter .words { position: relative; left: auto; right: auto; top: auto; bottom: auto; padding: 30px max(var(--edge), calc((var(--win) - 620px) / 2)) 70px; }
+  .is-winter .words .text { display: block; }
+  .is-winter .plate { position: static; margin-top: 24px; white-space: normal; }
+  .is-new-year { --room: calc(560 * var(--u)); }
+  .is-new-year .her { top: calc(40 * var(--u)); left: calc(130 * var(--u)); width: calc(700 * var(--u)); -webkit-mask-image: linear-gradient(#000 56%, transparent 78%); mask-image: linear-gradient(#000 56%, transparent 78%); }
+}
+
+/* ---------- what moves */
+@property --open { syntax: "<percentage>"; inherits: false; initial-value: 126%; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* the colour of the next life opens out of the light at her feet */
+  .ground.is-new { --mask: radial-gradient(circle farthest-corner at var(--x) calc(100% - var(--foot)), #000 calc(var(--open) - 26%), #0000 var(--open)); -webkit-mask-image: var(--mask); mask-image: var(--mask); animation: open 1.15s cubic-bezier(.45, .1, .4, 1) backwards; }
+  @keyframes open { from { --open: 0%; } }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .js .stands { --moves: 1; }
+  .js .is-autumn .leaf::before, .js .is-viola .held::before { display: none; }
+  .js .is-autumn { --late: calc(var(--p, 1) * 100%); }
+  .js .is-viola .her { -webkit-mask-image: none; mask-image: none; }
+  .js .is-winter { --over: 100; scroll-margin-top: calc(-20svh - 92px); }
+  .js .is-winter .held { height: calc((100 + var(--stay) + var(--over)) * 1svh); }
+  .js .is-winter .scene { position: sticky; top: 0; height: 100svh; }
+  .js .is-winter .words .text > div { grid-area: 1 / 1; margin: 0; }
+  .js .is-winter .before { opacity: calc(1 - (var(--open-by, 0) - .1) * 7); }
+  .js .is-winter .behind { opacity: calc((var(--open-by, 0) - .34) * 6); }
+  .js .is-winter:not(.is-through) .behind, .js .is-winter.is-through .before { pointer-events: none; }
+
+  /* her sky is a door: the next part opens in it, round, and she looks out */
+  .js .is-viola { --gate: 100; --stay: 80; margin-top: -200svh; scroll-margin-top: calc(-100svh - 92px); }
+  .js .is-viola:not(.is-open) { pointer-events: none; }
+  .js .is-viola .leaf { pointer-events: auto; clip-path: circle(var(--r, 0px) at var(--dx, 50%) var(--dy, 20%)); }
+  .js .is-viola.is-open .leaf { clip-path: none; }
+  .js .is-viola .rim { display: block; position: absolute; z-index: 4; left: var(--dx, 50%); top: var(--dy, 20%); width: calc(2 * var(--r, 0px)); height: calc(2 * var(--r, 0px)); margin: calc(-1 * var(--r, 0px)); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 60px 8px #f3e4cb, inset 0 0 46px #fffc; opacity: calc(var(--r-by, 0) * 60); pointer-events: none; }
+  .js .is-viola.is-open .rim { display: none; }
+
+  @media (min-width: 1001px) {
+    .js .stands .scene { position: sticky; top: 0; height: 100svh; }
+    .js .is-autumn { scroll-margin-top: calc(-100svh - 92px); }
+    .js .is-autumn .held { height: calc((100 + var(--stay)) * 1svh); }
+    .js .is-autumn .words .text { opacity: calc((var(--p, 1) - .5) * 7); translate: 0 calc(clamp(0, 1 - (var(--p, 1) - .5) * 7, 1) * 26px); }
+    .js .is-autumn .plate { opacity: .92; }
+
+    /* and in the end the night comes down behind her, with a hem of last light. She plays on, gets dark, and is gone when the lamp is lit */
+    .js .is-viola .fall { display: block; position: absolute; z-index: 4; left: 0; right: 0; bottom: 100%; height: 190svh; background: linear-gradient(#111722, #161c29 38%, #202938 52%, #333f52 60%, #545f74 68%, #848a9b 76%, #b3adb7 84%, #d6cac7 90%, #ecdfd6a0 95%, #f0e8de00); translate: 0 calc(var(--fall, 0) * 190svh); will-change: translate; pointer-events: none; }
+    .js .is-viola .unlit { display: block; z-index: 4; pointer-events: none; }
+    .js .is-viola.is-falling .her { z-index: 5; opacity: calc((.84 - var(--fall, 0)) * 5.4); filter: brightness(calc(1.04 - var(--fall, 0) * .7)) saturate(calc(1 - var(--fall, 0) * .3)); }
+    .js .is-viola { --over: 90; }
+    .js .is-viola .leaf::after { display: none; }
+    .js .is-viola .held { height: calc((100 + var(--gate) + var(--stay) + var(--over)) * 1svh); }
+    .js .vow { --gate: 90; --stay: 130; --clear: 0px; margin-top: -190svh; }
+    .js .vow .held { height: calc((100 + var(--gate) + var(--stay)) * 1svh); }
+    .js .vow .leaf { background: none; }
+    .js .vow .leaf::before, .js .vow .leaf::after { opacity: calc((var(--come, 1) - .72) * 3.8); }
+    .js .vow .dusk { height: 100%; background: linear-gradient(#111722, #161c29 72%, #202938); opacity: calc((var(--come, 1) - .9) * 12); }
+    .js .vow .night { opacity: calc((var(--come, 1) - .9) * 12); }
+    .js .vow :is(.one, .floor, blockquote) { opacity: calc((var(--come, 1) - .79) * 5); }
+    .js .vow:not(.is-open) { pointer-events: none; }
+  }
+  @media (max-width: 1000px) {
+    .js :is(.is-autumn, .is-viola) .pic { position: sticky; top: 0; height: 100svh; }
+    .js .is-autumn .words { margin-top: calc(var(--stay) * 1svh); padding-top: 130px; background: linear-gradient(#4c506200, #434759 120px, #373e4f 60%, var(--tide)); }
+    .js .is-viola .words { margin-top: calc((var(--gate) + var(--stay)) * 1svh); }
+    .js .vow { --moves: 0; }
+    .js .is-autumn { --stay: 90; }
+    .js .is-viola { --stay: 40; }
+  }
+}
+/* nothing runs under the menu while a part stands still: it needs no ground there */
+.is-still .top::before { opacity: 0; }
+@media print { html { background: #fff; } .lives { height: 100svh; } .stage { position: relative; } }
+/* in a contrast theme gradients are gone. The part that opens over another one, and the night that falls over it, need a ground, or their words would lie on one another */
+@media (forced-colors: active) {
+  .stands:not(.vow) .leaf, .fall { background: Canvas !important; }
+}

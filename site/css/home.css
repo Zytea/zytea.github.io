@@ -1,0 +1,631 @@
+/* The front page, from first light to dawn: tools/front.mjs has the HTML. */
+.now, .heaven, .dawn { --high: 100lvh; --f: max(calc(var(--win) / 1600), calc(var(--high) / 860)); }
+
+/* the menu stays in the window here: it says how far one has come (home.js) */
+.at-home .top { transition: color .5s, --ground .5s; }
+.at-home .top .home { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.at-home .top:is(.is-past, .is-open, :focus-within) .home { opacity: 1; pointer-events: auto; }
+
+/* ---------- first light: a field of 1600 by 832 units. What lies on what: the globe 1, far lights 2, the station 3, the name 4,
+   she 6, the front of the ring 8, near lights 9, the way to her page and the Sun 10, words 12. Words that need more room make
+   the field higher, and she stands at its lower edge in any case */
+.first { position: relative; z-index: 1; overflow: clip; background: linear-gradient(transparent 56%, #bcc3d2) 0 0 / 100% calc(100% + 4px) no-repeat, linear-gradient(118deg, #d3dae6 0, #e5e6ed 30%, #f2ecee 64%, #dfdce6 100%) 0 0 / 100% calc(100% - 4px) no-repeat; }
+.field { position: relative; display: flow-root; width: calc(1600 * var(--u)); min-height: calc(832 * var(--u)); margin-inline: auto; }
+.scene, .over, .gild { position: absolute; left: 0; bottom: 0; width: calc(1600 * var(--u)); height: calc(832 * var(--u)); }
+.scene { -webkit-mask-image: linear-gradient(#000 84%, transparent 99.5%); mask-image: linear-gradient(#000 84%, transparent 99.5%); }
+@media (min-width: 1001px) {
+  /* the globe is higher than the field: its upper edge has some room, or it would be cut off flat */
+  .scene { box-sizing: content-box; border-top: calc(120 * var(--u)) solid transparent; --low: linear-gradient(to top, transparent calc(4 * var(--u)), #000 calc(133 * var(--u))); -webkit-mask-image: var(--low); mask-image: var(--low); }
+}
+.p { position: absolute; display: block; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); rotate: var(--r, 0deg); pointer-events: none; }
+.over { pointer-events: none; overflow: visible; }
+.globe { z-index: 1; }
+.first .far { z-index: 2; }
+.station { z-index: 3; }
+.station.is-rim { z-index: 8; }
+.her.p { z-index: 6; height: auto; }
+.band { z-index: 8; }
+/* the ring turns to gold where the Sun stands */
+.gild { z-index: 8; pointer-events: none; --at: calc(var(--sx) * var(--u)) calc(var(--sy) * var(--u)); -webkit-mask-image: radial-gradient(circle calc(420 * var(--u)) at var(--at), #000 6%, #000b 26%, #0006 56%, transparent); mask-image: radial-gradient(circle calc(420 * var(--u)) at var(--at), #000 6%, #000b 26%, #0006 56%, transparent); }
+.first .near { z-index: 9; }
+.whom { position: absolute; z-index: 10; left: calc(146 * var(--u)); top: calc(128 * var(--u)); width: calc(304 * var(--u)); height: calc(356 * var(--u)); border-radius: 50%; outline-offset: 0; }
+.sun { position: absolute; z-index: 10; left: calc((var(--x) - 26) * var(--u)); top: calc((var(--y) - 100) * var(--u)); width: max(44px, calc(52 * var(--u))); height: calc(200 * var(--u)); cursor: grab; touch-action: none; outline-offset: 0; }
+.sun:active { cursor: grabbing; }
+.sun.is-by-hand { outline: 0; }
+.sun.is-far { z-index: 5; }
+.first .name { position: absolute; z-index: 4; left: calc(968 * var(--u)); top: calc(150 * var(--u)); width: calc(548 * var(--u)); height: calc(274 * var(--u)); fill: var(--ink); overflow: visible; }
+/* a light falls down the stem of the name: there is more below */
+.falls { --k: calc(548 * var(--u) / 36); position: absolute; z-index: 5; left: calc(968 * var(--u) + 9 * var(--k)); top: calc(150 * var(--u) + 18 * var(--k)); width: 90px; height: 90px; margin: -45px; background: var(--light) center / contain no-repeat; opacity: 0; pointer-events: none; }
+.side { position: relative; z-index: 12; container-type: inline-size; width: calc(576 * var(--u)); margin-left: calc(968 * var(--u)); padding: calc(402 * var(--u)) 0 calc(50 * var(--u)); pointer-events: none; }
+.side :is(a, button, h1) { pointer-events: auto; }
+.first h1 { margin: 0 0 calc(36 * var(--u)) calc(196 * var(--u)); font-size: max(1.125rem, calc(27 * var(--u))); line-height: 1.28; font-weight: 500; letter-spacing: -.005em; }
+.first h1 strong { font-weight: 650; }
+.first h1 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.first h1 a:hover { text-decoration-thickness: 4px; }
+.first .news { position: relative; }
+.first .when { position: absolute; left: 0; bottom: 100%; max-width: calc(120 * var(--u)); margin: 0 0 10px; font-size: 1rem; line-height: 1.4; color: var(--soft); }
+.latest a, .told { display: grid; grid-template-columns: calc(196 * var(--u)) minmax(0, 1fr) auto; align-items: baseline; }
+.latest a { --line: 1.6px solid rgb(26 34 48 / .5); padding: calc(10 * var(--u)) 0 calc(11 * var(--u)); border-top: var(--line); }
+.latest li:last-child a { border-bottom: var(--line); }
+.latest b { font-size: 1.1875rem; line-height: 1.4; transition: translate .3s var(--ease); }
+.latest a:hover b { translate: 8px 0; }
+.latest time, .latest span { color: var(--soft); font-size: 1rem; }
+.latest .is-same { visibility: hidden; }
+.latest i, .when i { font-style: normal; }
+.when::first-letter { text-transform: uppercase; }
+/* the hour, and what stands above us at that hour. On another day: the button back to today, and which day it is */
+.told { margin-top: calc(12 * var(--u)); font-size: 1rem; line-height: 1.45; color: var(--soft); }
+.told > * { grid-row: 1; }
+.told a { padding-block: 5px; }
+.told a:hover, .by a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.by a:hover { text-decoration-thickness: 3px; }
+.told :is(.hour, .today) { grid-column: 1; }
+.told :is(.where, .how) { grid-column: 2; text-wrap: balance; }
+.told .how { grid-row: 2; }
+html:not(.js) .how { display: none; }
+.told .moon { grid-column: 3; grid-row: 1 / 3; align-self: center; width: 26px; height: 26px; }
+.told circle { fill: var(--ink); }
+.told .moon path { fill: #fff6dc; }
+.today { justify-self: start; align-self: center; font-weight: 600; font-size: .9375rem; line-height: 1; background: var(--ink); color: #fff; padding: 9px 14px; clip-path: var(--slope); --tall: 33px; --cut: .3; }
+.by { margin: 6px 0 0 calc(196 * var(--u)); font-size: .9375rem; line-height: 1.45; color: var(--soft); }
+.by i { font-style: normal; }
+@container (min-width: 545px) {
+  .by { position: absolute; left: 0; top: calc(406 * var(--u)); margin: 0; }
+  .by > *, .by > span > a { display: block; }
+}
+@container (max-width: 480px) {
+  .latest i, .first .when i { display: none; }
+  .told { font-size: .9375rem; }
+  .told .moon { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; margin-right: calc(64 * var(--u) + 6px); width: 22px; height: 22px; }
+}
+/* here the words take one line or two, and on another day the Moon goes under the way back to today. The height is the same
+   on every day, or she would jump while the Sun is dragged */
+@container (max-width: 440px) {
+  .told { box-sizing: content-box; min-height: 4lh; align-content: start; }
+  .today:not([hidden]) ~ .moon { grid-row: 2; }
+}
+@container (max-width: 400px) { .by i { display: none; } }
+
+/* ---------- now: a winter morning. The word stands behind her, and on the horizon stand four lights. In a window that is less wide than
+   the painting (--crop: how much is cut off at each side) the lights keep to the window, and she makes room for them */
+.now { position: relative; z-index: 0; margin-top: -2px; height: calc(860 * var(--f)); overflow: clip; background: linear-gradient(#bcc3d2, #a3b4cc 20%, #aab4c8 34%, #c2a6b0 50%, #a9a7b3 74%); -webkit-mask-image: linear-gradient(#000 70%, #000a 82%, transparent 98%); mask-image: linear-gradient(#000 70%, #000a 82%, transparent 98%); }
+.at-home main { background: #b4b6c1; }
+.now .far { -webkit-mask-image: linear-gradient(transparent 6%, #000 46%, #000 62%, #0006 84%); mask-image: linear-gradient(transparent 6%, #000 46%, #000 62%, #0006 84%); }
+.now h2 { position: absolute; left: 0; right: 0; bottom: calc(480 * var(--f)); display: grid; justify-items: center; color: #fff; }
+.now h2 .title { --k: min(calc(1440 * var(--f) / var(--tw)), calc((var(--win) - 2 * var(--edge)) / var(--tw))); }
+.horizon { position: absolute; left: 0; right: 0; top: calc(418 * var(--f) - 1px); height: 2px; background: #fff; }
+.now { --one: calc(var(--win) / 1600); --crop: calc(800 * var(--f) - var(--win) / 2); --big: clamp(1.125rem, calc(23.5 * var(--one)), 2rem); }
+.now .frame { left: calc(50% - var(--cx, 800) * var(--f) - .6 * var(--crop)); }
+.now li { position: absolute; left: min(calc(50% + (var(--x) - 800) * var(--one) - var(--pull, 0) * var(--crop)), calc(100% - var(--edge) - 4 * var(--big))); top: calc(418 * var(--f)); }
+.now li:nth-child(3) { --pull: .25; }
+.now .star { left: 0; top: 0; }
+.now li a { position: relative; display: block; margin-top: 26px; padding: 0 12px; margin-left: -12px; color: #1a2236; line-height: 1.25; }
+.now li b { display: block; font-size: var(--big); letter-spacing: -.01em; white-space: nowrap; }
+.now li span { font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.now .go { position: absolute; left: calc(50% - 682 * var(--one)); top: calc(616 * var(--f)); --ink: #1a2236; --on: #fff; }
+/* the stem of the name runs on into the morning and dissolves there */
+.now::before { content: ""; position: absolute; left: calc(50% + 300.4 * var(--u)); top: 0; width: calc(9.13 * var(--u)); height: calc(150 * var(--u)); background: linear-gradient(#1a2230, #1a223000); }
+.now li a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* ---------- the open sky. The clouds stay where they are, while the repos and the door go by before them */
+.heaven { position: relative; z-index: 1; margin-top: calc(-190 * var(--f)); background: linear-gradient(transparent, #b9bec9 calc(380 * var(--f)), #d3d7de); }
+.clouds { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; overflow: clip; background: linear-gradient(transparent, #b9bfcb 34%, #d5d9e0 78%, #e6e8ec); -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.clouds .view { opacity: .72; top: auto; bottom: -1px; -webkit-mask-image: linear-gradient(transparent 4%, #000 46%); mask-image: linear-gradient(transparent 4%, #000 46%); }
+.repos { position: relative; height: 109lvh; --lit: #ff4410; view-timeline: --repos block; }
+.repos .hold { position: sticky; top: 0; height: 100lvh; overflow: clip; }
+.repos .hold::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 46%; background: linear-gradient(90deg, #d9dce3e0, #d9dce390 60%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 66%, transparent 96%); mask-image: linear-gradient(transparent, #000 40%, #000 66%, transparent 96%); }
+.trunk { top: 0; bottom: auto; height: calc(100% - 60px); }
+.repos .trunk { left: calc(var(--stem) - 1.15px); height: calc(var(--from) + 30px); }
+.repos .head { position: absolute; left: calc(var(--stem) + 30px); top: calc(var(--from) - 28px - 84 * var(--u)); }
+.repos h2 .title { --k: calc(380 * var(--u) / var(--tw)); }
+/* the tree. From the left: --x0 the stem, --x1 where a term leaves for its repos, --x2 where a repo leaves for its name, --at
+   where the names begin. --row: how high one is, --rows: how many there are (site/js/lists.js) */
+.repos { --row: min(clamp(24px, 3.7svh, 38px), calc((100svh - 116px - 84 * var(--u)) / var(--rows))); --from: clamp(calc(92px + 84 * var(--u)), calc(100svh - 24px - var(--rows) * var(--row)), calc(152px + 84 * var(--u))); --cover: min(calc(404 * var(--u)), calc((100svh - 236px) * .71875)); }
+.tree { --x0: 21px; --x1: 50px; --x2: 68px; --at: 84px; position: absolute; left: var(--edge); top: var(--from); width: calc(430 * var(--u)); min-width: 300px; font-weight: 500; }
+.tree h3, .tree .open { position: relative; height: calc(var(--row) * 1.16); display: flex; align-items: center; padding-left: 62px; font-size: 1rem; font-weight: 500; }
+.tree ul ul { position: relative; }
+.tree h3 a { padding: 2px 0; } .tree h3 a span { margin-left: 8px; color: #444d60; } .tree h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .tree h3 a.is-on { font-weight: 700; }
+.tree li li a { position: relative; display: flex; align-items: center; height: var(--row); padding-left: var(--at); }
+.tree li li b { font-size: clamp(1rem, calc(var(--row) * .6), 1.3rem); line-height: 1.1; white-space: nowrap; transition: color .3s, translate .3s var(--ease); }
+.tree li li a span { display: none; }
+/* its lines: the stem, and strokes on the slope of the signature */
+.tree::before { content: ""; position: absolute; left: calc(var(--x0) - 1.15px); top: 0; bottom: calc(var(--row) * .58); width: 2.3px; background: currentColor; }
+.tree :is(h3, .open)::before { content: ""; position: absolute; left: var(--x0); bottom: 50%; width: 22px; height: 29.3px; border-left: 2.3px solid; transform: skewX(36.87deg); transform-origin: 0 0; margin-left: -1.15px; }
+.tree h3::after { content: ""; position: absolute; left: calc(var(--x0) + 21px); top: calc(50% - 1.15px); width: 14px; height: 2.3px; background: currentColor; }
+.tree .open::after { content: ""; position: absolute; left: calc(var(--x0) + 21px); top: calc(50% - 1.15px); width: 14px; height: 2.3px; background: currentColor; }
+.tree ul ul::before { content: ""; position: absolute; left: var(--x1); top: calc(var(--row) * -.58); width: 1.6px; bottom: calc(var(--row) * .5 + 16px); background: currentColor; }
+/* the way to the repo whose cover stands in front (home.js) */
+.tree .path { position: absolute; left: 0; top: 0; width: 100px; height: 100%; overflow: visible; fill: none; stroke: var(--lit); stroke-width: 6; stroke-linejoin: round; pointer-events: none; transition: stroke .3s; }
+.tree li li a::before { content: ""; position: absolute; left: var(--x1); bottom: 50%; width: 16px; height: 16px; border-left: 1.6px solid; transform: skewX(45deg); transform-origin: 0 0; }
+.tree li li a::after { content: ""; position: absolute; left: calc(var(--x1) + 12px); top: calc(50% - 38px); width: 76px; height: 76px; background: url(light-steel.svg) center / contain no-repeat; scale: 0; opacity: 0; transition: scale .45s var(--pop), opacity .25s; pointer-events: none; margin-left: -28px; }
+.tree li li a:is(:hover, .is-on)::after { scale: .7; opacity: 1; }
+.tree li li a:is(:hover, .is-on) b { translate: 20px 0; font-weight: 700; }
+/* the covers go by. Where nothing moves by scrolling they are a row that one pushes along */
+.reel { position: absolute; inset: 0 0 0 calc(var(--left) - 70 * var(--u)); overflow: clip; -webkit-mask-image: linear-gradient(90deg, transparent, #000 calc(76 * var(--u))); mask-image: linear-gradient(90deg, transparent, #000 calc(76 * var(--u))); }
+.repos { --left: max(calc(var(--edge) + 486 * var(--u)), calc(var(--edge) + 330px)); }
+.row { --broad: var(--cover); --gap: calc(36 * var(--u)); --small: calc((640 * var(--cover) / 460 - var(--gap)) / 2 * .71875);
+  position: absolute; left: calc(70 * var(--u)); right: 0; top: calc(50% - 320 * var(--cover) / 460 + 4px); display: flex; gap: var(--gap); padding: 30px var(--edge) 30px 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #4c5568 transparent;
+  --far: calc(var(--left) + var(--n) * (var(--cover) + var(--gap)) + var(--m) * (var(--small) + var(--gap)) - var(--gap) + var(--edge) - var(--win)); }
+.row > * { flex: none; scroll-snap-align: start; }
+.row .cover { transition: translate .4s var(--ease), filter .7s; }
+.row .cover:not(.is-small) b { right: calc(26 * var(--k) + max(92 * var(--k), 66px)); }
+.row .cover:hover { translate: 0 -12px; }
+.older { --broad: var(--small); display: grid; grid-template-rows: auto auto; grid-auto-flow: column; gap: var(--gap); }
+.older .all { width: var(--small); height: calc(640 * var(--small) / 460); display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: calc(22 * var(--u)); border: 2.3px solid #1a2230; color: #1a2230; font-size: clamp(1.25rem, calc(27 * var(--u)), 2rem); line-height: 1.15; transition: background-color .3s, color .3s; }
+.older .all:hover { background: #1a2230; color: #fff; }
+.older .all .arrow { width: 44px; height: 33px; transition: translate .3s var(--ease); }
+.older .all:hover .arrow { translate: 10px 0; }
+
+/* ---------- the door, and the dome. Everything in .worlds happens in one window that stays (.hold). Where nothing moves they are
+   two pictures one below the other, and each melts into what was before it (--melt: how high that is) */
+.worlds { --most: 30lvh; position: relative; margin-top: -16lvh; pointer-events: none; }
+.at { position: absolute; left: 0; top: 0; scroll-margin-top: -92px; }
+.worlds .hold { display: grid; grid-template-columns: 100%; padding-bottom: 44lvh; overflow: clip; background: linear-gradient(transparent calc(100% - 144lvh), #1a2130 calc(100% - 114lvh)); }
+.worlds #sky { top: 70lvh; }
+.worlds .is-open { top: 12lvh; }
+.layer { --melt: 16lvh; position: relative; height: 100lvh; overflow: clip; color: var(--ink); }
+.layer:where(.space, .dome, .sky) { --melt: var(--most); grid-area: 2 / 1; margin-top: calc(-1 * var(--melt)); }
+.layer:where(.sky), .atlas :where(.frame) { -webkit-mask-image: linear-gradient(transparent, #000 var(--melt)); mask-image: linear-gradient(transparent, #000 var(--melt)); }
+.layer:where(.space) { -webkit-mask-image: linear-gradient(transparent, #000 var(--melt), #000 52%, transparent 64%); mask-image: linear-gradient(transparent, #000 var(--melt), #000 52%, transparent 64%); }
+.layer:where(.dome) { -webkit-mask-image: linear-gradient(transparent, #000 var(--melt), #000 64%, transparent 97%); mask-image: linear-gradient(transparent, #000 var(--melt), #000 64%, transparent 97%); }
+.layer :is(a, p, h2) { pointer-events: auto; }
+.words { position: absolute; right: var(--edge); top: max(calc(74px + 30 * var(--u)), calc(var(--melt, 0px) + 20px)); width: max-content; max-width: calc(470 * var(--u) + 60px); display: grid; justify-items: end; gap: calc(18 * var(--u)) 0; text-align: right; }
+.words .title { --k: calc(min(520 * var(--u), 78vw) / var(--tw)); }
+.words p { font-size: clamp(1.125rem, calc(22 * var(--u)), 1.7rem); line-height: 1.4; font-weight: 500; text-wrap: balance; }
+.words .go { --on: #1a2230; margin-top: 6px; }
+.atlas { background: linear-gradient(transparent, #0b0d12 var(--melt)); }
+/* the Earth before everything, minutes before sunrise (tools/scenes/limb.py): 1040 x 372 units at 560, 500. The Sun stands exactly on its edge */
+.planet { position: absolute; z-index: 1; left: calc(560 * var(--f)); top: calc(500 * var(--f)); width: calc(1040 * var(--f)); height: auto; pointer-events: none; }
+.sunrise { --unit: var(--f); z-index: 1; --light: url(light.svg); }
+.atlas .frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(258deg, #0b0d12f2 4%, #0b0d12b8 22%, transparent 46%), linear-gradient(#0b0d12d0, transparent 30%); pointer-events: none; }
+.atlas .lit { z-index: 2; }
+.sky .title { --k: calc(min(330 * var(--u), 60vw) / var(--tw)); }
+/* names at places in the painting */
+.worlds { --crop: max(0px, calc(800 * var(--f) - var(--win) / 2)); }                    /* what the window cuts off the painting at each side */
+.lit { position: absolute; left: min(calc(var(--x) * var(--f)), calc(1600 * var(--f) - var(--crop) - var(--edge) - 96px)); top: calc(var(--y) * var(--f)); padding: 10px 14px 10px 26px; margin: -24px 0 0 -4px; line-height: 1.2; white-space: nowrap; text-shadow: 0 0 14px #0b0d12, 0 0 5px #0b0d12; }
+.lit .star { left: 4px; top: 24px; }
+.lit b { display: block; font-size: clamp(1.0625rem, calc(20 * var(--f)), 1.6rem); }
+.lit span { font-size: 1rem; }
+.lit:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.space { background: linear-gradient(#10141c, #28313f 66%, #56627a); }
+.space canvas { width: 100%; height: 100%; }
+.sky ol { position: absolute; inset: 0; }
+.sky li { position: absolute; right: calc((1600 - var(--x)) * var(--f) + max(0px, var(--crop) + var(--edge) + 20px - 200 * var(--f))); top: calc(var(--y) * min(var(--f), 100svh / 860)); }
+.sky li a { position: relative; display: block; padding: 6px 30px 6px 10px; margin-top: -19px; white-space: nowrap; font-size: 1rem; line-height: 26px; text-align: right; text-shadow: 0 0 12px #161c28, 0 0 4px #161c28; }
+.sky li b { font-size: clamp(1.0625rem, calc(20 * var(--f)), 1.6rem); margin-right: 10px; }
+.sky li .star { left: calc(100% - 1px); top: 19px; }
+.sky li a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.rim { display: none; }
+
+/* ---------- writing, by night. The lake lies at the lower end of the part: 1600 by 620 units of --p, its far shore at 130, and the one with the lamp stands
+   at 1180, 262. --at: where in the window that place is; --deep: how much of the dark there is under the picture, for the next part lies over it */
+.posts { --p: calc(var(--win) / 1600); --at: calc(1180 * var(--p)); --high: calc(198 * var(--p)); --deep: max(0px, calc(34lvh - 292 * var(--p))); --shore: calc(490 * var(--p) + var(--deep));
+  position: relative; z-index: 1; margin-top: -44lvh; padding: calc(44lvh + 330 * var(--u)) var(--edge) calc(336 * var(--p) + var(--deep)); overflow: clip; color: #fff;
+  background: linear-gradient(#141a2400, #141a2460 14lvh, #151b26d0 29lvh, #18202c 42lvh, #202b3a calc(100% - var(--shore) - 330 * var(--p)), #35475a calc(100% - var(--shore)), #0b0d13 calc(100% - var(--shore) + 300 * var(--p))); }
+/* its upper edge lies over the ladder of Sky while that can still be used */
+.posts, .posts > :is(.aurora, .lake, .shore) { pointer-events: none; }
+.posts > :is(h2, ol, .go) { pointer-events: auto; }
+.aurora { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(transparent 4%, #000 34%, #000 86%, transparent); mask-image: linear-gradient(transparent 4%, #000 34%, #000 86%, transparent); }
+.lake { position: absolute; left: calc(var(--at) - 1180 * var(--p)); bottom: var(--deep); width: calc(1600 * var(--p)); max-width: none; height: auto; }
+/* the one with the lamp, against the light that comes from the sky */
+.shore { position: absolute; left: var(--at); bottom: calc(358 * var(--p) + var(--deep)); }
+.shore .stands { position: absolute; left: calc(-.17 * var(--high)); bottom: 0; height: var(--high); width: auto; max-width: none; filter: brightness(.46) sepia(.2) contrast(1.06) saturate(.75) drop-shadow(calc(.9 * var(--p)) 0 0 #ffd9a8c0) drop-shadow(calc(-.9 * var(--p)) calc(-.6 * var(--p)) 0 #a3cdbf90); }
+.lamp { position: absolute; left: calc(-.7 * var(--high)); top: calc(-1.76 * var(--high)); width: calc(2.2 * var(--high)); height: calc(2.2 * var(--high)); border-radius: 50%; background: radial-gradient(closest-side, #ffe2b2b0, #ffcf9140 32%, #ffc98a10 66%, #ffc98a00); }
+.shore .star { left: calc(.4 * var(--high)); top: calc(-.66 * var(--high)); --light: url(light.svg); }
+.posts .title { --k: calc(752 * var(--u) / var(--tw)); position: relative; }
+.posts ol { position: relative; width: min(calc(730 * var(--u)), 100%); margin: calc(44 * var(--u)) 0 calc(38 * var(--u)); display: grid; gap: calc(30 * var(--u)); text-shadow: 0 0 5px #1a212e, 0 0 18px #1a212e; }
+.posts li a { --disc: clamp(64px, calc(92 * var(--u)), 140px); display: grid; grid-template-columns: var(--disc) minmax(0, 1fr); column-gap: calc(28 * var(--u)); }
+.posts li i { grid-row: 1 / 3; align-self: center; width: var(--disc); height: var(--disc); border-radius: 50%; box-shadow: 0 0 0 2.5px #fff, 0 0 24px 2px #a9bed680; transition: scale .5s var(--ease); }
+.posts li i svg { display: block; width: 100%; }
+.posts li a:hover i { scale: 1.08; }
+.posts li b { align-self: end; font-size: clamp(1.3125rem, calc(30 * var(--u)), 2.4rem); line-height: 1.22; letter-spacing: -.015em; font-weight: 640; }
+.posts li time { grid-column: 2; font-size: clamp(1rem, calc(18 * var(--u)), 1.4rem); line-height: 1.4; color: var(--soft); }
+.posts li a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.posts .go { position: relative; }
+
+/* ---------- the Moon rises, and under the Pole Star hangs the Dipper with the other pages. In a wide window the great star of the
+   painting is that Pole Star. --g: one unit of the chart, 44 of them are a degree. --px, --py: where Dubhe stands, from which everything
+   on the chart is counted; --tx, --ty: the star that the red line comes down to, seen from there; --hook: where the line begins.
+   --more: how far the page goes on below Dubhe; --hers, --at: how wide she is and where; --pale: how high the light ground is on which
+   the last words stand */
+.dawn { --moon: calc(860 * var(--f)); --g: min(var(--f), calc((100svh - 130px) / 700)); --px: calc(50% + 591 * var(--f)); --py: calc(239 * var(--f) + 1263 * var(--g)); --tx: 0px; --ty: 0px; --hook: calc(284 * var(--f));
+  --more: calc(622 * var(--g)); --hers: calc(446 * var(--g)); --at: calc(var(--edge) - 40 * var(--g)); --pale: max(0px, calc(170px - 170 * var(--g))); --red: #ff5a3c;
+  position: relative; z-index: 2; display: flex; flex-direction: column; overflow: clip; margin-top: -34lvh; padding: calc(300 * var(--f)) var(--edge) 0; min-height: calc(var(--py) + var(--more)); color: #fff;
+  background: linear-gradient(transparent, #06080c calc(200 * var(--f)), #0a1019 calc(420 * var(--f)), #131c28 calc(var(--moon) - 20px), #1d2939 calc(100% - var(--pale) - 960 * var(--g)), #2a384c calc(100% - var(--pale) - 620 * var(--g)), #3c4b61 calc(100% - var(--pale) - 350 * var(--g)), #526279 calc(100% - var(--pale) - 232 * var(--g)), #8693a7 calc(100% - var(--pale) - 162 * var(--g)), #bac2cf calc(100% - var(--pale) - 100 * var(--g)), #dadde5 calc(100% - var(--pale) - 40 * var(--g)), #e6e4eb calc(100% - var(--pale))); }
+/* its upper edge lies over the end of the part before it, where there are links */
+.dawn, .dawn .frame { pointer-events: none; }
+.dawn :is(a, p, h2, .foot) { pointer-events: auto; }
+.dawn .frame { top: calc(60 * var(--f)); }
+.dawn .far { -webkit-mask: linear-gradient(transparent, #000 9%, #000 42%, transparent 66%), linear-gradient(90deg, transparent 5%, #000 32%); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 9%, #000 42%, transparent 66%) intersect, linear-gradient(90deg, transparent 5%, #000 32%); }
+.pole { position: absolute; left: calc(1391 * var(--f)); top: calc(179 * var(--f)); }
+.tells { position: relative; z-index: 1; width: calc(396 * var(--u)); min-width: 330px; display: grid; gap: calc(20 * var(--u)); justify-items: start; font-size: clamp(1.1875rem, calc(24 * var(--u)), 1.9rem); line-height: 1.42; font-weight: 550; text-wrap: pretty; text-shadow: 0 0 16px #06080c, 0 0 5px #06080c; }
+.tells .title { --k: calc(396 * var(--u) / var(--tw)); margin-bottom: 6px; }
+.tells .go { margin-top: 10px; }
+.motto { position: relative; z-index: 1; display: grid; gap: calc(26 * var(--u)); margin-top: calc(70 * var(--u)); }
+/* the light of the Pole Star comes through the letters, and is weaker the farther it has gone */
+.shafts { position: absolute; z-index: -1; left: calc(-1 * var(--edge)); top: -8px; width: var(--win); height: calc(1180 * var(--f)); pointer-events: none; }
+.ad .title { -webkit-mask-image: linear-gradient(90deg, #0009, #000 82%); mask-image: linear-gradient(90deg, #0009, #000 82%); }
+.dawn .far-dots { position: absolute; left: 0; top: calc(520 * var(--f)); width: 100%; height: calc(940 * var(--f)); fill: none; stroke: #fff; stroke-linecap: round; stroke-width: 1.3; opacity: .62; pointer-events: none; --mask: linear-gradient(transparent, #000 14%, #000 50%, transparent); -webkit-mask-image: var(--mask); mask-image: var(--mask); }
+.dawn .far-dots :nth-child(2) { stroke-width: 2; } .dawn .far-dots :nth-child(3) { stroke-width: 3; }
+.motto .title { max-width: 100%; }
+.per { justify-self: end; margin-right: 1.5%; }
+.per .title { --k: calc(min(430 * var(--u), 46vw) / var(--tw)); }
+.ad .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+.chart { display: contents; }
+/* the chart of the sky. Dubhe lies at 1500, 1500 of 1800 by 2600 */
+.vault { --mask: linear-gradient(transparent 21.4%, #000 30%, #000 71%, transparent 78%); -webkit-mask-image: var(--mask); mask-image: var(--mask); position: absolute; left: calc(var(--px) - 1500 * var(--g)); top: calc(var(--py) - 1500 * var(--g)); width: calc(1800 * var(--g)); height: calc(2600 * var(--g)); overflow: visible; fill: none; pointer-events: none; }
+.net { stroke: #dfe8f4; stroke-width: 1.1; opacity: .16; }
+.scale { stroke: #dfe8f4; stroke-width: 15; stroke-dasharray: .14 .86; opacity: .3; }
+.vault .dust { stroke: #fff; stroke-linecap: round; opacity: .8; }
+.vault .net * { vector-effect: non-scaling-stroke; }
+.thread path { stroke: var(--red); stroke-width: 2.7; stroke-dasharray: 1; }
+.plumb { --fade: linear-gradient(#000, #000); --gaps: linear-gradient(#000, #000); -webkit-mask: var(--fade), var(--gaps); -webkit-mask-composite: source-in; mask: var(--fade) intersect, var(--gaps); position: absolute; left: calc(var(--px) + var(--tx) - 1.3px); top: var(--hook); width: 2.6px; height: calc(var(--py) + var(--ty) - var(--hook) - 8px - 18 * var(--g)); background: linear-gradient(var(--red) 60%, transparent 0) 0 0 / 100% 14px; }
+.tip { position: absolute; left: calc(var(--px) + var(--tx)); top: calc(var(--py) + var(--ty)); }
+.hint { position: absolute; z-index: 2; right: calc(var(--win) - var(--px) + 24px); top: calc(var(--py) - 372 * var(--g)); width: 11.6em; font-size: clamp(1rem, calc(18 * var(--g)), 1.4rem); line-height: 1.4; font-weight: 500; text-align: right; text-wrap: balance; color: var(--soft); text-shadow: 0 0 12px #1d2939, 0 0 4px #1d2939; }
+.places { position: absolute; z-index: 2; left: var(--px); top: var(--py); width: 0; height: 0; }
+.places a { --wide: max(calc(150 * var(--g)), 120px); position: absolute; left: calc(var(--x) * var(--g)); top: calc(var(--y) * var(--g)); }
+.places a::before { content: ""; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; }
+.places .star { left: 0; top: 0; transition: scale .5s var(--ease); }
+.places .door { position: absolute; left: calc(var(--wide) / -2); top: calc(var(--wide) / -2); scale: 0; transition: scale .5s var(--ease), box-shadow .5s; }
+/* a name stands beside its star, --off away from it. --lx, --ly: to which side */
+.places .name { --off: calc(15px + 25 * var(--g)); position: absolute; left: 0; top: 0; display: grid; width: max-content; line-height: 1.25; transition: translate .45s var(--ease);
+  translate: calc(-50% + var(--lx) * (50% + var(--off))) calc(-50% + var(--ly) * (50% + var(--off))); }
+.places .name b { font-size: clamp(1.1875rem, calc(27 * var(--g)), 2.1rem); font-weight: 650; letter-spacing: -.01em; }
+.places .name span { max-width: 8.6em; font-size: clamp(.9375rem, calc(17 * var(--g)), 1.35rem); font-weight: 500; line-height: 1.32; text-wrap: balance; }
+.is-down { --lx: 0; --ly: 1; }
+.is-under { --lx: .36; --ly: 1; }
+.is-up { --lx: 0; --ly: -1; }
+.is-over { --lx: -.3; --ly: -1; }
+.is-left { --lx: -1; --ly: -.35; }
+.is-low { --lx: 1; --ly: .56; }
+.places :is(.is-down, .is-under, .is-up, .is-over) .name { text-align: center; justify-items: center; }
+.places .is-left .name { text-align: right; justify-items: end; }
+.places .is-low .name span { max-width: 10em; }
+.places .is-low .name { text-shadow: 0 0 12px #2a384c, 0 0 5px #2a384ccc; }          /* the mist begins here */
+@media (hover: hover) {
+  .places a:is(:hover, :focus-visible) { z-index: 1; }
+  .places a:is(:hover, :focus-visible) .door { scale: 1; }
+  .places a:is(:hover, :focus-visible) .star { scale: 0; }
+  .places a:is(:hover, :focus-visible) .name { --off: calc(var(--wide) / 2 + 12px); }
+  /* the place where the name stood before still belongs to it, or the door would shut under the mouse */
+  .places a:hover .name::before { --gone: calc(var(--wide) / 2 - 3px - 25 * var(--g)); content: ""; position: absolute; inset: 0; translate: calc(var(--lx) * -1 * var(--gone)) calc(var(--ly) * -1 * var(--gone)); }
+}
+/* two pages share a double star, Mizar and Alcor. The brighter one is that of the repos, a short line leads from each to its name, and the names make
+   way for either door */
+.places a[href="/repos/"] { z-index: 1; }
+.places a[href="/writing/"] { z-index: 2; } .places a[href="/writing/"]::before { left: -11px; top: -15px; width: 28px; height: 28px; }
+.places:has([href="/writing/"]) a:is([href="/repos/"], [href="/writing/"])::after { --from: calc(9px + 8 * var(--g)); --long: calc(2px + 17 * var(--g)); --tall: 1; content: ""; position: absolute; background: #fff; opacity: .8; transition: opacity .3s;
+  width: calc((1 - var(--tall)) * var(--long) + var(--tall) * 1.6px); height: calc(var(--tall) * var(--long) + (1 - var(--tall)) * 1.6px); left: calc(var(--lx) * (var(--from) + var(--long) / 2)); top: calc(var(--ly) * (var(--from) + var(--long) / 2)); translate: -50% -50%; }
+.places:has(a:is([href="/repos/"], [href="/writing/"]):is(:hover, :focus-visible)) a::after { opacity: 0 !important; }
+@media (hover: hover) {
+  .places a[href="/repos/"]:has(~ a[href="/writing/"]:is(:hover, :focus-visible)) .name, .places a[href="/repos/"]:is(:hover, :focus-visible) ~ a[href="/writing/"] .name { --off: calc(var(--wide) / 2 + 12px); }
+}
+@media (hover: none) { .places .door { display: none; } }
+.places a:focus-visible { outline: 0; }
+.places a:focus-visible b { outline: 3px solid; outline-offset: 5px; }
+/* the two pointers point up, and that is also the way back to the beginning of the page */
+.again { position: absolute; z-index: 2; left: var(--px); top: calc(var(--py) - max(122 * var(--g), 98px)); display: flex; align-items: center; gap: 12px; margin: -27px 0 0 -27px; font-size: 1.0625rem; line-height: 1.2; }
+.again svg { flex: none; width: 54px; height: 54px; padding: 13px; border-radius: 50%; border: 2.3px solid var(--red); background: #1f2b3c; fill: none; stroke: #fff; stroke-width: 2.1; transition: scale .4s var(--pop), background-color .25s; }
+.again b { width: 5.4em; font-weight: 600; }
+.again:is(:hover, :focus-visible) svg { scale: 1.1; background: var(--red); }
+/* she stands in the mist below and looks up. The light in her hand throws a beam into the mist */
+.low { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(.8418 * var(--hers)); pointer-events: none; }
+.low .looks { left: var(--at); top: auto; bottom: -1px; width: var(--hers); }
+.ray { position: absolute; left: calc(var(--at) + .944 * var(--hers)); bottom: calc(.133 * var(--hers)); }
+.ray::before { content: ""; position: absolute; left: calc(-40 * var(--g)); bottom: 0; width: calc(1100 * var(--g)); height: calc(620 * var(--g)); --o: calc(40 * var(--g)) 100%; background: conic-gradient(from 8deg at var(--o), transparent, #eef4ff2e 9deg, #eef4ff14 21deg, #eef4ff38 34deg, #eef4ff18 46deg, #eef4ff26 55deg, transparent 72deg); -webkit-mask-image: radial-gradient(circle calc(620 * var(--g)) at var(--o), #000, #0008 40%, transparent); mask-image: radial-gradient(circle calc(620 * var(--g)) at var(--o), #000, #0008 40%, transparent); }
+.low .mist { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(196 * var(--g)); fill: #e2e4eb; }
+.dawn .foot { --ink: #1a2236; --soft: #343d55; position: relative; margin: auto 0 0 auto; width: min(100%, 940 * var(--u)); padding-bottom: 26px; color: #1a2236; }
+/* a window that is not so wide: the star of the painting lies outside, the red line comes down from behind the letters, and the Dipper is
+   as wide as the window */
+@media (max-aspect-ratio: 8/5), (max-height: 519px) {
+  .thread path { stroke-width: 4; }
+  .dawn { --g: calc((var(--win) - 156px) / 1233); --right: calc(60px + 62 * var(--g)); --px: calc(100% - var(--right)); --py: calc(130 * var(--g) + 240px); --hook: -320px; --hers: min(calc(446 * var(--f)), 44vw); --pale: 92px; min-height: 0;
+    --more: max(calc(350 * var(--g) + 92px), calc(133 * var(--g) - 60px + .8418 * var(--hers))); }
+  .chart { display: block; position: relative; flex: none; height: calc(var(--py) + var(--more)); margin-inline: calc(-1 * var(--edge)); }
+  .plumb { --fade: linear-gradient(transparent, #000 330px); }
+  .again { left: auto; right: calc(var(--right) - 27px); flex-direction: row-reverse; margin: -27px 0 0; text-align: right; }
+  .dawn .foot { width: calc(100% + var(--edge) - var(--at) - .985 * var(--hers) - 12px); }
+}
+@media (max-aspect-ratio: 8/5), (max-height: 619px) { .hint { display: none; } }
+@media (max-height: 519px) { .dawn { --pale: 104px; } }
+@media (max-width: 899px) and (max-height: 519px) { .places .name span { position: absolute; clip-path: inset(50%); } }
+/* an upright window: the Dipper hangs from its handle, as it does on the evenings of summer, and she stands under it */
+@media (max-aspect-ratio: 1/1), (max-width: 759px) and (min-height: 520px) {
+  .dawn { --g: clamp(.54px, calc((100svh - 330px) / 1171), 1.1px); --px: calc(50% + 146 * var(--g)); --tx: calc(-133 * var(--g)); --ty: calc(-1171 * var(--g)); --py: calc(1171 * var(--g) + 200px); --pale: 170px; --hers: min(52vw, 400px); }
+  .chart { height: calc(var(--py) + 116px); }
+  .vault { --mask: linear-gradient(90deg, transparent, #000 14%, #000 92%, transparent); transform: rotate(90deg); transform-origin: calc(1500 * var(--g)) calc(1500 * var(--g)); }
+  .thread path { --n: calc(5 - var(--i)); --hid: -1; stroke-width: 4; }
+  .places a { left: calc(var(--y) * -1 * var(--g)); top: calc(var(--x) * var(--g)); }
+  .places a::after { --tall: 0 !important; }
+  .t-down { --lx: 0; --ly: 1; }
+  .t-up { --lx: -.2; --ly: -1.1; }
+  .t-left { --lx: -1; --ly: 0; }
+  .t-right { --lx: 1; --ly: 0; }
+  .places a.t-right .name { text-align: left; justify-items: start; }
+  .places a.t-left .name { text-align: right; justify-items: end; }
+  .places a:is(.t-up, .t-down) .name { text-align: center; justify-items: center; }
+  .again { left: var(--px); right: auto; top: calc(var(--py) + 106px); flex-direction: column; gap: 7px; margin: 0; translate: -50% 0; text-align: center; }
+  .again b { width: max-content; }
+  .low { position: relative; margin-inline: calc(-1 * var(--edge)); width: auto; }
+  .dawn .foot { width: auto; margin: 0; padding-top: 16px; }
+}
+@media (max-width: 480px) and (min-height: 520px) { .places a[href="/writing/"] .name span { max-width: 4.8em; } }
+@media (min-width: 760px) and (max-width: 1000px) { .places .is-low .name span { max-width: 7.6em; } }
+/* the smallest phones: names that keep off the edge */
+@media (max-width: 380px) and (min-height: 520px) {
+  .places .name { --off: 21px; }
+  .places .name span, .places .is-low .name span { max-width: 7.4em; font-size: .875rem; }
+}
+@media (max-width: 345px) { .places .name span { position: absolute; clip-path: inset(50%); } }
+
+/* ---------- with a page that moves along: the covers go by, the door opens, the camera falls back through the dome. All of it
+   belongs to the scrolling (scroll timelines), nothing runs by itself. A browser that knows none of this, and whoever wants
+   less motion, gets the same parts one below the other */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .repos { --wait: 95lvh; height: calc(100lvh + 1700 * var(--u) + var(--wait)); }
+    :where(.js) .row { right: auto; width: max-content; overflow: visible; transition: translate .7s var(--ease); }
+    .js .row { animation: go-by linear both; animation-timeline: --repos; animation-range: contain 3% contain calc(100% - var(--wait)); }
+    .clouds .view { animation: drift linear both; animation-timeline: --repos; }
+    .heaven { timeline-scope: --repos; }
+    @keyframes drift { to { transform: translateX(calc(-300 * var(--f))); } }
+    @keyframes go-by { to { transform: translateX(calc(-1 * var(--far))); } }
+    .js .now .far { animation: near linear both; animation-timeline: view(0px); }
+    @keyframes near { from { transform: translateY(-3%); } }
+    /* before the covers come, the morning has gone into the open sky */
+    .now .frame { animation: leaves linear both; animation-timeline: view(0px); animation-range: exit 18% exit 62%; }
+    @keyframes leaves { to { opacity: 0; } }
+    .worlds { height: 475lvh; margin-top: calc(-100lvh - 95lvh); view-timeline: --worlds block; }
+    .worlds .hold { position: sticky; top: 0; display: block; height: 100lvh; padding: 0; background: none; }
+    .worlds #atlas { top: 105lvh; }
+    .worlds #sky { top: 304lvh; }
+    .worlds .is-open { top: calc(69lvh + 64px); }
+    .layer { --melt: 0px; position: absolute; inset: 0; height: auto; margin: 0; -webkit-mask-image: none; mask-image: none; }
+    .atlas .frame { -webkit-mask-image: none; mask-image: none; }
+    .worlds { --dx: calc(50% + 60 * var(--f)); --dy: calc(450 * var(--f)); --r: calc(320 * var(--f)); }
+    .atlas { animation: opens linear both; animation-range: contain 1% contain 24%; clip-path: circle(0 at var(--dx) var(--dy)); }
+    @keyframes opens { 0% { clip-path: circle(0px at var(--dx) var(--dy)); } 42% { clip-path: circle(var(--r) at var(--dx) var(--dy)); } 100% { clip-path: circle(calc(3.6 * var(--r)) at var(--dx) var(--dy)); } }
+    .atlas .far { animation: settle linear both; animation-range: contain 1% contain 54%; transform-origin: 54% 52%; }
+    @keyframes settle { from { transform: scale(1.34); } }
+    /* the rim of the door is light, and grows with it */
+    .rim { display: block; position: absolute; left: var(--dx); top: var(--dy); width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: calc(-1 * var(--r)); border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 26px 7px #e6eef8, inset 0 0 26px 7px #e6eef8, 0 0 120px 20px #c3d2e4b0, inset 0 0 90px 10px #b9cadd80; animation: rim linear both; animation-range: contain 1% contain 24%; }
+    @keyframes rim { 0% { scale: 0; } 42% { scale: 1; } 90% { opacity: 1; } 100% { scale: 3.6; opacity: 0; visibility: hidden; } }
+    .atlas .words, .atlas .lit { animation: comes linear both; animation-range: contain 21% contain 28%; }
+    .atlas .lit { animation-range: contain calc(23% + var(--i) * 1.6%) contain calc(28% + var(--i) * 1.6%); }
+    @keyframes comes { from { opacity: 0; transform: translateY(46px); visibility: hidden; } }
+    .space { animation: shows linear both; animation-range: contain 46% contain 53%; }
+    @keyframes shows { from { opacity: 0; visibility: hidden; } }
+    /* back through the opening of the dome: every step of the way it gets smaller by the same factor */
+    .dome { visibility: hidden; animation: here linear both; animation-range: contain 53% contain 60%; }
+    @keyframes here { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+    .dome .far { transform-origin: 21.4% 18.2%; will-change: transform; animation: falls-back linear both; animation-range: contain 53% contain 79%; }
+    @keyframes falls-back { 0% { transform: scale(4); } 10% { transform: scale(3.48); } 20% { transform: scale(3.03); } 30% { transform: scale(2.64); } 40% { transform: scale(2.3); } 50% { transform: scale(2); } 60% { transform: scale(1.741); } 70% { transform: scale(1.516); } 80% { transform: scale(1.32); } 90% { transform: scale(1.149); } 100% { transform: none; } }
+    .worlds .sky { animation: here linear both; animation-range: contain 74% contain 77%; }
+    .sky .words { animation: comes linear both; animation-range: contain 77% contain 83%; }
+    .sky li { animation: comes linear both; animation-range: contain calc(76% + var(--i) * 1%) contain calc(80% + var(--i) * 1%); }
+    .worlds :is(.layer, .layer *:not(.star), .rim) { animation-timeline: --worlds; }
+    /* the Moon rises */
+    .dawn .far { animation: rises linear both; animation-timeline: view(0px); animation-range: entry 0% contain 30%; }
+    @keyframes rises { from { transform: translateY(17%); } }
+    /* the red line comes down with whoever scrolls */
+    .plumb { animation: comes-down linear both; animation-timeline: view(0px); animation-range: entry-crossing 15lvh entry-crossing calc(100% + 15lvh); }
+    /* the light comes through the letters once they stand in the window */
+    .shafts { animation: shines linear both; animation-timeline: view(0px); animation-range: entry 22% entry 66%; }
+    @keyframes shines { from { opacity: 0; } }
+    @keyframes comes-down { from { clip-path: inset(0 -9px 100%); } to { clip-path: inset(0 -9px 0); } }
+    .low .mist path { animation: drifts linear both; animation-timeline: view(0px); }
+    @keyframes drifts { from { transform: translateX(calc((var(--i) - 1) * 90px)); } to { transform: translateX(calc((1 - var(--i)) * 90px)); } }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .globe { animation: spin .9s var(--ease) both; }
+  .first .her { animation: rise .6s var(--ease) .08s both; }
+  .band, .gold { animation: spin .9s var(--ease) .12s both; }
+  .station { animation: dock .9s var(--ease) .3s both; }
+  @keyframes dock { from { opacity: 0; translate: 64px -48px; } }
+  .near .light, .first .far .light { transform-box: fill-box; }
+  .falls { animation: falls 6.5s cubic-bezier(.5, 0, .7, 1) 2.4s infinite; }
+  @keyframes falls { 0% { transform: translateY(0) scale(.2); opacity: 0; } 8% { opacity: 1; } 30% { opacity: 1; } 38%, 100% { transform: translateY(62vh) scale(.7); opacity: 0; } }
+  .js .horizon { transform-origin: 0 50%; transition: transform 1.3s var(--ease); }
+  .js .now:not(.is-in) .horizon { transform: scaleX(0); }
+  .js .now :is(.star, li a) { transition: scale .7s var(--pop) calc(var(--i) * .14s + .25s), opacity .5s calc(var(--i) * .14s + .3s); }
+  .js .now:not(.is-in) .star { scale: 0; }
+  .js .now:not(.is-in) li a { opacity: 0; }
+  /* one star after the other, from the end of the red line on */
+  .js .thread path { transition: stroke-dashoffset .34s linear calc(var(--n, var(--i)) * .2s); }
+  .js .dawn:not(.is-in) .thread path { stroke-dashoffset: var(--hid, 1); }
+}
+
+/* ---------- windows that are not wide */
+@media (max-width: 1180px) { .first { padding-top: calc(74px + 110 * var(--u)); } }
+@media (min-width: 1001px) and (max-width: 1279px) {
+  .first .name { top: calc(76 * var(--u)); }
+  .falls { top: calc(76 * var(--u) + 18 * var(--k)); }
+  .side { padding-top: calc(326 * var(--u)); }
+  .first h1 { margin-bottom: calc(28 * var(--u)); }
+  .latest a { padding: 7px 0; }
+  .latest b { font-size: 1.0625rem; }
+  .told { margin-top: 8px; line-height: 1.35; }
+}
+/* the paintings are wider than the window now: what matters in each of them stands in its middle */
+@media (max-aspect-ratio: 3/2) {
+  .now { --cx: 880; --crop: 0px; }
+  .now .far { -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 50%, transparent 74%); mask-image: linear-gradient(transparent, #000 30%, #000 50%, transparent 74%); }
+  .now .is-front { -webkit-mask-image: linear-gradient(#000 50%, transparent 72%); mask-image: linear-gradient(#000 50%, transparent 72%); }
+  .now { --lights: calc(566 * var(--f)); -webkit-mask-image: linear-gradient(#000 calc(var(--lights) + 180px), transparent calc(100% - 4px)); mask-image: linear-gradient(#000 calc(var(--lights) + 180px), transparent calc(100% - 4px)); }
+  .now ul { position: absolute; left: var(--edge); right: var(--edge); top: var(--lights); display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .now li { position: relative; left: 0; top: 0; padding: 0 0 0 14px; }
+  .now .horizon { top: calc(var(--lights) - 1px); }
+  .now li a { margin-top: 28px; }
+  .now li b { font-size: clamp(1.125rem, 2.9vw, 2rem); }
+  .now h2 { bottom: auto; top: calc(74px + 5svh); }
+  .now .go { left: var(--edge); top: calc(var(--lights) + 122px); }
+  /* the open sky begins under the button, whatever the shape of the window */
+  .heaven { margin-top: min(0px, calc(204px - 294 * var(--f))); }
+  .worlds .atlas { --cx: 700; }
+  .worlds .lit { display: none; }
+  .worlds .dome, .worlds .sky { --cx: 760; }
+  /* the steps stand in a list of their own, the farthest on top */
+  .worlds .sky .frame { position: static; }
+  .worlds .sky ol { inset: auto var(--edge) 34px auto; display: flex; flex-direction: column-reverse; }
+  .worlds .sky li { position: relative; right: 0; top: 0; }
+  .worlds .sky li a { margin: 0; }
+}
+@media (max-aspect-ratio: 5/4) {
+  .dawn { --cx: 1092; padding-top: calc(596 * var(--f)); }
+  .dawn .far { -webkit-mask: linear-gradient(transparent, #000 9%, #000 44%, transparent 65%); mask: linear-gradient(transparent, #000 9%, #000 44%, transparent 65%); }
+}
+/* neither wide nor upright: the Moon makes room for the words */
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 8/5), (max-height: 519px) and (min-aspect-ratio: 5/4) { .dawn { --cx: 660; } }
+/* a low window: the words keep to its upper half, the steps to the lower one */
+@media (max-height: 519px) and (min-aspect-ratio: 5/4) {
+  .heaven { margin-top: calc(64px - 244 * var(--f)); }
+  .worlds .lit { display: none; }
+  .words { top: calc(var(--melt, 0px) + 62px); gap: 8px 0; }
+  .words .title { --k: min(9.5px, calc(34vw / var(--tw))); }
+  .words p { font-size: 1.0625rem; line-height: 1.35; }
+  .words .go { margin-top: 0; }
+  .worlds .sky li { --rung: max(22px, 5.9svh); top: calc(100svh - 20px - var(--i) * var(--rung)); }
+  .sky li a { padding-block: 0; margin-top: calc(var(--rung) / -2); font-size: .9375rem; line-height: var(--rung); }
+  .sky li .star { top: calc(var(--rung) / 2); }
+  .sky li b { font-size: 1rem; }
+}
+@media (max-height: 419px) and (min-aspect-ratio: 5/4) { .worlds .sky .words p { display: none; } }
+@media (max-height: 345px) and (min-aspect-ratio: 5/4) { .words p { display: none; } }
+@media (max-height: 519px) { .tells { width: 40vw; min-width: 0; font-size: 1.0625rem; gap: 10px; } }
+/* narrow windows: the picture first, the words under it */
+@media (max-width: 1000px) {
+  .at-home { --m: min(calc(var(--win) - 2 * var(--edge)), 480px); }                /* how wide the name is and the words under it */
+  .first { --u: min(calc(var(--win) / 960), max(.42px, calc((100svh - 244px) / 940))); padding-bottom: 80px; }
+  .field { width: auto; min-height: 0; margin: 0; padding-top: calc(790 * var(--u)); }
+  /* the mask is larger than what it hides, or it would cut off the globe above and the station beside */
+  .scene { top: 0; bottom: auto; -webkit-mask: linear-gradient(#000 86.7%, transparent 98.7%) 50% 100% / 300% 150% no-repeat; mask: linear-gradient(#000 86.7%, transparent 98.7%) 50% 100% / 300% 150% no-repeat; -webkit-mask-clip: no-clip; mask-clip: no-clip; }
+  .first .name { z-index: 12; left: auto; right: var(--edge); top: calc(830 * var(--u)); width: var(--m); height: calc(var(--m) / 2); }
+  .falls { display: none; }
+  .now::before { left: calc(100% - var(--edge) - var(--m) * .75833); width: calc(var(--m) / 60); height: 120px; }
+  .side { width: var(--m); margin: calc(var(--m) * .39) var(--edge) 0 auto; padding: 0; }
+  .first h1 { padding-top: 26px; margin: 0 0 30px calc(var(--m) * .25 + 24px); font-size: 1.375rem; }
+  .latest a, .told { grid-template-columns: calc(var(--m) * .25 + 24px) minmax(0, 1fr) auto; padding: 12px 0; font-size: 1rem; }
+  .told { margin: 0; }
+  .told .moon { margin-right: 33px; }
+  .by { margin: 0 0 0 calc(var(--m) * .25 + 24px); }
+  .by > span { display: block; }
+  .first .when { position: static; max-width: none; margin: 16px 0 8px calc(var(--m) * .25 + 24px); }
+  .first .when i { display: inline; }
+  .posts { --p: clamp(.62px, calc(var(--win) / 1080), 1px); --at: 70%; padding-top: calc(44lvh + 150px); padding-bottom: calc(560 * var(--p) + var(--deep)); }
+  .words { max-width: min(30em, calc(100vw - 2 * var(--edge))); }
+  .words .title { --k: calc(min(420px, 70vw) / var(--tw)); }
+  .sky .title { --k: calc(min(280px, 50vw) / var(--tw)); }
+}
+/* a narrow window that is not high either: she and the words side by side, as on a wide one */
+@media (min-width: 760px) and (max-width: 1000px) and (min-aspect-ratio: 1/1), (max-width: 1000px) and (max-height: 519px) and (min-aspect-ratio: 5/4) {
+  .at-home { --m: clamp(340px, calc(var(--win) * .4), 390px); }
+  .first { --u: min(calc((var(--win) - var(--edge) - var(--m) * .75 - 16px) / 1010), calc((100svh + 40px) / 832)); padding: 74px 0 0; }
+  .field { min-height: calc(832 * var(--u)); padding-top: 0; }
+  .scene { top: auto; bottom: 0; }
+  .first .name { z-index: 4; top: 26px; }
+  .side { margin-top: calc(26px + var(--m) * .455); padding-bottom: 46px; }
+  .first h1 { padding: 0; margin: 0 0 24px calc(var(--m) * .25 + 20px); font-size: 1.125rem; }
+  .first .when { margin: 0 0 6px calc(var(--m) * .25 + 20px); font-size: .9375rem; }
+  .latest { margin-left: calc(var(--m) * .25); }
+  .latest a { grid-template-columns: minmax(0, 1fr) auto; padding: 9px 0 9px 20px; }
+  .latest b { font-size: 1.0625rem; }
+  .latest time { display: none; }
+  .told { grid-template-columns: calc(var(--m) * .25 + 20px) minmax(0, 1fr); padding: 10px 0 0; font-size: .9375rem; }
+  .told .moon { margin-right: 29px; }
+  .by { margin-left: calc(var(--m) * .25 + 20px); }
+}
+/* a phone on its side: she fills the height of the window from the first moment, and stays while the words beside her go on */
+@media (max-width: 1000px) and (max-height: 519px) and (min-aspect-ratio: 5/4) {
+  .at-home { --m: clamp(250px, calc(var(--win) * .4), 390px); }
+  .first { padding-top: 0; }
+  .field { display: grid; grid-template-columns: 100%; }
+  .scene, .side { grid-area: 1 / 1; }
+  .scene { position: sticky; top: 0; bottom: auto; }
+  .first .name { top: 62px; }
+  .side { margin-top: calc(62px + var(--m) * .455); }
+}
+@media (max-width: 420px) { .worlds .sky li a { font-size: .875rem; } .sky li b { font-size: 1rem; margin-right: 8px; } }
+@media (max-width: 859px) { .low { -webkit-mask-image: linear-gradient(#000 calc(100% - 46px), transparent calc(100% - 4px)); mask-image: linear-gradient(#000 calc(100% - 46px), transparent calc(100% - 4px)); } }          /* her coat goes over into the mist */
+/* no room for the tree beside the covers: it stands first, and the covers are a row that one pushes along */
+@media (max-width: 859px), (max-height: 519px) {
+  .repos { --row: 44px; --cover: min(300px, 74vw, calc((100svh - 112px) * .71875)); --from: 176px; height: auto; padding-bottom: 12lvh; view-timeline: none; }
+  .worlds { margin-top: 0; }
+  .repos .hold { position: relative; height: auto; overflow: visible; }
+  .repos h2 .title { --k: calc(min(300px, 60vw) / var(--tw)); }
+  .repos .head { top: 92px; }
+  .tree { position: relative; top: 0; width: auto; padding-top: var(--from); left: 0; margin: 0 var(--edge); }
+  .tree::before { top: calc(var(--from) - 6px); }
+  .tree li li b { font-size: 1.1875rem; }
+  .js .row { animation: none; }
+  .reel { position: static; -webkit-mask-image: none; mask-image: none; }
+  .row { position: relative; left: 0; top: 0; width: auto; margin-top: 52px; padding: 30px var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--edge); scrollbar-width: none; --gap: 22px; }
+  .row > * { flex: none; scroll-snap-align: start; }
+  /* the block of small ones is broader than the window, so each of them can come to rest in it by itself */
+  .row > .older { scroll-snap-align: none; } .older > * { scroll-snap-align: start; }
+  .row::-webkit-scrollbar { display: none; }
+}
+/* the row stays in the middle of the window for a while, and only then the door opens over it */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (max-width: 859px), screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (max-height: 519px) {
+    .repos { padding-bottom: 0; }
+    .repos .hold::after { content: ""; display: block; height: 110lvh; }
+    .reel { position: sticky; bottom: auto; top: calc((100svh - 640 * var(--cover) / 460 - 60px) / 2 + 12px); }
+    .worlds { margin-top: -155lvh; }
+  }
+}
+@media (max-height: 519px) { .row .cover:not(.is-small) span { display: none; } .row .cover:not(.is-small) b { right: calc(20 * var(--k)); } }
+@media (max-width: 699px) and (min-height: 520px), (max-width: 699px) and (max-aspect-ratio: 5/4) {
+  .first { padding-top: calc(60px + 110 * var(--u)); }
+  .field { padding-top: calc(812 * var(--u)); }
+  .first .name { top: calc(812 * var(--u)); }
+  .first .news { display: flex; flex-direction: column; }                            /* the day stands close to the Sun that one drags */
+  .first .told { order: -1; }
+  .by { margin-top: 14px; }
+  .at-home { --m: calc(var(--win) - 2 * var(--edge)); }
+}
+/* a phone on its side: three lights are enough on the horizon, and what stood below them would lie on the dark trees */
+@media (max-width: 1100px) { .now { --big: 1rem; } }
+@media (max-height: 519px) and (min-aspect-ratio: 5/4) { .now li span { display: none; } }
+@media (max-width: 899px) and (max-height: 519px) and (min-aspect-ratio: 5/4) { .now li:nth-child(4) { display: none; } }
+@media (max-width: 639px) and (max-height: 519px) and (min-aspect-ratio: 5/4) { .dawn { --pale: 156px; } }
+@media (max-width: 699px) and (min-height: 520px), (max-width: 699px) and (max-aspect-ratio: 5/4) {
+  .latest span { display: none; }
+  .now { --cx: 915; }
+  .now { --lights: calc(560 * var(--f)); }
+  .now ul { grid-template-columns: auto auto; gap: 22px 12px; }
+  .now .horizon { display: none; }
+  .now li a { margin-top: 0; padding: 0 0 0 22px; }
+  .now li b { font-size: 1.125rem; }
+  .now li span { font-size: .9375rem; }
+  .now li .star { top: 14px; left: 8px; --s: 60px !important; }
+  .now { height: calc(860 * var(--f) + 130px); -webkit-mask-image: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 20px)); mask-image: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 20px)); }
+  .now .go { top: calc(var(--lights) + 138px); }
+  .heaven { margin-top: calc(-190 * var(--f)); }
+  .words { right: auto; left: var(--edge); top: auto; bottom: 40px; justify-items: start; text-align: left; max-width: calc(100vw - 2 * var(--edge)); }
+  .layer.atlas::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, #14171dcc 40%); }
+  .words { z-index: 1; }
+  .worlds .atlas { --cx: 540; }
+  .worlds .dome, .worlds .sky { --cx: 660; }
+  .worlds .sky ol { left: var(--edge); bottom: calc(100lvh - 100svh + 96px); }
+  .worlds .sky li a { text-align: left; margin: 0; padding: 5px 0 5px 26px; display: flex; justify-content: space-between; }
+  .worlds .sky li .star { left: 6px; }
+  .worlds { --most: 18lvh; }
+  .worlds .sky .words { --top: max(84px, calc(var(--melt) + 16px)); top: var(--top); bottom: auto; }
+  .worlds .sky { background: linear-gradient(#161e2de6, #161e2dc4 calc(150px + var(--melt)), transparent calc(300px + var(--melt))); }
+  .worlds .sky .words .go { position: absolute; left: 0; top: calc(100svh - 84px - var(--top)); white-space: nowrap; }
+  .layer.sky::before { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, #161e2dcc 36%); }
+  .per .title { --k: calc(56vw / var(--tw)); }
+  .tells { width: auto; min-width: 0; gap: 14px; }
+  .tells .title { --k: calc(62vw / var(--tw)); }
+  /* the words beside her are as wide as the window here, so the red line begins only below them */
+  .dawn { --hook: -112px; }
+  .plumb { --fade: linear-gradient(transparent, #000 110px); }
+  .posts .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+  .posts li a { column-gap: 18px; }
+}
+@media (max-width: 699px) { .tree { --x0: 18px; --x1: 47px; --x2: 65px; --at: 81px; } }
+@media print { .worlds .hold, .repos .hold { position: static; height: auto; } .again { display: none; } }
+@media print, (forced-colors: active) { .space, .rim, .falls, .shafts { display: none; } }
+/* these two names stand on dark paintings: in a light theme of somebody's own they would be dark on dark */
+@media (forced-colors: active) { .worlds h2 .title { forced-color-adjust: none; color: #fff; } }

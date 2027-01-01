@@ -1,0 +1,649 @@
+/* The list of the texts, and the page of each: tools/writing.mjs has the HTML. On both of them stands the evening of a text, Jupiter
+   and its four large moons (tools/evenings.mjs), under a sky of its own (content/skies.mjs). */
+
+/* ---------- an evening. Its middle is the middle of Jupiter, --R is as far as its edge, and all lengths are units of --one */
+/* the colours of the ways of the moons */
+.evening, .distant { --io: #dcc79a; --europa: #e8edf3; --ganymede: #cdbfae; --callisto: #9aa3b3; pointer-events: none; }
+.globe, .air, .way, .moon { position: absolute; }
+.globe { left: calc(-1 * var(--R) * var(--one)); top: calc(-1 * var(--R) * var(--one)); width: calc(2 * var(--R) * var(--one)); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.globe svg { width: 100%; height: 100%; }
+/* the light comes from below and lies on one side of it */
+.globe::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 74% 78%, #fff9 0, #fff0 36%), radial-gradient(circle at 62% 66%, transparent 48%, color-mix(in srgb, var(--j6) 72%, transparent) 92%); }
+.air { left: calc(-1.6 * var(--R) * var(--one)); top: calc(-1.6 * var(--R) * var(--one)); width: calc(3.2 * var(--R) * var(--one)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle closest-side, var(--air) 58%, color-mix(in srgb, var(--air) 40%, transparent) 70%, transparent); }
+.way { height: 2px; top: -1px; left: -110vw; width: 220vw; }
+.moon { left: calc(var(--D) * var(--one)); width: calc(var(--big) * var(--one)); aspect-ratio: 1; translate: -50% -50%; }
+.globe { z-index: 1; }
+.moon.is-front { z-index: 2; }
+/* its picture has the light from the left. --sun: how far that is turned here */
+.moon svg { position: relative; width: 100%; height: 100%; rotate: var(--sun, 0deg); }
+
+/* two parts that meet at a fraction of a pixel let a hair of the ground through. So each of them begins a little below the one before it, where both have the same colour */
+.is-post, .near { margin-top: -2px; }
+
+/* ---------- the list: a winter night, and her phone is the only lamp. The frame is the painting itself. --cx is the place of it that
+   stands in the middle of the window; in a wide and low window its right edge keeps to the right edge of the window instead, and it is
+   only as large as it can be with the word still above the lower edge */
+.lamp { --f: max(calc(var(--win) / 2181), calc(var(--high) / 860), min(calc(var(--win) / 1600), calc((var(--high) - 24px) / 776))); --cx: 1380.5; --left: max(calc(var(--win) / 2 - var(--cx) * var(--f)), calc(var(--win) - 2181 * var(--f))); --px: calc(1498.5 * var(--f)); --py: calc(760 * var(--f)); --phone: calc(var(--left) + var(--px)); position: relative; z-index: 1; height: calc(860 * var(--f)); overflow: clip; }
+.lamp .frame { left: var(--left); width: calc(2181 * var(--f)); pointer-events: none; }
+/* the painting melts into the sky below it (.flight), and Jupiter rises there from behind the snow */
+.lamp .frame:first-child, .shine { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.lamp .frame > i:not(.star) { position: absolute; inset: 0; }
+.tint { mix-blend-mode: color; background: radial-gradient(ellipse calc(420 * var(--f)) calc(240 * var(--f)) at var(--px) var(--py), #f0b468 0, #f0b46800); }
+.dusk { mix-blend-mode: screen; background: radial-gradient(ellipse calc(1350 * var(--f)) calc(440 * var(--f)) at var(--px) calc(640 * var(--f)), #76879c 0, #47556b 38%, #222b3a 68%, #0a0e14 100%); }
+/* her breath hangs among the stars like a cloud of them: lilac, and brighter where it is bright */
+.lamp .frame > i.breath { left: calc(1190 * var(--f)); top: calc(56 * var(--f)); right: auto; bottom: auto; width: calc(430 * var(--f)); height: calc(236 * var(--f)); rotate: -48deg; }
+.breath.is-lilac { mix-blend-mode: color; background: radial-gradient(closest-side, #d8d3e4, #cfcbdfa0 46%, #cfcbdf00); }
+.breath.is-bright { mix-blend-mode: color-dodge; background: radial-gradient(closest-side, #8d889c, #55525f 52%, #000); }
+/* the night is darker at her back and above */
+.glow { background: linear-gradient(96deg, #0e131c 4%, #0e131ce0 27%, #0e131c80 42%, transparent 60%), linear-gradient(#0e131cb0 0, #13182240 30%, transparent 60%); }
+/* the light that rises from the phone: one straight beam, which is the letter, and a soft one around it, in which the newest texts stand */
+.fan { mix-blend-mode: screen; background: conic-gradient(from 14deg at var(--px) var(--py), #ffe3ae00 0, #ffe3ae30 9deg, #ffe3ae58 20deg, #ffe3ae6a 24deg, #f3d3a048 32deg, #ffe3ae1c 44deg, #ffe3ae00 56deg); -webkit-mask-image: radial-gradient(circle calc(980 * var(--f)) at var(--px) var(--py), #000 8%, #000a 50%, transparent); mask-image: radial-gradient(circle calc(980 * var(--f)) at var(--px) var(--py), #000 8%, #000a 50%, transparent); }
+.lamp .frame > i.beam { left: calc(var(--px) - 6.5 * var(--f)); right: auto; top: calc(-60 * var(--f)); bottom: auto; width: calc(13 * var(--f)); height: calc(var(--py) + 68 * var(--f)); transform: skewX(-36.87deg); transform-origin: 0 100%; background: linear-gradient(to top, #fffdf4, #ffe3ae 34%, #ffe3aeb0 74%, #ffe3ae00); filter: drop-shadow(0 0 calc(12 * var(--f)) #ffe3ae); }
+.shine { mix-blend-mode: screen; background: radial-gradient(ellipse calc(560 * var(--f)) calc(190 * var(--f)) at var(--px) calc(var(--py) + 24 * var(--f)), #ffe0a8d0 0, #f3ba6e80 18%, #d9945238 44%, #d9945200 78%); }
+/* 27.6 units of the word lie to the left of her phone, and there the beam is its second I. It begins at the stem of the signature, unless
+   the G would have no room then */
+.word { --k: min(calc((var(--phone) - var(--stem) + 8 * var(--u)) / 27.6), calc((var(--win) - var(--phone)) / 21.4)); position: absolute; left: calc(var(--phone) - 27.6 * var(--k)); top: calc(768 * var(--f) - var(--th) * var(--k)); filter: drop-shadow(0 0 calc(7 * var(--f)) #e6edf670) drop-shadow(0 0 calc(26 * var(--f)) #9db4d270); }
+.word .title { --k: inherit; max-width: none; }
+.word path { fill: url(#lit); }
+.word :is(.is-beam, .is-tall) { display: none; }
+/* the rows of the newest title end where the beam is */
+.is-new { position: absolute; left: calc(var(--phone) + 72 * var(--f)); top: max(58px, calc(112 * var(--f))); width: min(calc(414 * var(--f)), calc(var(--win) - var(--phone) - 72 * var(--f) - 24px)); }
+.is-new::before { content: ""; float: right; width: 100%; height: calc(500 * var(--f)); shape-outside: polygon(calc(390 * var(--f)) 0, 200% 0, 200% 100%, calc(15 * var(--f)) 100%); }
+.newest ol { position: absolute; isolation: isolate; left: calc(var(--phone) + 340 * var(--f)); right: calc(20 * var(--u)); bottom: calc(262 * var(--f)); display: grid; gap: calc(26 * var(--u)); }
+/* the night is deeper behind these two: they are small, and the snow behind them is bright */
+.newest ol::before { content: ""; position: absolute; z-index: -1; inset: calc(-110 * var(--f)) calc(-120 * var(--f)) calc(-90 * var(--f)) calc(-150 * var(--f)); background: radial-gradient(closest-side, #1a2230b8 24%, #1a223080 56%, #1a223000); }
+.newest h2 { font-size: max(1.125rem, calc(var(--big) * var(--f))); line-height: 1; letter-spacing: -.036em; font-weight: 650; text-wrap: balance; overflow-wrap: anywhere; }
+.newest h3 { font-size: clamp(1.125rem, calc(24 * var(--f)), 1.9rem); line-height: 1.18; letter-spacing: -.012em; font-weight: 650; text-wrap: balance; }
+.newest a { transition: color .2s; }
+.newest a:hover { color: #ffe3ae; }
+.when { display: flex; flex-wrap: wrap; gap: 0 1.1em; margin-top: 12px; font-size: clamp(1.0625rem, calc(16 * var(--u)), 1.6rem); font-weight: 500; }
+.is-new :is(.when, .when > *) { display: block; }
+.is-new .when { font-size: clamp(1rem, calc(17 * var(--f)), 1.6rem); }
+.newest li .when { margin-top: 6px; gap: 0 1em; font-size: clamp(1rem, calc(15 * var(--f)), 1.5rem); }
+.newest li .when > * { white-space: nowrap; }
+
+/* ---------- the planet from near (planet() in tools/evenings.mjs). Its colours are ivory, sand and grey brown. Its light comes from the left, and
+   the air above it shines there: close to the edge warm, and farther out as cool as the night */
+.flight, .near-by { --j1: #f3ece1; --j2: #ddcfba; --j3: #bfa98e; --j4: #967d68; --j5: #6a574c; --j6: #3a3132; --jc: #7b8597; --jr: #b08f80; }
+.globe.is-lit, .globe.is-lit svg { overflow: visible; }
+/* the lines of latitude and longitude on what has no light */
+.net { --unlit: linear-gradient(90deg, transparent 62%, #000 82%); position: absolute; inset: 0; fill: none; stroke: #b4c1d6; stroke-width: .24; opacity: .6; -webkit-mask-image: var(--unlit); mask-image: var(--unlit); }
+.globe.is-lit::after { content: none; }
+.globe.is-lit::before { --round: conic-gradient(from 270deg, #000 34deg, #000a 62deg, transparent 108deg 252deg, #000a 298deg, #000 326deg); -webkit-mask-image: var(--round); mask-image: var(--round); }
+.globe.is-lit::before { content: ""; position: absolute; z-index: -1; inset: -75%; border-radius: 50%; background: radial-gradient(circle closest-side, #fff2dc 39.6%, #e9dfcfa6 40.4%, #c3c5ca5c 42.6%, #93a4bd38 48%, #8396b41c 62%, #8396b400); }
+
+/* ---------- all of them. One flies away from Jupiter, and back at the end (site/js/flight.js). Two things stand still in the window meanwhile: .stage behind, with the sky and its
+   stars, and .front with all that moves. --way: how long one flies back at the end */
+.flight { --way: 110svh; --night: #161e2b; --to: #2b3546; --sky: radial-gradient(ellipse 70% 80% at 84% 44%, #3a4861 0, #2f3c5180 46%, #2b374a00), linear-gradient(#2b3749, #1f2939 50%, #171f2d); --day: radial-gradient(ellipse 76% 70% at 40% 108%, #8ea2ba 0, #62748d 36%, #47556b00 84%), linear-gradient(#171f2d, #202a3b 22%, #303c4f 44%, #3a475b 74%, var(--to)); --over: calc(190 * var(--f)); position: relative; isolation: isolate; margin-top: calc(-1 * var(--over)); background: var(--night); }
+.stage, .front { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
+.behind, .ahead { height: 100svh; overflow: clip; }
+.behind, .flies .ahead { position: sticky; top: 0; }
+.ahead { position: relative; }
+.behind { background: var(--sky); }
+.behind canvas, .ahead canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.behind canvas { opacity: var(--stars, 0); }
+/* back at Jupiter it is lighter, and below lies the colour in which the next part begins */
+.light { position: absolute; inset: 0; opacity: var(--back, 0); background: var(--day); }
+.light::after, .ahead::after { content: ""; position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(color-mix(in srgb, var(--to) 0%, transparent), color-mix(in srgb, var(--to) 70%, transparent) 50%, var(--to) 94%); }
+.ahead::after { opacity: var(--back, 0); }
+@media (max-width: 1000px) { .behind canvas, .ahead canvas { -webkit-mask-image: linear-gradient(transparent, #000 140px); mask-image: linear-gradient(transparent, #000 140px); } }          /* it begins below other words there */
+.ahead canvas { opacity: 0; }
+.is-on .ahead canvas { opacity: 1; transition: opacity .5s; }
+.name, .over { position: absolute; font-size: clamp(1rem, calc(15 * var(--u)), 1.5rem); font-weight: 550; line-height: 1.375; text-shadow: 0 0 5px #1d2636, 0 0 9px #1d2636, 0 0 12px #1d2636; }
+.name { z-index: 1; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+/* where the band of the stars is bright a name brings its own dark cloud with it */
+.name::before { content: ""; position: absolute; z-index: -1; inset: 1px -5px -1px; border-radius: 10px; background: #1d2636b0; filter: blur(6px); }
+/* these two take turns in the corner: near Jupiter some of the moons do not fit into the window, and from farther away one says how far */
+.over { right: var(--edge); bottom: calc(36 * var(--u)); max-width: 13em; text-align: right; text-wrap: balance; opacity: 0; }
+.far { position: absolute; right: var(--edge); bottom: calc(46 * var(--u)); text-align: right; font-size: clamp(1.125rem, calc(20 * var(--u)), 1.6rem); font-weight: 550; line-height: 1.3; opacity: var(--far, 0); }
+.far svg { height: min(calc(150 * var(--u)), 17svh); margin: 0 0 10px auto; fill: #fff; overflow: visible; }
+
+.evenings, .tonight { position: relative; z-index: 1; }
+/* the stem of the signature begins here again, and it is the line of time. Each text grows out of it at a light, which is as warm as the one of her phone */
+.evenings { --in: 68px; --twig: 30.7px; }
+.says { position: relative; padding: calc(var(--over) + 44 * var(--u)) var(--edge) calc(76 * var(--u)) calc(var(--edge) + var(--in)); }
+.says::before { content: ""; position: absolute; left: calc(var(--stem) - 1.15px); top: var(--over); bottom: calc(-36 * var(--u) - var(--twig)); width: 2.3px; background: linear-gradient(transparent, currentColor 70%); }
+.says p { width: 22em; max-width: 100%; font-size: clamp(1.25rem, calc(27 * var(--u)), 2.1rem); line-height: 1.38; font-weight: 550; text-wrap: pretty; }
+.says nav { display: flex; flex-wrap: wrap; gap: 0 calc(38 * var(--u)); margin-top: calc(20 * var(--u)); max-width: calc(660 * var(--u)); }
+.says nav a { padding: 11px 0; transition: color .2s, filter .2s; color: #cfd8e4; }
+.says nav a:hover { color: #ffe3ae; filter: drop-shadow(0 0 12px #ffe3aea0); }
+.says nav .title { --k: max(5.4px, calc(6 * var(--u))); max-width: none; }
+.entry { --size: max(1.5rem, calc(var(--big) * var(--u))); --after: max(1.5rem, calc(var(--next, 38) * var(--u))); --light-at: calc(var(--size) / 2 + var(--twig)); position: relative; padding: 0 var(--edge) calc(var(--gap) * var(--u)) calc(var(--edge) + var(--in)); }
+.entry h2 { max-width: calc(760 * var(--u)); font-size: var(--size); line-height: 1; letter-spacing: -.036em; font-weight: 650; text-wrap: balance; overflow-wrap: anywhere; }
+.entry h2 a::after { content: ""; position: absolute; inset: -8px auto calc(var(--gap) * var(--u) - 8px) calc(var(--edge) + var(--in) - 12px); width: min(calc(784 * var(--u) + 12px), 100% - 2 * var(--edge) - var(--in) + 24px); }
+.entry h2 span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2.5px no-repeat; transition: background-size .5s var(--ease); }
+.entry h2:hover span { background-size: 100% 2.5px; }
+.entry h2 a:focus-visible { outline: 0; }
+.entry h2 a:focus-visible::after { outline: 3px solid; }
+.entry .when { margin-top: calc(10 * var(--u)); }
+.entry .sum { margin-top: 6px; max-width: max(calc(560 * var(--u)), 20rem); font-size: clamp(1.0625rem, calc(17.5 * var(--u)), 1.7rem); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+/* the stem, from this light to the next one, with its marks (marked() in tools/writing.mjs) */
+.entry::before { content: ""; position: absolute; left: calc(var(--stem) - 1.15px); top: var(--light-at); bottom: calc(-1 * (var(--after) / 2 + var(--twig))); width: var(--mark-size, 0); border-left: 2.3px solid; background: linear-gradient(#cfd8e4 1.3px, transparent 1.3px) 0 0 / 100% calc(100% / var(--marks, 1)); }
+/* before the oldest text there is nothing, so the stem comes out of the dark there */
+.evenings > ol:last-of-type > .entry:last-child::before { --fades: linear-gradient(#000, transparent); bottom: 0; -webkit-mask-image: var(--fades); mask-image: var(--fades); }
+/* the twig, and the light. It is bright where one reads, and elsewhere only an ember */
+.entry h2::before { content: ""; position: absolute; left: calc(var(--stem) - 1px); top: calc(var(--size) / 2); height: var(--twig); border-left: 2.4px solid; transform: skewX(-36.87deg); transform-origin: 0 100%; }
+.entry h2::after { content: ""; position: absolute; left: calc(var(--stem) + .75 * var(--twig)); top: calc(var(--size) / 2 - 1px); width: calc(.32 * var(--twig)); height: 2px; background: currentColor; }
+.entry::after { content: ""; position: absolute; left: var(--stem); top: var(--light-at); width: 230px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff4dc 2.4%, #ffe3ae 3.6%, #ffdc9e88 5.4%, #ffd6923c 13%, #ffd2881c 34%, #ffd28809 66%, #ffd28800); pointer-events: none; opacity: .62; scale: .6; transition: opacity .6s, scale .6s var(--ease); }
+.entry.is-near::after { opacity: 1; scale: 1; }
+/* where a new year begins it stands behind the first texts of it */
+.year { position: relative; z-index: -1; height: calc(150 * var(--u)); }
+.year::before { content: ""; position: absolute; left: calc(var(--stem) - 1.15px); top: 0; bottom: calc(-36 * var(--u) - var(--twig)); border-left: 2.3px solid; }
+.year .title { --k: calc((var(--win) - 2 * var(--edge) - var(--in)) / var(--tw)); position: absolute; left: calc(var(--edge) + var(--in)); top: calc(56 * var(--u)); max-width: none; fill: #93a5c4; opacity: .26; -webkit-mask-image: linear-gradient(#000 20%, #0004); mask-image: linear-gradient(#000 20%, #0004); }
+
+/* its end: the evening of today. The words come when Jupiter has found its place */
+.flies .tonight { height: calc(100svh + var(--way)); }
+.is-short .tonight { padding-top: var(--over); }
+/* at the end of a text that is the only one: the paper sinks into this night while Jupiter comes up, and the words wait until it is dark */
+.flight.is-end { --over: 66svh; margin-top: -2px; color: var(--ink); }
+.flies.is-end .tonight { height: calc(100svh + var(--way) + var(--over)); }
+.is-end .stage::after { --melts: linear-gradient(#000 40%, transparent); content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--over) + 12svh); background: linear-gradient(var(--fall)); -webkit-mask-image: var(--melts); mask-image: var(--melts); }
+/* the light around Jupiter is a little darker than the paper, so it must not begin with a cut */
+.is-end .ahead { --melts: linear-gradient(transparent, #000 140px); -webkit-mask-image: var(--melts); mask-image: var(--melts); }
+.is-end > .turn { inset: calc(var(--over) * .3) 0 auto; }
+.is-end > .turn + .turn { top: calc(var(--over) * .5); }
+.is-end > .turn.is-dark { top: calc(var(--over) * .72); }
+.scene { position: relative; height: 100svh; overflow: clip; }
+.flies .scene { position: sticky; top: 0; }
+.tonight .titles { position: absolute; left: calc(var(--edge) + 68px); top: calc(76px + 34 * var(--u)); margin: 0; width: max(calc(620 * var(--u)), 19rem); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: calc(16 * var(--u)); }
+.flies .titles { opacity: clamp(0, (var(--back, 0) - .74) * 5, 1); }
+.tonight.is-right .titles { left: auto; right: var(--edge); }
+.tonight .titles .go { --on: var(--to); margin-top: 4px; font-size: clamp(1.125rem, calc(20 * var(--u)), 1.6rem); }
+.tonight .title { --k: calc(620 * var(--u) / var(--tw)); max-width: none; filter: drop-shadow(0 0 calc(20 * var(--u)) #c3d0e060); }
+.tonight p { font-size: clamp(1.25rem, calc(25 * var(--u)), 2.1rem); line-height: 1.38; font-weight: 550; width: 22em; max-width: 100%; text-wrap: balance; }
+.tonight p i { font-style: normal; }
+/* the moment that one sees has two rows of its own, whatever it is, so that nothing jumps while it changes */
+.tonight p b { display: block; margin: .08em 0 .14em; font-size: 1.6em; line-height: 1.2; letter-spacing: -.026em; font-weight: 650; color: #ffe3ae; }
+.tonight p b span { display: block; white-space: nowrap; }
+/* whoever drags the moons turns the days */
+.is-here .tonight, .is-here .ahead { cursor: grab; touch-action: pan-y pinch-zoom; }
+.is-here .titles { cursor: auto; }
+.flight.is-held :is(.tonight, .ahead) { cursor: grabbing; }
+
+/* where nothing flies there is the first picture beside the newest text and the last one at the end, and each of them goes by with the page */
+.distant { --R: var(--r); --one: var(--u); --melts: linear-gradient(transparent, #000 10% 86%, transparent); position: absolute; inset: 0; -webkit-mask-image: var(--melts); mask-image: var(--melts); }
+.flies .distant { display: none; }
+.tilt { position: absolute; left: calc(100% - 205 * var(--u)); top: 47%; width: 0; height: 0; rotate: -13.5deg; transform-origin: 0 0; }
+.distant svg:not(:is(.globe, .moon) svg) { width: calc(100 * var(--one)); height: calc(100 * var(--one)); overflow: visible; fill: none; }
+.distant .way { left: calc(-640 * var(--u)); width: 200vw; height: 1.4px; top: -.7px; background: linear-gradient(90deg, #dfe7f000, #dfe7f0b0 calc(200 * var(--u))); }
+.marks { position: absolute; }
+.marks path { vector-effect: non-scaling-stroke; stroke: #dfe7f0; stroke-width: 1; opacity: .62; }
+.distant .moon { --D: var(--d); }
+.ways { -webkit-mask-image: var(--ends); mask-image: var(--ends); --ends: radial-gradient(circle calc(640 * var(--u)) at calc(100% - 205 * var(--u)) 47%, #000 52%, transparent); position: absolute; inset: 0; opacity: .85; }
+.ways path { vector-effect: non-scaling-stroke; stroke-width: 1.4; }
+.ways:not(.is-front) path { stroke-dasharray: 5 6; }
+.flight:not(.flies) .scene { background: linear-gradient(#202a3b00, #202a3b 22%, #303c4f 44%, #3a475b 74%, var(--to)); }
+
+/* in a small window that is not a tall one everything is as small as it has to be for the drawing to have its place */
+@media (max-width: 1000px) { .flight { --u: min(calc(var(--win) / 1600), calc((100svh + 40px) / 832)); } }
+/* in a window that is taller than it is wide the picture has the upper part, and the texts come up from below and go away under it */
+@media (max-aspect-ratio: 1 / 1) {
+  .flight { --way: 68svh; --u: calc(var(--win) / 960); --over: 0px; --sky: linear-gradient(#131822, #232e40 18%, #1d2635 50%, #171f2d); }
+  .front { z-index: 3; }
+  .evenings { z-index: 2; }
+  .ahead { --melts: linear-gradient(#000 calc(100% - 70px), transparent); height: 46svh; margin-bottom: 54svh; background: var(--sky) top / 100% 100svh no-repeat; pointer-events: auto; -webkit-mask-image: var(--melts); mask-image: var(--melts); }
+  .ahead::before { content: ""; position: absolute; inset: 0; background: var(--day); background-size: 100% 100svh; opacity: var(--back, 0); }
+  .ahead::after { content: none; }
+  /* where no texts come by there is nothing to cover, and this night grows out of the one above it */
+  .is-short .ahead { --melts: linear-gradient(transparent, #000 100px calc(100% - 70px), transparent); background: none; }
+  .is-short .ahead::before { content: none; }
+  .is-short:not(.is-end) .stage::after { content: ""; position: absolute; inset: 0 0 auto; height: 260px; background: linear-gradient(#131822, #13182200); }
+  .flight.is-end { --over: 42svh; }
+  /* behind the words are only few stars */
+  .behind::after { content: ""; position: absolute; inset: 46svh 0 0; background: linear-gradient(#171f2d00, #171f2dd0 24%, #171f2d); opacity: calc(1 - var(--back, 0)); }
+  .says { padding-top: calc(46svh + 8px); padding-bottom: 52px; }
+  .entry { --size: max(calc(.8125rem + var(--big) * .35px), calc(var(--big) * var(--u))); --after: max(calc(.8125rem + var(--next, 38) * .35px), calc(var(--next, 38) * var(--u))); padding-bottom: calc(var(--gap) * var(--u) + 48px); }
+  .entry h2 { max-width: none; line-height: 1.04; }
+  .entry .sum { max-width: 30em; }
+  .far { bottom: 74px; }
+  .far svg { height: clamp(40px, min(15vw, 7.4svh), 120px); margin-bottom: 4px; }
+  .over { display: none; }
+  .year .title { top: 30px; }
+  /* the words are never in the way of Jupiter here, so they follow close behind the last text, and their day runs along */
+  .flies:not(.is-short) .tonight { height: calc(130svh + var(--way)); margin-top: -30svh; }
+  .flies .titles { opacity: 1; }
+  .tonight .titles, .tonight.is-right .titles { left: var(--edge); right: var(--edge); top: calc(46svh + 4px); width: auto; gap: 14px; }
+  .tonight .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+  .scene .distant { inset: 0 0 auto; height: 46svh; }
+  .tonight p b { font-size: min(1.6em, calc((var(--win) - 2 * var(--edge)) / 12)); }
+}
+/* where nothing flies there is nothing to wait for */
+@media (prefers-reduced-motion: reduce) { .flight { --way: 30svh; } }
+/* in a low window the words are fewer, or they would stand on the line of the moons, and in a very low one they are smaller as well, or Jupiter would have no room beside them */
+@media (max-height: 700px) {
+  .tonight .titles { gap: 8px; }
+  .tonight p { font-size: 1.125rem; }
+}
+@media (max-height: 570px) and (min-aspect-ratio: 1 / 1) { .tonight p + p, .tonight .go { display: none; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
+  .tonight .titles { top: 68px; gap: 4px; }
+  .tonight .title { --k: calc(440 * var(--u) / var(--tw)); }
+  .tonight p { font-size: 1.0625rem; }
+  .tonight p b { font-size: 1.25em; }
+  .over { display: none; }
+}
+@media (max-width: 699px) {
+  .evenings { --in: 42px; --twig: 11px; }
+  .says nav { gap: 0 24px; max-width: none; }
+  .says nav .title { --k: calc((var(--win) - 2 * var(--edge) - 68px) / 2 / var(--tw)); }
+  .entry .when { font-size: 1rem; gap: 0 .9em; margin-top: 8px; }
+  .entry::after { width: 150px; }
+}
+
+/* ---------- one text: its cover is its evening, as large as the window */
+.opening { background: var(--sky); --jc: color-mix(in oklab, var(--j4) 60%, var(--base)); --jr: color-mix(in oklab, var(--j3) 62%, #a8736a); }
+.opening { --more: max(0px, calc(100px - 100 * var(--f))); position: relative; min-height: calc(836 * var(--f) + var(--more)); display: grid; align-items: start; padding: calc(74px + 40 * var(--u)) var(--edge) calc(300 * var(--f)); overflow: clip; color: var(--words); }
+.opening::after { content: ""; position: absolute; inset: auto 0 -1px; height: calc(240 * var(--f)); background: linear-gradient(transparent, color-mix(in srgb, var(--melt) 30%, transparent) 22%, color-mix(in srgb, var(--melt) 72%, transparent) 40%, var(--melt) 60%, color-mix(in srgb, var(--dim) 17%, var(--paper)) calc(100% - 42px)); }
+/* where a sky has nearly become the paper, or the paper a sky: from there on the menu has the new colour as well */
+.turn { position: absolute; inset: auto 0 0; height: calc(160 * var(--f)); pointer-events: none; }
+.evening { --one: calc(var(--win) / 1600); --R: var(--r); position: absolute; width: 0; height: 0; left: calc(50% + (var(--cx) - 800) * var(--one)); top: calc(572 * var(--f) + var(--more, 0px)); }
+/* the line falls towards the title, so that the moons stand below it, and there Jupiter dissolves into the sky */
+.is-left > .evening { rotate: -5deg; --from: 126deg; }
+.is-right > .evening { rotate: 5deg; --from: 234deg; }
+.evening :is(.globe, .air) { --mask: linear-gradient(var(--from), transparent var(--gone, 26%), #000 var(--whole, 70%)); -webkit-mask-image: var(--mask); mask-image: var(--mask); }
+.is-right > .evening .globe::after { scale: -1 1; }
+.evening .moon { --D: var(--d); --sun: -135deg; }
+.is-right > .evening .moon { --sun: -45deg; }
+.evening .way { background: linear-gradient(90deg, #fff5, #fff 50%, #fff5); }
+/* the stars of a dark sky. They are as far away as Jupiter, so they move with it, and there is none before it, nor behind what is left of it where it dissolves */
+:is(.is-night, .is-aurora, .is-violet) > .evening::before { --hole: radial-gradient(circle calc(var(--R) * var(--one)), transparent 98%, #000 101%); content: ""; position: absolute; left: -110vw; top: -110vh; width: 220vw; height: 220vh; background: url(dust.svg) center / 1600px; -webkit-mask-image: var(--hole); mask-image: var(--hole); }
+.is-aurora > .evening::before { opacity: .7; }
+.opening .trunk { color: var(--words); }
+.titles { position: relative; z-index: 2; margin-left: 68px; }
+.opening .titles { width: calc(var(--room) * var(--u)); }
+.opening.is-right .titles { justify-self: end; }
+.opening .crumbs { width: max-content; max-width: calc(var(--win) - 2 * var(--edge) - 68px); }
+.opening.is-right .crumbs { max-width: calc(100% + 32px); }
+.titles h1 { margin-top: calc(20 * var(--u)); font-size: clamp(2.5rem, calc(var(--big) * var(--u)), 16rem); line-height: .95; letter-spacing: -.045em; font-weight: 700; }
+/* Chinese characters fill the whole height of a row */
+:is(.titles, .newest, .entry) :is(h1, h2, h3, b):lang(zh) { line-height: 1.14; letter-spacing: -.02em; }
+.is-loose:lang(zh), .is-loose :lang(zh) { word-break: normal; }
+.crumbs b { font-weight: 700; }
+
+/* A text that one has read on into (onward.js). The page before it has ended in a part of this sky (is-between, below), and Jupiter comes up there, slower than the page: so it
+   reaches far above its own cover */
+.onward { z-index: auto; }
+.onward .opening { isolation: isolate; overflow: clip visible; clip-path: inset(-120vh 0 0); }
+.onward .sky { z-index: -1; }
+/* the lights of the sky would begin with a cut, so its first colour lies over them, and below Jupiter */
+.onward .opening::before { content: ""; position: absolute; inset: -2px 0 auto; height: 242px; background: linear-gradient(var(--base), color-mix(in srgb, var(--base) 46%, transparent) 44%, color-mix(in srgb, var(--base) 0%, transparent)); }
+.onward .trunk { -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
+/* if somebody was at the foot already when it came, that stayed as it was, and its night turns into this sky */
+.end:not(.is-between) + div > .onward { margin-top: 260px; }
+.end:not(.is-between) + div > .onward::before { content: ""; position: absolute; inset: -262px 0 auto; height: 263px; background: linear-gradient(#131822, color-mix(in oklab, #131822 76%, var(--base)) 26%, color-mix(in oklab, #131822 38%, var(--base)) 60%, color-mix(in oklab, #131822 10%, var(--base)) 86%, var(--base)); }
+
+/* every sky has a light of its own */
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.is-first-light > .sky { background: radial-gradient(ellipse 60% 20% at 24% 70%, #fff9, #fff0), radial-gradient(ellipse 46% 13% at 66% 80%, #fff9, #fff0), radial-gradient(ellipse 36% 9% at 4% 60%, #fff7, #fff0), radial-gradient(ellipse 34% 7% at 96% 52%, #fff7, #fff0); }
+.is-gold > .sky { background: conic-gradient(from 238deg at 84% 92%, #fff0 0, #fff7 5deg, #fff0 11deg 17deg, #fff5 24deg, #fff0 30deg 38deg, #fff8 44deg, #fff0 52deg 60deg, #fff5 66deg, #fff0 74deg 82deg, #fff6 90deg, #fff0 98deg); -webkit-mask-image: radial-gradient(circle at 84% 92%, #000, transparent 70%); mask-image: radial-gradient(circle at 84% 92%, #000, transparent 70%); }
+.is-aurora > .sky { background: linear-gradient(96deg, #cfe8dc00 26%, #cfe8dc50 35%, #cfe8dc00 41%, #cdc8e048 48%, #cfe8dc00 54%, #cfe8dc90 63%, #cfe8dc22 67%, #cfe8dc88 72%, #cfe8dc00 79%, #cdc8e077 86%, #cfe8dc00 93%); -webkit-mask-image: linear-gradient(transparent, #000 26% 58%, #0004 80%); mask-image: linear-gradient(transparent, #000 26% 58%, #0004 80%); }
+.is-noon > .sky { background: radial-gradient(circle closest-side at 74% 64%, #fff0 82%, #fffc 85%, #fff4 88%, #fff0 100%) 50% 30% / 180% 180%; }
+.is-dusk > .sky { background: radial-gradient(ellipse 80% 7% at 66% 74%, #f3e2c8cc, #f3e2c800), radial-gradient(ellipse 60% 5% at 30% 64%, #ddb9ad99, #ddb9ad00), radial-gradient(ellipse 50% 4% at 86% 56%, #e5c8b499, #e5c8b400), radial-gradient(ellipse 60% 5% at 10% 80%, #d3adad99, #d3adad00); }
+.is-storm > .sky { background: repeating-linear-gradient(126.87deg, #fff0 0 34px, #ffffff70 34px 36px, #fff0 36px 88px, #ffffff50 88px 89px, #fff0 89px 140px); -webkit-mask-image: radial-gradient(ellipse 80% 100% at 90% 60%, #000, transparent); mask-image: radial-gradient(ellipse 80% 100% at 90% 60%, #000, transparent); }
+.is-violet > .sky { background: linear-gradient(142deg, #e6dcee00 40%, #e6dcee2e 50%, #f6eedc4c 54%, #e6dcee3c 58%, #e6dcee00 72%); }
+
+/* ---------- where one reads: the paper is a tint of the sky above it. Its first part still has the last haze of that sky, and towards the edges it gets a little darker.
+   Both lie over everything, so a piece of the same paper, with which a note covers what is behind it, does not show its edges */
+.read { --ink: var(--deep); --soft: var(--quiet); --link: var(--mark); --line: 1.6px solid color-mix(in srgb, var(--deep) 34%, transparent); position: relative; z-index: 1; color: var(--deep); background: var(--paper); padding-right: var(--edge); }
+.is-post { min-height: 640px; }
+/* where the haze begins, it takes over slowly from the same colour in the ground: with a sharp edge the two could miss each other by one pixel of the screen */
+.is-post { background: linear-gradient(color-mix(in srgb, var(--dim) 17%, var(--paper)), var(--paper) 40px); }
+.is-post > .turn { inset: 260px 0 auto; }
+.is-post::before, .is-post::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.is-post::before { bottom: auto; height: 420px; background: linear-gradient(color-mix(in srgb, var(--dim) 0%, transparent), color-mix(in srgb, var(--dim) 15%, transparent) 40px, color-mix(in srgb, var(--dim) 11%, transparent) 100px, color-mix(in srgb, var(--dim) 4%, transparent) 230px, color-mix(in srgb, var(--dim) 0%, transparent)); }
+/* it is black, and hardly any of it: so all three channels of the paper change at the same places. With a tint each of them has steps of its own, and one sees stripes of colour */
+.is-post::after { --ends: linear-gradient(transparent, #000 min(480px, 50%) max(100% - 480px, 50%), transparent); background: linear-gradient(90deg, #0000000d, #00000008 7%, #00000003 15%, #0000 24% 76%, #00000003 85%, #00000008 93%, #0000000d); -webkit-mask-image: var(--ends); mask-image: var(--ends); }
+@media (min-width: 1001px) {
+  .read { padding-left: var(--edge); }
+  /* the last part of the cover is paper already */
+  .is-post { margin-top: -40px; }
+  /* its stem begins below the moons */
+  .is-post .toc::before, .is-post .toc .done { background: linear-gradient(transparent 240px, var(--ink) 370px); }
+}
+.is-post .story { display: block; width: min(calc(690 * var(--u)), 41em); max-width: 100%; overflow-wrap: break-word; }
+.is-post .story > section:first-child { padding-top: 40px; }
+.is-post .story > section:first-child > p:first-of-type { font-size: clamp(1.3125rem, calc(26 * var(--u)), 2.1rem); line-height: 1.48; letter-spacing: -.01em; font-weight: 500; }
+.is-post :is(h2, h3) { position: relative; }
+.is-post .here { display: inline-block; margin-left: .3em; color: var(--mark); font-weight: 400; text-decoration: none; opacity: 0; }
+.is-post :is(h2, h3):hover .here, .is-post .here:focus-visible { opacity: 1; }
+.is-post .text a:not(.go), .is-post .story a { color: var(--mark); }
+.is-post .later p { color: var(--quiet); }
+
+/* what stands in the margin: notes, and the drawing or picture that a text begins with */
+.aside { display: none; }
+@media (min-width: 1280px) {
+  .is-post :is(.aside, .is-cover) { display: block; float: right; clear: right; width: calc(340 * var(--u)); margin-right: calc(-416 * var(--u)); }
+  /* a picture runs out of the window, a drawing with its words does not */
+  .is-post .is-cover { width: calc(400 * var(--u)); margin: 6px calc(-476 * var(--u)) 40px 0; }
+  .is-post .is-cover.live { width: calc(356 * var(--u)); margin-right: calc(-432 * var(--u)); }
+  /* the ways of the moons fade out behind them */
+  .is-post :is(.aside, .is-cover) { position: relative; z-index: 2; background: var(--paper); box-shadow: 0 0 24px 20px var(--paper), 56px 0 24px 20px var(--paper); }
+  .aside { margin-bottom: 18px; padding-left: 26px; font-size: clamp(1rem, calc(15 * var(--u)), 1.35rem); line-height: 1.5; color: var(--quiet); }
+  .aside::before { content: ""; position: absolute; left: 0; top: .3em; height: 1.1em; border-left: 2.4px solid var(--mark); transform: skewX(-36.87deg); }
+  .aside b { color: var(--mark); margin-right: .2em; }
+  .is-post .footnotes { display: none; }
+  .is-post .fn a { pointer-events: none; }
+}
+.is-cover img { width: 100%; height: auto; }
+
+/* everything a text can have */
+.is-post figure:not(.is-cover) { margin: 2em 0; }
+.is-post figure img { max-width: 100%; height: auto; }
+.is-post figcaption { margin-top: 14px; }
+.is-post mark { color: inherit; background: linear-gradient(transparent 48%, color-mix(in srgb, var(--plate) 62%, transparent) 48% 94%, transparent 94%); padding: 0 .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.is-post :is(code, pre, kbd) { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", monospace; font-variant-ligatures: none; }
+.is-post code { font-size: .88em; }
+.is-post :not(pre) > code { background: var(--card); padding: .14em .4em; }
+.is-post kbd { font-size: .82em; padding: .06em .44em; border: 1.5px solid; border-bottom-width: 3px; }
+/* code is a piece of night, and its words have the colours of the planet above */
+.is-post .code { --tall: 24px; position: relative; padding: 0; background: linear-gradient(150deg, var(--deep), color-mix(in srgb, var(--deep) 82%, var(--j5))); color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 18px) 100%, 0 100%); }
+.is-post .code figcaption { margin: 0; padding: 18px 120px 0 28px; color: var(--j2); font-weight: 600; }
+.is-post pre { margin: 0; padding: 22px 28px 26px; overflow-x: auto; }
+.is-post .code figcaption + pre { padding-top: 12px; }
+.is-post pre code { font-size: 1rem; line-height: 1.66; }
+.code button { position: absolute; right: 26px; top: 14px; min-height: 32px; font-size: 1rem; font-weight: 600; color: #fff; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.code button:hover { color: var(--j2); }
+.code .c { color: color-mix(in srgb, #fff 70%, var(--deep)); font-style: italic; }
+.code .k { color: var(--j3); font-weight: 700; }
+.code .f { color: #fff; font-weight: 700; }
+.code :is(.s, .n) { color: var(--j2); }
+.code .ins { color: var(--j2); }
+.code .del { color: color-mix(in srgb, var(--j3) 60%, #fff); text-decoration: line-through; }
+.is-post .math { display: flex; align-items: center; margin: 1.7em 0; overflow: auto hidden; }
+.is-post .math math { flex: 1; font-size: 1.16em; }
+.is-post .math .tag { padding-left: 1.4em; color: var(--quiet); }
+.is-post .table { margin: 1.8em 0; overflow-x: auto; }
+.is-post table { border-collapse: collapse; min-width: 100%; }
+/* numbers stand at the right, and each stays in one row */
+.is-post :is(td, th)[style*="right"] { white-space: nowrap; }
+.is-post :is(.table, .math, pre) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--deep) 40%, transparent) transparent; }
+.is-post pre { scrollbar-color: var(--j3) transparent; }
+.is-post :is(td, th) { padding: 12px 26px 12px 0; text-align: left; border-bottom: 1.6px solid color-mix(in srgb, var(--deep) 20%, transparent); font-size: 1.125rem; line-height: 1.45; }
+.is-post th { border-bottom: 3px solid var(--mark); font-weight: 650; }
+.is-post :is(td, th):last-child { padding-right: 0; }
+.is-post blockquote { position: relative; margin: 2.2em 0; padding-left: calc(30px + 1.6em); }
+.is-post blockquote p { font-size: clamp(1.5rem, calc(36 * var(--u)), 3rem); line-height: 1.22; font-weight: 600; letter-spacing: -.024em; color: var(--mark); text-wrap: balance; }
+.is-post blockquote p:last-child, .is-post .box p:last-child { margin-bottom: 0; }
+/* a stroke of the signature, as thick as its letters */
+.is-post blockquote::before { content: ""; position: absolute; left: .7em; top: .3em; height: 1.9em; border-left: 9px solid var(--mark); transform: skewX(-36.87deg); }
+.is-post .box { margin: 2em 0; padding: 24px 30px 26px; background: var(--card); clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 24px)); }
+.is-post .box code { background: var(--paper); }
+.is-post .box-title { font-weight: 650; margin-bottom: .3em !important; color: var(--mark); }
+.is-post .box:is(.warning, .caution) .box-title { color: var(--stress); }
+/* three dashes: a light on a line, as in the list */
+.is-post hr { height: 120px; margin: 1.6em 0; border: 0; background: var(--light) center / 120px no-repeat, linear-gradient(90deg, transparent, color-mix(in srgb, var(--mark) 60%, transparent) 50%, transparent) center / 100% 1.6px no-repeat; }
+.is-post .task { list-style: none !important; }
+.is-post .task::before { display: none; }
+.is-post .task input { appearance: none; position: relative; width: 1.05em; height: 1.05em; margin: 0 .5em 0 -1.5em; vertical-align: -.16em; border: 2px solid var(--mark); }
+.is-post .task input:checked { background: var(--mark); }
+.is-post .task input:checked::after { content: ""; position: absolute; left: 28%; top: 2%; width: 30%; height: 64%; border: solid #fff; border-width: 0 2.4px 2.4px 0; rotate: 40deg; }
+.is-post .fn { font-size: .7em; line-height: 0; }
+.is-post .fn a { padding: 0 .2em; font-weight: 700; color: var(--mark); text-decoration: none; }
+.footnotes ol { margin: 40px 0 0 1.4em; padding-top: 22px; border-top: var(--line); }
+.footnotes li { list-style: decimal; }
+.is-post .footnotes :is(li, p) { font-size: 1rem; }
+.is-post .wrong { color: var(--stress); }
+.is-post del { color: var(--quiet); }
+.is-post video { max-width: 100%; height: auto; }
+
+/* ---------- the margin of a text: a page of an almanac (almanac() in tools/evenings.mjs). Its units are those of the page: the drawing is 380 wide, and the dates
+   have 56 to the right of it. Each moon has a tint of its own, all of them as quiet as the paper */
+.almanac { display: none; }
+@media (min-width: 1240px) {
+  .almanac { --one: min(var(--u), calc((704 * var(--u) - 262px) / 436)); --io: #a98a45; --europa: #7f9dbb; --ganymede: #84705f; --callisto: #4f5b73; --jupiter: #8a7663; display: block; position: absolute; z-index: 1; right: var(--edge); top: calc(var(--from, 0px) + 112 * var(--u)); bottom: 0; width: calc(436 * var(--one)); color: var(--quiet); font-size: max(13px, calc(14.5 * var(--one))); font-weight: 550; line-height: 1; }
+  .names { position: relative; height: calc(92 * var(--one)); }
+  .names svg { width: calc(380 * var(--one)); height: 100%; overflow: visible; fill: none; stroke-width: 1.2; }
+  .names b { position: absolute; left: calc((190 + var(--x)) * var(--one)); top: calc(var(--y) * var(--one)); translate: -50% 0; font-weight: 600; white-space: nowrap; }
+  /* it goes on for some days more than the text, and ends where the text does. To its left there is room for the name of a moon that is far out */
+  .days { --out: 36px; position: absolute; inset: calc(92 * var(--one)) 0 0 calc(-1 * var(--out)); -webkit-mask-image: linear-gradient(#000 calc(100% - 300px), transparent); mask-image: linear-gradient(#000 calc(100% - 300px), transparent); }
+  .to-come, .gone { position: absolute; inset: 0 0 0 var(--out); overflow: clip; }
+  .days svg:not(.defs) { position: absolute; left: 0; top: 0; width: calc(380 * var(--one)); height: calc(var(--long) * var(--one)); }
+  .to-come { opacity: .34; }
+  .gone { opacity: .86; }
+  /* a mark for every midnight, and a line for each that has a date */
+  .days::before { content: ""; position: absolute; inset: 0 3.9em 0 auto; width: 7px; background: linear-gradient(color-mix(in srgb, var(--quiet) 60%, transparent) 1px, transparent 1px) 0 calc(17.5 * var(--one)) / 100% calc(140 * var(--one)); }
+  .days > b { position: absolute; inset: calc(var(--y) * var(--one)) 0 auto; text-align: right; font-weight: 550; translate: 0 -50%; }
+  .days > b::before { content: ""; position: absolute; left: var(--out); right: 3.9em; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, var(--quiet) 24%); opacity: .4; }
+}
+/* where one reads: Jupiter and its moons at the time that this place has, each with its name on a pole. They stay in the middle of the window (post.js moves them along their line) */
+.now { display: none; }
+@media (min-width: 1240px) {
+  .is-moving .now { display: block; position: sticky; top: 50vh; width: calc(380 * var(--one)); margin-left: var(--out); height: 0; }
+  .now::before { content: ""; position: absolute; inset: -.7px 0 auto; height: 1.4px; background: linear-gradient(90deg, transparent, var(--deep) 12% 88%, transparent); opacity: .7; }
+  .now i { position: absolute; left: 50%; top: 0; width: calc(var(--big) * var(--one)); aspect-ratio: 1; margin: calc(var(--big) * var(--one) / -2); border-radius: 50%; }
+  .now .jove { --big: 21; z-index: 1; background: linear-gradient(var(--j4), var(--j1) 24%, var(--j5) 34%, var(--j1) 48%, var(--j2) 58%, var(--j5) 66%, var(--j2) 78%, var(--j4)); box-shadow: inset -4px 0 5px #1a2230a0, 0 0 0 1.5px var(--paper); }
+  .now .moon { --big: 11; --pole: calc(15 * var(--one)); translate: none; }
+  .now .moon::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--own); box-shadow: inset -2.5px 0 2.5px #1a223080, 0 0 0 1.5px var(--paper); }
+  .now .is-front::before { z-index: 2; }
+  .now :is(.is-ganymede, .is-callisto) { --pole: calc(15 * var(--one) + 18px); }
+  .now .is-io { --own: #e8cf8c; } .now .is-europa { --own: #eef3f8; } .now .is-ganymede { --own: #cdbba6; --big: 13; } .now .is-callisto { --own: #8c95a6; --big: 12; }
+  /* the long pole of one of them goes by behind the name of another one */
+  .now b { position: absolute; z-index: 3; left: 50%; bottom: calc(50% + var(--pole)); translate: -50% 0; padding: 2px 3px; font-weight: 600; font-style: normal; color: var(--deep); text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 8px var(--paper), 0 0 11px var(--paper); transition: opacity .3s; }
+  .now .moon::after { content: ""; position: absolute; left: calc(50% - .6px); bottom: 100%; height: calc(var(--pole) - var(--big) / 2 * var(--one)); border-left: 1.2px solid var(--deep); opacity: .7; transition: opacity .3s; }
+  .now :is(.is-europa, .is-callisto) b { bottom: auto; top: calc(50% + var(--pole)); }
+  .now :is(.is-europa, .is-callisto)::after { bottom: auto; top: 100%; }
+  .now .is-away { opacity: 0; }
+  /* at the top each of them has its name already */
+  .now.is-first b, .now.is-first .moon::after { opacity: 0; }
+}
+
+/* ---------- the end of a text: those before and after it, each with its own evening, in one sky that sinks into the night. The day goes down at the left, where the
+   light on the planets comes from */
+.near { position: relative; isolation: isolate; padding: calc(96 * var(--u)) var(--edge) calc(64 * var(--u)); background: var(--sinks, radial-gradient(ellipse 62% 30% at -6% 62%, #fff3, #fff0)), radial-gradient(ellipse 70% 52% at 104% 70%, #13182260, #13182200), linear-gradient(var(--fall)); overflow: clip; color: var(--deep); }
+.stars { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; fill: none; stroke: #e6edf6; stroke-linecap: round; }
+.stars path { vector-effect: non-scaling-stroke; }
+/* the menu goes down with it in four steps, or in three into the sky of the next cover. Those that do not hold wait at the lower edge, where they change nothing any more */
+.near .turn { inset: 20% 0 auto; height: auto; }
+.near .turn + .turn { top: 34%; }
+.near .turn.is-dark { top: 53%; }
+.near .turn.is-dark + .turn.is-dark { top: 76%; }
+.near .turn.is-onto { top: 100%; }
+.near nav { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto calc(470 * var(--u)); column-gap: calc(40 * var(--u)); margin-left: 68px; }
+.near nav a { grid-row: span 2; display: grid; grid-template-rows: subgrid; position: relative; }
+.near .titles { margin: 0; max-width: calc(616 * var(--u)); display: grid; gap: calc(12 * var(--u)); align-content: start; }
+.near .titles b { font-size: max(1.75rem, calc(var(--big) * var(--u))); font-weight: 700; line-height: .98; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; }
+.near small { font-size: clamp(1.125rem, calc(20 * var(--u)), 1.6rem); font-weight: 550; }
+/* one of them has the whole width, and stands beside its title. That title is long, so the light stays longer there */
+.near.is-alone { --sinks: radial-gradient(ellipse 66% 33% at 0% 56%, #fff7, #fff3 46%, #fff0); }
+.near.is-alone nav { display: block; }
+/* the small words are larger in these units where the window is small, so what stands below them is lower there */
+.near.is-alone nav a { min-height: calc(650 * var(--u) + 54px); align-content: start; }
+.near.is-alone .near-by { position: absolute; inset: auto 0 0; height: calc(620 * var(--u)); --line: 60%; }
+.near-by { --one: var(--u); --place: var(--at); --R: var(--r); --line: 54%; position: relative; pointer-events: none; color: #fff; rotate: -5deg; }
+.near-by > * { left: calc(var(--place) + var(--D, 0) * var(--one)); top: var(--line); }
+.near-by .globe { left: calc(var(--place) - var(--R) * var(--one)); top: calc(var(--line) - var(--R) * var(--one)); transition: scale .7s var(--ease); }
+.near-by .way { left: -8%; width: 116%; height: 1.4px; background: linear-gradient(90deg, #fff0, #ffffffc0 12% 88%, #fff0); }
+.near-by .marks { width: calc(100 * var(--one)); height: calc(100 * var(--one)); overflow: visible; fill: none; }
+.near-by .marks path { stroke: #fff; }
+.near-by .moon { --D: var(--d); }
+.near-by .moon b { position: absolute; left: 50%; top: calc(100% + 8px); translate: calc(-50% + var(--to) * var(--one)) 0; font-size: 1rem; font-weight: 550; line-height: 1.3; text-shadow: 0 0 2px #2b3546, 0 0 5px #2b3546, 0 0 9px #2b3546, 0 0 14px #2b354680; rotate: 5deg; }
+.near-by .moon b.is-above { top: auto; bottom: calc(100% + 8px); }
+.near-by .moon b.is-lower { top: calc(100% + 30px + var(--low) * var(--one)); }
+/* the light round Jupiter would end with a cut where the foot begins */
+.near::after { content: ""; position: absolute; inset: auto 0 0; height: calc(170 * var(--u)); background: linear-gradient(#13182200, #131822d0 60%, #131822); }
+.near p { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: calc(16 * var(--u)); }
+.near .go { --on: #131822; }
+.near nav a:focus-visible { outline: 0; }
+.near nav a:focus-visible .titles b { outline: 3px solid; outline-offset: .14em; }
+.near b span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat; transition: background-size .5s var(--ease); }
+.near a:hover b span { background-size: 100% 3px; }
+.near a:hover .globe { scale: 1.035; }
+/* Where the older text follows by itself (post.js): only the newer one is announced, on the side on which the words of that cover stand. Its Jupiter comes up on the other side */
+.goes-on { --join: calc(400 * var(--u) + 130px); display: flex; flex-direction: column; min-height: var(--join); padding: calc(84 * var(--u)) var(--edge) calc(52 * var(--u)); }
+.near.goes-on :is(a.is-older, a .near-by) { display: none; }
+.goes-on nav { display: block; }
+.goes-on > :is(nav, p) { position: relative; z-index: 2; width: calc(var(--room) * var(--u)); max-width: 100%; margin-left: 68px; }
+.goes-on.is-right > :is(nav, p) { margin-left: auto; }
+.goes-on .titles b { font-size: max(1.75rem, min(calc(var(--big) * var(--u)), calc(64 * var(--u)))); }
+.goes-on > p { margin-top: auto; justify-content: start; }
+/* and once it has come, the ground is the way into its sky, with nothing but these words before it. What the foot still has to say stands beside the last of them */
+:has(+ .end.is-between) > .near { isolation: auto; background: linear-gradient(var(--onto)); }
+:has(+ .end.is-between) > .near .stars, :has(+ .end.is-between) > .near::after { display: none; }
+:has(+ .end.is-between) > .near .turn { top: 100%; }
+:has(+ .end.is-between) > .near .is-onto { top: 34%; }
+:has(+ .end.is-between) > .near .is-onto + .is-onto { top: 58%; }
+:has(+ .end.is-between) > .near .is-onto + .is-onto + .is-onto { top: 80%; }
+:has(+ .end.is-between) > .onto-light p { --ink: var(--deep); --glow: #fff; --on: #fff; }
+.end.is-between { position: absolute; z-index: 2; left: 0; right: 0; translate: 0 -100%; margin: 0; padding-bottom: calc(52 * var(--u)); background: none; pointer-events: none; }
+.is-between .foot p { width: calc(var(--room) * var(--u) - 190px); min-height: 54px; margin: 0 0 0 calc(68px + 190px); padding-top: calc(27px - .775em); pointer-events: auto; }
+:has(> .near.is-right) + .is-between .foot p { margin-left: auto; }
+:has(> .onto-light) + .end.is-between { --ink: var(--deep); --soft: var(--deep); }
+
+/* ---------- small windows */
+@media (max-aspect-ratio: 3 / 2) { .lamp { --cx: 1460; } }
+/* a window that is nearly square has less room beside her */
+@media (max-aspect-ratio: 5 / 4) {
+  .lamp { --cx: 1390; }
+  .newest h2 { font-size: max(1.125rem, calc(var(--big2) * var(--f))); }
+  .is-loose2 :lang(zh) { word-break: normal; }
+}
+/* the names of the moons are as large as ever, and what they belong to is not */
+@media (max-width: 1100px) { .near-by .moon b { display: none; } }
+/* there is no room to the right of the beam */
+@media (max-aspect-ratio: 3 / 2), (max-width: 1000px) { .newest ol { display: none; } }
+/* the large drawings keep the field of 1600 there, or their words would be too large for them */
+@media (max-width: 1000px) { .lamp, .opening, .near, .end.is-between { --u: calc(var(--win) / 1600); } }
+/* the last words before the next text stand one below the other, and the sky has the colour of its cover a little earlier */
+@media (max-width: 1000px), (max-aspect-ratio: 1 / 1) {
+  .near.goes-on { --join: calc(400 * var(--u) + 214px); padding-bottom: calc(40 * var(--u) + 84px); }
+  :has(+ .end.is-between) > .near { background: linear-gradient(var(--onto)) top / 100% calc(100% - 90px) no-repeat, var(--next); }
+  .end.is-between { padding-bottom: calc(40 * var(--u)); }
+  .is-between .foot p { width: calc(var(--room) * var(--u)); min-height: 74px; margin-left: 68px; padding-top: 14px; }
+}
+@media (max-height: 560px) { .is-new .when { display: none; } }
+
+/* ---------- windows that are taller than they are wide: the words stand above or below the drawing. The field is 960
+   wide in them, and the evening has places of its own on it (see drawn() in site/js/jupiter.js) */
+@media (max-aspect-ratio: 1 / 1) {
+  .lamp, .opening, .near, .end.is-between { --u: calc(var(--win) / 960); }
+  .lamp { --f: max(calc(var(--win) / 1600), calc(64svh / 860)); --cx: 1280; height: auto; padding: calc(786 * var(--f)) var(--edge) calc(60 * var(--u)); }
+  .word { --k: calc((var(--win) - 2 * var(--edge)) / 48); position: relative; left: auto; top: auto; }
+  .word .is-beam { display: inline; }
+  .is-new, .newest ol { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; }
+  .is-new { margin-top: calc(56 * var(--u)); }
+  .is-new::before { content: none; }
+  .is-new .when { display: flex; font-size: clamp(1.0625rem, calc(24 * var(--u)), 1.6rem); }
+  .newest h2 { font-size: clamp(2.5rem, calc(84 * var(--u)), 5rem); }
+  .newest ol { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; margin-top: calc(56 * var(--u)); }
+  .newest ol::before { content: none; }
+
+  /* Jupiter keeps its distance from the lower edge, and the title stays above it */
+  .opening { min-height: 86svh; padding: calc(74px + 34 * var(--u)) var(--edge) calc((2 * var(--lift) - 60) * var(--u)); --lift: 440; }
+  .evening { --one: var(--u); --R: var(--r2); left: calc(var(--cx2) * var(--u)); }
+  .opening .evening { --gone: 20%; --whole: 60%; top: auto; bottom: calc(var(--lift) * var(--u)); }
+  .evening .moon { --D: var(--d2); width: calc(1.25 * var(--big) * var(--one)); }
+  .is-aurora > .sky { --down: linear-gradient(transparent 8%, #0005 46%, #000 64%, #0004 84%); -webkit-mask-image: var(--down); mask-image: var(--down); }
+  .titles, .opening .titles { margin-left: 0; width: auto; }
+  .opening .crumbs, .opening.is-right .crumbs { width: auto; max-width: none; }
+  .titles h1 { font-size: calc(var(--big2) * var(--u)); overflow-wrap: anywhere; }
+  .opening .trunk { display: none; }
+
+  /* one above the other, each with its picture below its title. The second one stands in the night */
+  .near { padding-top: calc(90px + 60 * var(--u)); padding-bottom: calc(100 * var(--u)); }
+  .near:not(.goes-on):has(a + a) { background: radial-gradient(ellipse 62% 30% at -6% 62%, #fff2, #fff0), linear-gradient(#13182200 30%, #131822b0 54%, #131822e0 72%, #131822), linear-gradient(var(--fall)); }
+  /* the stars come out below the last Jupiter, or one would see them through it */
+  .near .stars { --out: linear-gradient(to top, #000 calc(116 * var(--u) + 38px), transparent calc(116 * var(--u) + 72px)); -webkit-mask-image: var(--out); mask-image: var(--out); }
+  .near nav, .near.is-alone nav { display: grid; grid-template: none / 1fr; row-gap: calc(70 * var(--u)); margin-left: 0; }
+  .near nav a, .near.is-alone nav a { display: block; min-height: 0; }
+  .near:not(.goes-on) nav a + a { color: #fff; }
+  .near .titles { max-width: none; }
+  .near .titles b { font-size: clamp(2rem, calc(76 * var(--u)), 5rem); max-width: 11em; }
+  .near .near-by, .near.is-alone .near-by { --one: calc((var(--win) - 2 * var(--edge)) / 690); --place: var(--at2); --R: var(--r2); --line: 52%; position: relative; inset: auto; height: calc((2 * var(--r2) + 90) * var(--one)); }
+  .near.goes-on { --join: calc(260 * var(--u) + 400px); }
+  .goes-on > :is(nav, p), .goes-on.is-right > :is(nav, p), .is-between .foot p, :has(> .near.is-right) + .is-between .foot p { width: auto; margin-left: 0; }
+  .near-by .moon { --D: var(--d2); width: calc(1.3 * var(--big) * var(--one)); }
+  .near-by .moon b { display: none; }
+  .near .marks:has(+ .marks) { display: none; }
+  .near .marks + .marks { display: block; }
+}
+@media (max-width: 1279px) {
+  /* what stands in the margin of a wide window comes after the first paragraph */
+  .is-post .story > section:first-child:has(.is-cover) { display: flex; flex-direction: column; }
+  .is-post .story > section:first-child > * { order: 2; }
+  .is-post .story > section:first-child > p:first-of-type { order: 0; }
+  .is-post .is-cover { order: 1 !important; margin: 14px 0 44px; width: 100%; max-width: 620px; }
+}
+@media (max-width: 1000px) {
+  .is-post .toc::before { background: linear-gradient(var(--ink), var(--ink) calc(100% - 200px), transparent calc(100% - 40px)); }
+  .is-post .toc .done { max-height: calc(100% - 64px); }
+}
+
+/* ---------- phones */
+@media (max-width: 699px) {
+  .lamp { --f: calc(60svh / 860); --cx: 1220; padding-top: calc(640 * var(--f)); }
+  .word .title { display: none; }
+  .word .title.is-tall { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw2)); display: block; width: auto; height: calc(var(--th2) * var(--k)); fill: #ffe3ae; }
+  .word .is-tall path { fill: inherit; }
+  .newest ol { grid-template-columns: 1fr; }
+
+  /* the light goes down beside the words */
+  .is-post .done::after { width: 52px; height: 52px; }
+  .is-post pre { padding-inline: 20px; }
+  .is-post .code figcaption { padding-left: 20px; }
+  .is-post .code, .is-post .box { margin-inline: -16px 0; }
+  .is-post pre code { font-size: .9375rem; }
+}
+
+/* ---------- without colours: the words alone */
+@media print, (forced-colors: active) {
+  .sky, .stars, .evening, .stage, .front, .distant, .near-by, .almanac, .lamp .frame, .entry::after { display: none; }
+  /* and without its picture the evening of today has nothing to drag, and needs no window of its own */
+  .tonight p i { display: none; }
+  .flight { margin-top: 0; }
+  .says { padding-top: 40px; }
+  .tonight, .tonight .scene { height: auto; padding: 0 0 40px; background: none !important; }
+  .tonight .titles { position: static; margin: 0 var(--edge) 0 calc(var(--edge) + 68px); opacity: 1; }
+  .word path, .word .title.is-tall, .year .title { fill: currentColor; }
+  .word .is-beam { display: inline; }
+  .word, .year .title, .tonight .title { filter: none; }
+}
+@media print {
+  .lamp, .evenings, .opening, .read { min-height: 0; height: auto; padding: 0 0 24px; margin: 0; background: none; color: var(--ink); }
+  /* the colours of a page stand on its first element, and only this is stronger than they are */
+  :root { --ground: #fff !important; --paper: #fff !important; --ink: #1a2230 !important; --soft: #444d60 !important; --words: #1a2230 !important; }
+  .flight { background: none; }
+  .says::before, .year::before, .entry::before, .entry h2::before, .entry h2::after, .onward::before, .opening::before, .opening::after, .is-post::before, .is-post::after { content: none; }
+  .newest, .says nav, .tonight, .near, .is-post .toc, .trunk, .code button { display: none; }
+  /* of the end only the credits stay (base.css), and they turn to black on white too. The list is printed without the painting, so it needs none */
+  .end { --to: #fff !important; --ink: #1a2230 !important; --soft: #444d60 !important; padding-inline: 0; }
+  main:has(.lamp) ~ .end { display: none !important; }
+  .onward { margin-top: 0; }
+  .word { position: static; --k: 7px; }
+  .says { padding: 0 0 20px; }
+  .entry { padding: 0 0 22px; }
+  .entry :is(h2, .when, .sum) { max-width: none; }
+  .titles { margin-left: 0; }
+  .read { display: block; }
+  .is-post .story { width: auto; }
+  .is-post hr { break-inside: avoid; }
+}
+
+/* ---------- motion. Without it everything stands in its place */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* the moons come out from behind Jupiter, and Jupiter rises */
+  @keyframes part { from { transform: translateX(calc(-.86 * var(--D) * var(--one))); opacity: 0; } }
+  @keyframes rises { from { transform: translateY(calc(70 * var(--one))) scale(.96); } }
+  main > .opening .moon { animation: part 1.5s .1s var(--ease) both; }
+  main > .opening :is(.globe, .air) { animation: rises 1.5s var(--ease) both; }
+  /* her breath drifts on, and a light runs up the beam */
+  @keyframes drift { from { transform: translate(calc(-14 * var(--f)), calc(16 * var(--f))) scale(.94); opacity: .7; } to { transform: translate(calc(16 * var(--f)), calc(-18 * var(--f))) scale(1.06); } }
+  @keyframes runs { 0%, 40% { transform: translateY(0); opacity: 0; } 46% { opacity: 1; } 86% { opacity: .8; } 100% { transform: translateY(calc(-820 * var(--f))); opacity: 0; } }
+  .is-live .breath { animation: drift 9s ease-in-out infinite alternate; }
+  .beam::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(150 * var(--f)); background: linear-gradient(transparent, #fff 50%, transparent); opacity: 0; }
+  .is-live .beam::after { animation: runs 7s ease-in infinite; }
+  .lamp:not(.is-live) .star { animation: none; }
+  @supports (animation-timeline: view()) {
+    /* the Jupiter of a text that follows comes up behind the last words of the one before it, and it is in its place before its cover fills the window */
+    @keyframes climbs { from { translate: 0 calc(-1 * var(--climb)); } }
+    .onward .opening { --climb: 74vh; view-timeline: --cover block 0px -560px; }
+    .onward .evening { animation: climbs cubic-bezier(.4, .5, .7, 1) both; animation-timeline: --cover; animation-range: entry 0% contain 74%; }
+    /* before that its moons would come up behind the title */
+    .onward .opening .moon { animation: part linear both; animation-timeline: --cover; animation-range: contain 44% contain 92%; }
+    /* the ways are drawn as far as the middle of the window */
+    .almanac .days { view-timeline: --days block 0px; }
+    @keyframes read { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+    .gone { animation: read linear both; animation-timeline: --days; animation-range: cover 50vh cover calc(100% - 50vh); }
+    .near nav { view-timeline: --near block 0px; }
+    .near .globe { animation: rises linear both; animation-timeline: --near; animation-range: entry 20% cover 50%; }
+  }
+}

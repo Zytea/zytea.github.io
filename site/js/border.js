@@ -16,7 +16,7 @@
               (Parker 1961, ApJ 134, 20), with its nose in the right direction and about as large as Voyager 1 and 2
               have found it. Its real shape is still disputed. The two clouds of comets, which nobody has ever seen:
               the inner one as the pull of the Milky Way bends it, see Nesvorný et al. 2025 (arXiv 2502.11252). And
-              the single stars of the clusters: half of them within 14 light years
+              the single stars of the clusters: half of them within 14 light-years
 
    In this order: the lists of the first way and of the second, places and orbits, tools for drawing, what the first
    way is made of, and the two pictures */
@@ -24,6 +24,7 @@ import { PI, RAD as D, TAU, chance, clamp, mix, smooth } from './draw.js';
 import { aside, lengthOf } from './deep.js';
 import { figures } from './near.js';
 import { planets } from './sky.js';
+import { TINTS, here as marked, rgb, shades } from './star.js';
 
 // ---------- the lists of the first way
 /* Worlds behind Neptune. Add one by adding a line:
@@ -106,7 +107,7 @@ const TIDE = 6200;
 
 // ---------- the lists of the second way
 /* Bright stars that belong to no figure of near.js. Add one by adding a line:
-     Han name | name | right ascension and declination in degrees, light years, how bright it looks, its class, and
+     Han name | name | right ascension and declination in degrees, light-years, how bright it looks, its class, and
        its motion: to the east and to the north in thousandths of an arc second a year, and away from us in km a
        second | one true thing, or nothing: then it tells how old its light is
    Distances from Hipparcos (2007), the rest from the Bright Star Catalogue, both at heasarc.gsfc.nasa.gov */
@@ -134,7 +135,7 @@ const STARS = [
   '常陈一|Cor Caroli|194 38.3 115 2.9 A -234 56 -3|The heart of King Charles',
   '蒭藁增二|Mira|34.8 -3 299 3 M -8 -237 64|It goes out and comes back, once in eleven months'
 ];
-/* All other stars that look brighter than magnitude 4 and are 15 to 700 light years away, the nearest first. The same
+/* All other stars that look brighter than magnitude 4 and are 15 to 700 light-years away, the nearest first. The same
    numbers from the same places; ... */
 const MORE = `
   12.3 57.8 19 3.4 F 1100 -529 9; 302.2 -66.2 20 3.6 G 1207 -1131 -22; 6.4 -77.3 24 2.8 G 2215 324 23;
@@ -229,6 +230,11 @@ const MORE = `
   261.3 -55.5 646 2.9 K -8 -25 0; 154.3 -61.3 658 3.4 K -24 5 8; 102.5 -32.5 659 4 B -7 4 14;
   69.1 -3.4 675 3.9 B 2 -5 15; 322.2 70.6 685 3.2 B 10 7 -8; 345.5 42.3 687 3.6 B 23 -6 -14;
   97.2 -7.0 691 3.8 B -3 -22 17`;
+// both lists by their places in the sky, for the picture of Orion (tools/sky.mjs)
+export const loose = [...STARS.map(row => row.split('|')[2]), ...MORE.split(';')].map(text => {
+  const [ra, dec, , mag, type] = text.trim().split(' ');
+  return { ra: +ra, dec: +dec, mag: +mag, type };
+});
 /* The stars of the figures stand in near.js. Here is what it does not know, in the same order: the class of each and
    its motion. A figure is left out when it is missing here or has more stars there, or fewer */
 const MOVES = {
@@ -307,7 +313,7 @@ const KIN = [
   '大熊座移动星群|Ursa Major Group|Merak,Phecda,Megrez,Alioth,Mizar|Five stars of the Big Dipper, born together',
   '天蝎-半人马星协|Scorpius-Centaurus|Acrux,Mimosa,Hadar,Dschubba,Acrab|Their big sisters blew up and swept our bubble clean'
 ];
-/* Star clusters: Han name | name | right ascension, declination, light years, how many stars are known, and their
+/* Star clusters: Han name | name | right ascension, declination, light-years, how many stars are known, and their
    motion as above | one true thing. Without a Han name they wait for the pointer. Distances and numbers: Gaia
    Collaboration, Babusiaux et al. 2018 (arXiv 1804.09378). Motions: Kharchenko et al. 2013 (arXiv 1308.5822), of the
    Hyades from their bright stars above */
@@ -321,7 +327,7 @@ const CLUSTERS = [
   '|IC 2391|130.1 -53 495 254 -24 23 15|Only 50 million years old',
   '|NGC 2451A|115.3 -38.5 631 311 -22 15 23|Not older than 60 million years'
 ];
-/* Stars with famous planets: Han name | name | right ascension, declination, light years | one true thing. From the
+/* Stars with famous planets: Han name | name | right ascension, declination, light-years | one true thing. From the
    NASA Exoplanet Archive, December 2026 */
 const FAR_WORLDS = [
   '|TRAPPIST-1|346.63 -5.04 40.7|Seven planets, all about as large as ours',
@@ -335,7 +341,7 @@ const FAR_WORLDS = [
   '|HR 8799|346.87 21.13 134.5|Four planets, and all four have been photographed'
 ];
 /* The bubble in which the Sun and all these stars live is nearly empty. Its wall can be seen where clouds of dust
-   stand on it: galactic longitude and latitude, light years; ... Of clouds that touch each other one is enough. From
+   stand on it: galactic longitude and latitude, light-years; ... Of clouds that touch each other one is enough. From
    Zucker et al. 2020 (arXiv 2001.00591) and Schlafly et al. 2014 (arXiv 1403.3393) */
 const WALL = `
   .8 -20 505; .8 23 505; 2 36 360; 3 22 585; 4 18 490; 6 20 435; 8 22 355; 8 22 495; 10 -28 425; 11 36 305;
@@ -411,28 +417,12 @@ function orbitOf([e, q, tilt, node, peri, when]) {
 }
 
 // ---------- tools for drawing
-const GOLD = [255, 214, 150], SKY = [178, 208, 255], MIST = [170, 184, 240];
-// how a star looks. Hot ones are blue, cool ones are red
-const TINTS = {
-  O: [170, 198, 255],
-  B: [182, 207, 255],
-  A: [216, 228, 255],
-  F: [246, 246, 255],
-  G: [255, 241, 212],
-  K: [255, 210, 158],
-  M: [255, 176, 128]
-};
-// one colour in 33 strengths, so that no new colour has to be made for every dot
-const tones = colour => {
-  const c = typeof colour === 'string' ? [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16)) : colour,
-    all = Array.from({ length: 33 }, (_, i) => [...c, i / 32]);
-  return t => all[Math.round(clamp(t, 0, 1) * 32)];
-};
+const GOLD = [236, 208, 160], SKY = [180, 198, 224], MIST = [162, 170, 198];
 const apart = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);          // on the screen
 const between = (p, q, t) => [mix(p[0], q[0], t), mix(p[1], q[1], t), mix(p[2], q[2], t)];
 const round = (count, place) => Array.from({ length: count + 1 }, (_, i) => place(i / count * TAU));
 
-/* All that the parts of a picture need. Places are counted in units of so many light years.
+/* All that the parts of a picture need. Places are counted in units of so many light-years.
      o, R, px         the middle, the radius of the ring of the page, and how many px one unit is
      k                how large dots and signs are
      wide             so much room does a name need
@@ -558,7 +548,11 @@ function look(c, v, one) {
       if (seat && more) {
         const [x, y, part] = seat, left = x - l * part, [X, Y] = mouse || [-99, -99];
         if (Math.abs(Y - y) > 9 || X < left || X > left + l) more = '';
-        else ({ more, seat = seat } = tell({ han, name, more }, p, left, l, y, part));
+        else {
+          v.tell?.(name, [more]);
+          if (v.short) more = '';
+          else ({ more, seat = seat } = tell({ han, name, more }, p, left, l, y, part));
+        }
       }
       names.push({ rank: first ? touch(p) - 1 : rank, han, name, more, x: p[0], y: p[1], seat });
     },
@@ -704,7 +698,7 @@ function ballOf() {
 
 // ---------- the first way
 function outwards({ colours, galactic }) {
-  const [ink, sky, us, gold] = [colours.ink, SKY, colours.red, GOLD].map(tones), any = chance(5);
+  const [ink, sky, us, gold] = [colours.ink, SKY, colours.ours, GOLD].map(shades), OURS = rgb(colours.ours), any = chance(5);
   const bodies = [[WORLDS, sky], [COMETS, gold]].flatMap(([list, tone]) => list.map(row => {
     const [han, name, e, q, tilt, node, peri, when, more] = row.replace('*', '').split('|');
     const orbit = orbitOf([e, q, tilt, node, peri, when].map(Number));
@@ -860,11 +854,8 @@ function outwards({ colours, galactic }) {
       if (open < .02) continue;
       const way = [...p.way.map(at), q];                             // where it has been
       thread(way, 1.1, us, i => open * mix(.3, 1, i / (way.length - 1)));
-      const [x, y] = q, l = 7.5 * k, t = open * quiet(q);            // a small star with four points
-      pen(q).glow(x, y, 14 * k, us(.6 * t));
-      for (const [a, b] of [[l, 0], [0, l]]) {
-        pen(q).ribbon([[x - a, y - b], q, [x + a, y + b]], i => i === 1 ? 3.6 * k : .3, us(t));
-      }
+      const [x, y] = q, l = 7.5 * k, t = open * quiet(q);
+      pen(q).light(x, y, 2.4 * l, us(t));
       if (S < (it ? .1 : .17)) continue;
       // its name stands on the far side of it, or above or below, or if need be beside the way that it has come, but
       // never next to the star of another one, or it would seem to belong to that. It stays as long as it can
@@ -894,8 +885,9 @@ function outwards({ colours, galactic }) {
   function sun({ c, v, o, k, say }) {                                // at first it is golden, at last it is one of us
     const open = smooth(.16, .42, v.z);
     if (open < .02) return;
-    c.back.glow(o[0], o[1], 60 * k, gold(.5 * open));
-    c.front.dot(o[0], o[1], 4.6 * k, us(open));
+    c.back.glow(o[0], o[1], 60 * k, gold(.6 * open));
+    c.front.light(o[0], o[1], 20 * k, gold(open));
+    marked(c.front, o[0], o[1], 6.4 * k, open, OURS);
     if (v.z > .44 && v.z < .78) say(0, { han: '太阳', name: 'Sun', more: 'We live here' }, o);
   }
 
@@ -904,7 +896,7 @@ function outwards({ colours, galactic }) {
       const whole = smooth(.012, .08, v.z), alpha = c.back.alpha;    // nothing of it while the planets fill the ring
       if (whole < .02) return;
       turnTo(v.ms);
-      const g = look(c, v, 1 / 63241.077);                           // an AU in light years
+      const g = look(c, v, 1 / 63241.077);                           // an AU in light-years
       c.back.alpha = c.front.alpha = alpha * whole;
       for (const part of [innerCloud, outerCloud, bubble, kuiper, orbits, voyages, sun]) part(g);
       c.back.alpha = c.front.alpha = alpha;
@@ -916,8 +908,8 @@ export const border = { span: [-.1, .96], layer: outwards };
 
 // ---------- the second way
 function around({ colours, equatorial, galactic }) {
-  const [us, blue, mist] = [colours.red, SKY, MIST].map(tones), any = chance(1908);
-  const tint = Object.fromEntries(Object.entries(TINTS).map(([type, colour]) => [type, tones(colour)]));
+  const [us, blue, mist] = [colours.ours, SKY, MIST].map(shades), any = chance(1908);
+  const tint = Object.fromEntries(Object.entries(TINTS).map(([type, colour]) => [type, shades(colour)]));
   /* the way that something has come, against the middle of all the stars around us. d: its direction, 4.74 km a
      second: an AU in a year */
   const ours = OURS.map(a => galactic(...a)).reduce((a, b) => plus(a, b));
@@ -958,7 +950,7 @@ function around({ colours, equatorial, galactic }) {
     const [han, name, text, more] = row.split('|'), [ra, dec, ly, count, ...moves] = numbers(text);
     const d = equatorial(ra, dec), p = times(d, ly);
     const all = Array.from({ length: Math.round(Math.sqrt(count) * 1.6) }, () => {
-      const far = 11 * Math.min(4, (any() ** (-2 / 3) - 1) ** -.5);  // half of them are within 14 light years
+      const far = 11 * Math.min(4, (any() ** (-2 / 3) - 1) ** -.5);  // half of them are within 14 light-years
       return { p: plus(p, anywhere(any), far), r: mix(.7, 1.5, any() ** 2), k: mix(.45, 1, any()) };
     });
     return { han, name, more, ly, p, way: wayOf(d, ly, moves), all };
@@ -999,7 +991,7 @@ function around({ colours, equatorial, galactic }) {
     const p = S > .4 && S < 1.4 && [[rim[0], -15], [rim.at(-1), 15]]
       .map(([[x, y], up]) => [x, y + up * (v.type ?? 1), .5])
       .find(([x, y]) => free(x - wide * .75, y) && free(x - wide * .25, y));
-    if (p) say(0, { name: `Our radio has got this far: ${Math.floor(years)} light years` }, p, p);
+    if (p) say(0, { name: `Our radio has got this far: ${Math.floor(years)} light-years` }, p, p);
   }
   function everybody({ c, v, o, k, at, asked, clear, here, near, pen, quiet, say, size }, years) {
     const big = mix(1.55, 1, smooth(1.15, 1.7, v.z)) * k, year = new Date(v.ms).getUTCFullYear();
@@ -1020,12 +1012,12 @@ function around({ colours, equatorial, galactic }) {
         const u = (v.time * .05 + s.beat) % 1;                       // on those with a name runs a small light
         if (s.name) c.back.dot(...between(tip, p, u).slice(0, 2), 1.2 * k, s.tone(ways * bright * Math.sin(u * PI)));
       }
-      if (s.name) c.back.glow(p[0], p[1], s.r * 5.5 * big, s.tone(.5 * f));
+      if (s.name) c.back.glow(p[0], p[1], s.r * 6 * big, s.tone(.6 * f));
       const front = pen(p);
-      front.dot(p[0], p[1], r, s.tone(f * 1.3));
-      if (s.mag < 1.4) for (const [x, y] of [[0, r * 5.5], [r * 4, 0]]) {
-        front.ribbon([[p[0] - x, p[1] - y], p, [p[0] + x, p[1] + y]], 1.3, i => s.tone(i === 1 ? f : 0));
-      }
+      // the brightest of our nights are lights here too, and one after the other they glint
+      const glint = 1 + .4 * Math.max(0, Math.sin(v.time * .5 + s.beat * TAU)) ** 12;
+      if (s.mag < 1.5) front.light(p[0], p[1], (31 - 10 * s.mag) * big * glint, s.tone(f));
+      else front.dot(p[0], p[1], r, s.tone(f * 1.3));
       const told = s.told && S > .32 && S < 1.5 && here(p, -20);
       if (!s.name || !told && !(asked(p) && v.z < 1.72)) continue;   // later the pointer asks for the figures
       const then = year - Math.round(s.ly), old = s.ly < years
@@ -1063,7 +1055,8 @@ function around({ colours, equatorial, galactic }) {
       const S = size(s.ly), t = smooth(.06, .16, S) * smooth(2.4, 1.3, S), p = at(s.p), r = 5.5 * k;
       if (t < .02 || !here(p)) continue;
       const f = t * mix(.6, 1, near(p)) * quiet(p);
-      pen(p).dot(p[0], p[1], 1.6 * k, tint.K(f));
+      pen(p).glow(p[0], p[1], 9 * k, tint.K(.6 * f));
+      pen(p).dot(p[0], p[1], 1.8 * k, tint.K(f));
       pen(p).line(round(14, a => [p[0] + r * Math.cos(a), p[1] + r * Math.sin(a)]), 1, blue(f));
       if (asked(p) || S > .32 && S < 1.4) say(3.2, s, p);
     }

@@ -2,18 +2,19 @@
 step: galaxy
 reach: Light needs 54,000 years from the middle to the ring. The Sun is half way out, in a short arm.
 short: The Milky Way from above, as nobody has ever seen it.
+also: galaxy, spiral arms, Orion Nebula, 旋臂, 猎户座大星云
 ---
-Nobody has ever seen this picture. No camera has left the galaxy, so the map is made from inside: radio telescopes measured how far it is to about 200 nurseries of young stars, and the arms run through them. Most are here as blue dots. The farthest lies beyond the centre, and its distance hangs on an angle no larger than a baseball on the Moon.
+This view is worked out from inside. Radio telescopes measured the way to about 200 nurseries of young stars, and the arms run through them. Most of them are here, as small pink lights. The farthest lies beyond the centre, and its distance rests on an angle as small as a baseball on the Moon.
 
-The many other dots are no single stars, they only show where stars are dense. Where the fine line beside an arm is broken, the arm is only guessed: it goes on with about the same twist. Squares are nurseries and young clusters, crosses are stars that exploded or flared up, thick rings are black holes, and thin ones are clusters of old stars. Point at one, and it says what it is.
+The many other dots are not single stars. They only show where stars are dense. Where the fine line beside an arm is broken, the arm is only guessed: it goes on with about the same twist. The larger pink lights are nurseries and young clusters with a name, orange lights with points are stars that exploded or flared up, dark dots in a ring of light are black holes, and yellow dots are clusters of old stars. Point at one, and it says what it is.
 
-The largest galaxy in the game Stellaris has 1,000 stars. This one has between 100 and 400 billion, and nobody knows it more exactly. The satellite Gaia has mapped about one in a hundred.
+The largest galaxy in the game Stellaris has 1,000 stars. This one has between 100 and 400 billion, and nobody can say more exactly. The satellite Gaia has mapped about one in a hundred.
 
 The arms are less than they seem. As far out as the Sun, an arm is only about a tenth denser than the average, a gap a tenth thinner. Arms shine because the brightest stars are born there and burn out before they can wander off.
 
-The red line is the way of the Sun since the last dinosaurs died, not quite a third of a turn. The next galaxy of this size is two and a half million light years away.
+The red line is the way of the Sun since the last dinosaurs died, not quite a third of a turn. The next galaxy of this size is two and a half million light-years away.
 
-| Place | Light years | Back then |
+| Place | Light-years | Back then |
 |---|--:|---|
 | Orion Nebula | 1,270 | Tang dynasty |
 | The centre | 26,700 | ice age peak |

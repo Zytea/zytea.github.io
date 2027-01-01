@@ -1,10 +1,10 @@
-/* On the way from the Milky Way to the Local Group: all that flies round our galaxy, out to a million light years.
+/* On the way from the Milky Way to the Local Group: all that flies round our galaxy, out to a million light-years.
 
      halo        the globe of old stars, the star clusters far outside the disc, the two great streams and some thin
                  ones, and the small galaxies, each with the path it came along
      orbiters    where all of this stands. The test looks at it
      naming      how names find their seats
-     plus, less, grow, dot, unit, cross, flat, shades, lens, framed    small tools
+     plus, less, grow, dot, unit, cross, flat, lens, framed            small tools
    shore.js uses these tools too.
 
    Measured   The stream of the Sagittarius Dwarf: Ramos et al. 2020, and its far half from the old stars that
@@ -16,15 +16,16 @@
               road that the Small Cloud came, as the stars do that were found in it (Chandra et al. 2023). The paths
               of the small galaxies: where they were in the last 150 million years, if only our galaxy pulls at them
 
-   Places are counted in thousands of light years from the Sun, along the axes of the Earth's equator. */
+   Places are counted in thousands of light-years from the Sun, along the axes of the Earth's equator. */
 import { RAD as D, TAU, chance, clamp, mix, smooth } from './draw.js';
+import { shades } from './star.js';
 import { grown } from './steps.js';
 import { globulars } from './galaxy.js';
 import { aside, dwarfs, lengthOf, pointing } from './deep.js';
 
 // ---------- the lists
 /* The Sagittarius Dwarf falls apart: its stars run ahead of it and lag behind it, once and a half round our galaxy.
-   Places along both halves, from the dwarf outwards: right ascension, declination, thousand light years */
+   Places along both halves, from the dwarf outwards: right ascension, declination, thousand light-years */
 const AHEAD = `269 -27 100, 254 -21 122, 243 -16 145, 232 -10 163, 221 -5 171, 211 2 163, 201 8 143, 190 13 120,
   179 19 103, 167 23 86, 154 27 63`;
 const BEHIND = `298 -31 81, 316 -30 76, 334 -27 72, 351 -22 71, 6 -15 75, 21 -8 83, 33 -1 93, 44 6 104, 51 10 114,
@@ -32,7 +33,7 @@ const BEHIND = `298 -31 81, 316 -30 76, 334 -27 72, 351 -22 71, 6 -15 75, 21 -8 
   141 26 258, 150 25 238, 159 23 215, 167 22 196, 175 19 186`;
 
 /* The gas of the two Clouds, in the coordinates that Nidever et al. 2008 laid along it: degrees behind the Large
-   Cloud, degrees beside the middle of the stream, thousand light years. First the veil that trails behind them, then
+   Cloud, degrees beside the middle of the stream, thousand light-years. First the veil that trails behind them, then
    the arm that has run ahead */
 const VEIL = `-9 -5 178, -16 -8 192, -26 -5 201, -38 -2 209, -50 1 221, -62 1 238, -74 -2 262, -86 -5 288, -98 -4 322,
   -110 1 352, -122 5 382, -134 6 408, -146 4 428`;
@@ -47,7 +48,7 @@ const KNOTS = `-34 2 10, -78 -2 9, -29 -6 8, -31 2 7, -53 -2 7, -28 -6 6, -24 -4
 
 /* Thin streams, each the last of a star cluster or of a small galaxy. Their names show when the pointer is at them.
    Add one by adding a line, with a name that nothing else has:
-   Han name | name | places along it: right ascension, declination, thousand light years | one true thing */
+   Han name | name | places along it: right ascension, declination, thousand light-years | one true thing */
 const THREADS = [
   '孤儿星流|Orphan Stream|328 -51 119, 313 -65 91, 245 -76 67, 181 -50 54, 165 -11 59, 156 14 83, 150 30 111, '
   + '145 42 140, 141 51 172|Nobody knows for sure from which galaxy it came',
@@ -67,7 +68,7 @@ const THREADS = [
 ];
 
 /* The star clusters beyond the ring of the Milky Way. galaxy.js knows all the nearer ones. Add one by adding a line:
-   name | longitude and latitude in the Milky Way | thousand light years | ten thousand suns | one true thing
+   name | longitude and latitude in the Milky Way | thousand light-years | ten thousand suns | one true thing
    With a ! before it the name is there while there is room, without it when the pointer is near */
 const FAR_OUT = [
   '!NGC 2419|180.37|25.24|289|78|Once taken for a wanderer between the galaxies',
@@ -121,7 +122,7 @@ const MOVES = `LMC 1910 229 262, SMC 830 -1210 146, Sagittarius Dwarf -2679 -139
 const SIGNS = {
   sand: { han: '人马座星流', name: 'Sagittarius Stream', more: 'A small galaxy that ours is pulling apart', strong: true },
   gas: { han: '麦哲伦流', name: 'Magellanic Stream', more: 'Gas that the two Clouds have lost', strong: true },
-  globe: { han: '银晕', name: 'Galactic Halo', more: 'Old stars all round us, out to a million light years' }
+  globe: { han: '银晕', name: 'Galactic Halo', more: 'Old stars all round us, out to a million light-years' }
 };
 
 // these small galaxies have their names while there is room, on a phone only the first three; the others when the
@@ -142,15 +143,9 @@ const numbers = text => text.split(',').map(p => p.trim().split(/\s+/).map(Numbe
 const row = text => text.split('|');
 const bell = any => Math.sqrt(-2 * Math.log(any() + 1e-9)) * Math.cos(TAU * any());
 
-// one ink in 65 strengths, so that a picture does not have to mix thousands of new ones
-export const shades = (r, g, b) => {
-  const all = Array.from({ length: 65 }, (_, i) => [r, g, b, i / 64]);
-  return k => all[k <= 0 ? 0 : k >= 1 ? 64 : k * 64 + .5 | 0];
-};
-
 /* v.at() makes a new list for every place. With thousands of places we ask it only for the Sun and for one step along
    each axis, and work out all the others from that. This is exact, because the picture has no perspective. Places are
-   counted in units of so many light years */
+   counted in units of so many light-years */
 export function lens(v, size) {
   const o = v.at([0, 0, 0]);
   const [a, b, d] = [[size, 0, 0], [0, size, 0], [0, 0, size]].map(p => less(v.at(p), o));
@@ -258,7 +253,8 @@ export function naming() {
         stood.delete(key);
         if (!asked && (n.quiet || !room)) continue;
         const seats = n.seats || round(n), [most, dear] = n.seats ? [1, 99] : [5, .5];
-        const limit = n.seats || asked ? 50 : 3.4, speaks = n.more && (n.told || asked);
+        const limit = n.seats || asked ? 50 : 3.4, speaks = n.more && (n.told || asked && !v.short);
+        if (asked) v.tell?.(n.name || n.han, [n.more]);
         /* What stands there already keeps a name away, and so do the names that would stand in rows with it: nobody
            could tell whose they are. Only what is asked for may lie over other things, if it must */
         const taken = box => (asked ? hits(full, box, 3, 5, key) * 1.5 : hits(full, box, 3, 1, key) * 99)
@@ -390,7 +386,7 @@ export function orbiters({ equatorial, galactic, CENTRE }) {
     }
     return P;
   };
-  const words = (far, fact) => `${far},000 light years${fact && '. '}${fact}`;
+  const words = (far, fact) => `${far},000 light-years${fact && '. '}${fact}`;
   const companions = dwarfs.filter(g => g.far < 1300).map(g => {
     const at = place([g.ra, g.dec, g.far]);
     return { ...g, at, more: words(g.far, g.fact), path: moves.has(g.name) ? path(g, at) : null };
@@ -410,8 +406,8 @@ export function orbiters({ equatorial, galactic, CENTRE }) {
 
 function layer({ equatorial, galactic, CENTRE }) {
   const any = chance(7), w = orbiters({ equatorial, galactic, CENTRE }), { home, UP } = w;
-  const GOLD = shades(255, 208, 138), PEARL = shades(255, 238, 212), COOL = shades(164, 200, 255);
-  const WHITE = shades(236, 243, 255);
+  const GOLD = shades([236, 206, 154]), PEARL = shades([247, 233, 208]), COOL = shades([172, 190, 218]);
+  const WHITE = shades([238, 242, 247]);
 
   // the two streams, each in two halves
   const half = (K, other, n, up, look) => {
@@ -453,7 +449,7 @@ function layer({ equatorial, galactic, CENTRE }) {
   const paths = w.companions.filter(g => g.path).map(g => flat(g.path));
 
   /* The two Clouds as we see them: a bar, one arm that starts at its end, and a loose disc round both. size: from the
-     middle to the rim, in thousand light years; lie: where the bar points, from north over east; tilt: how far the
+     middle to the rim, in thousand light-years; lie: where the bar points, from north over east; tilt: how far the
      disc leans; thick: how thick it is, in parts of its size */
   const cloud = (name, n, size, lie, tilt, thick) => {
     const g = w.companions.find(g => g.name === name), { out, east, north } = w.facing(g.ra, g.dec);

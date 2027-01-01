@@ -1,21 +1,54 @@
 ---
-title: Whose ship this is
-summary: I take notes, one repo for each course, and leave them where everybody can read them.
-plate: name
-caption: The name on its grid. A brass triangle goes from stroke to stroke, and its sides are always as 3 to 4 to 5.
+title: About
+summary: I take notes in my courses and give them away.
 ---
-Most of what is on board began as a lecture. The notes are made for revision, and they are public. The [repos](/repos/) are the tree of them, and every name on it has a page that says what is inside.
+The rest of this site is what I like.
 
-The rest of the ship is what I like: the music of [Diverse System](https://diverse.jp/), a galaxy to look after in the game Stellaris, and [Astesia](/astesia/), who reads the stars. The galaxy is also why the [sky](/sky/) on this site does not end at the last planet.
+<!-- All words of the page. Its scenes find their words by the headings (tools/about.mjs), so a heading keeps its name; what stands
+     under it is yours. A blank line begins a new paragraph, and most scenes have a place for each of the paragraphs that are there now -->
 
 ## How the name is made
 
-The mark is years older than this site. It is five letters in a line that hardly leaves the paper: the foot of the Z is an arm of the Y, the other arm runs on into the bar of the T, the stem of the T is the back of the E, and the foot of the E runs on into the A.
+<!-- three short ones: the first is large -->
+I drew it years ago: five letters, and the pen hardly leaves the paper.
 
-Here it lies on a grid of 36 by 18. Every slanted stroke in it is the long side of a triangle with the sides 3, 4 and 5, the one that a rope with twelve even knots gives when it is pulled tight. It is always the same triangle; for the Z it is twice as large, and for the foot of the Z it lies down.
+Every slanted stroke is the long side of the same triangle, 3 by 4 by 5, the one that a rope with twelve even knots gives when it is pulled tight.
 
-Three of its lines have open ends: one runs out to the left, one to the right, one down. This site is drawn with them. On the front page they come in from the edges and write the name. Among the repos one of them becomes the trunk of the tree. And on a page like this one, the line that goes down is what takes you from heading to heading.
+Its open ends run on: the right one carries the menu of every page, and the one that goes down is the trunk of this page.
 
-## How to say something
+## An eclipse
 
-There is no form and no letterbox on board. GitHub is the place: [an issue about this site](https://github.com/Zytea/zytea.github.io/issues), or one in the repo that it is about, reaches the right desk.
+Under a tree every spot of light is a picture of the Sun. When the Moon covers part of the Sun, they all turn into crescents.
+
+## Records
+
+I love the music of [Diverse System](https://diverse.jp/). And their covers show how many styles graphic design can have.
+
+So every repo here has a cover of its own, and there is a small music machine.
+
+## Galaxies
+
+As a Stellaris player, I don’t think the solar system is large enough to be called the universe.
+
+So the sky here does not end at the last planet.
+
+## Astesia
+
+Astesia is my favourite character. It is cool how she links people’s imagination of the universe through all of history: Renaissance astrology and space opera, adapted to the 21st century.
+
+## How this is made
+
+<!-- printed on the back of the sleeve, below the list of tracks -->
+Every page is a finished file. Every night at 03:17 (UTC+8) a builder writes them all anew, from texts and from GitHub’s list of my repos. There is no server program, no database and no login.
+
+The paintings of Astesia are by Immeasurable. The cut-outs, the code and most of the words are by Claude, an AI model made by Anthropic. The [credits](/credits/) name everything.
+
+## What your browser keeps
+
+On the front page your browser asks GitHub for the newest list of repos, at most once in fifteen minutes, and keeps it in between. If you give the Atlas your year of birth or a day of your own, both stay on this device.
+
+Until you close the window, it also remembers how far down each page you were, and when it last loaded a page again by itself. GitHub itself [logs the addresses of visitors](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for security.
+
+## Contact
+
+There is no contact form. To reach me, open an issue on GitHub, in this site’s repo or in the one it is about.

@@ -1,0 +1,394 @@
+/* The page about now, from this morning to after hours: tools/now.mjs has the HTML. The first part has four lights, one for each
+   time of the day: --foot is the colour of its snow, --rise what the sky below it turns to. */
+@property --a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --b { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --comes { syntax: "<number>"; inherits: false; initial-value: -2.4; }
+@property --leaves { syntax: "<number>"; inherits: false; initial-value: -2.4; }
+@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #c1c2c7; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #e2e2e4; }
+.is-now { --mist: #e2dedd; --high: 100lvh; }
+.is-now.at-day { --ground: #9db0ca; --foot: #e2e6ed; --rise: #d8dbe3; }
+.is-now.at-dawn { --ground: #a7a6bb; --ink: #24222f; --soft: #4d495b; --foot: #e7dfe2; --rise: #dbcdd0; }
+.is-now.at-dusk { --ground: #4b465b; --foot: #655a70; --rise: #978692; }
+.is-now.at-night { --ground: #141923; --foot: #39445a; --rise: #6c788d; }
+
+/* ---------- the hour: her painting, the digits behind her, and the horizon, on which a light takes one minute to go across */
+.hour, .term { --f: max(calc(var(--win) / 1600), calc(var(--high) / 860)); --tall: calc(860 * var(--f)); --level: calc(650 * var(--f)); }          /* --level: the horizon */
+.hour { position: relative; z-index: 0; height: var(--tall); overflow: clip; background: linear-gradient(var(--ground) 12%, var(--foot) 78%); }
+.hour .far { -webkit-mask-image: linear-gradient(transparent 6%, #000 50%, #000 60%, transparent 77%); mask-image: linear-gradient(transparent 6%, #000 50%, #000 60%, transparent 77%); }
+/* she herself, and the lights on her. --her: her outline, which cuts out everything that lies on her. --sx, --sy: where the star in the corner is, seen from
+   the upper left corner of the painting */
+.her { --sx: calc(var(--stem) - var(--win) / 2 + (800 - var(--x)) * var(--f)); --sy: calc((650 - var(--y)) * var(--f)); isolation: isolate; }
+.her > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.her > i { -webkit-mask: var(--her) 0 0 / 100% 100%; mask: var(--her) 0 0 / 100% 100%; opacity: 0; }
+.shade { background: linear-gradient(222deg, var(--dark, #2c354a) 24%, transparent 62%); mix-blend-mode: multiply; }
+.her > .colours { background: conic-gradient(from 54deg at var(--sx) var(--sy), var(--beams)); mix-blend-mode: overlay;
+  -webkit-mask: var(--her) 0 0 / 100% 100%, radial-gradient(circle at var(--sx) var(--sy), #000 24%, transparent 46%); mask: var(--her) 0 0 / 100% 100%, radial-gradient(circle at var(--sx) var(--sy), #000 24%, transparent 46%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.rim.is-sky { background: linear-gradient(90deg, var(--rim-1, #bcdccf), var(--rim-2, #b4c7e2)); mix-blend-mode: screen; }
+.rim.is-star { background: linear-gradient(90deg, #fff6e6, #e8caa6 60%, transparent 76%); mix-blend-mode: screen; }
+.rim.is-sky { -webkit-mask: var(--from-sky) 0 0 / 100% 100%; mask: var(--from-sky) 0 0 / 100% 100%; }
+.rim.is-star { -webkit-mask: var(--from-star) 0 0 / 100% 100%; mask: var(--from-star) 0 0 / 100% 100%; }
+.at-night .shade { opacity: .8; }
+.at-night .colours { opacity: .2; }
+.at-night .rim { opacity: 1; }
+.at-dusk { --dark: #54465f; --rim-1: #ecd3dd; --rim-2: #d3cbe4; }
+.at-dusk .shade { opacity: .6; }
+.at-dusk .colours { opacity: .16; }
+.at-dusk .rim { opacity: .95; }
+.at-dawn { --dark: #857b9a; --rim-1: #fbecf0; --rim-2: #eae3f5; }
+.at-dawn .shade { opacity: .4; }
+.at-dawn .colours { opacity: .12; }
+.at-dawn .rim { opacity: .85; }
+.at-day { --rim-1: #fff; --rim-2: #fff; }
+.at-day .colours { opacity: .1; }
+.at-day .rim { opacity: .6; }
+/* the snow in front */
+.bank { --high: calc(180 * var(--f)); --size: 100% 100%; --at: 0 0; position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--high);
+  /* light and shade of the picture on the colour of the hour. --veil: how much of them gives way again, for on white snow they are strong */
+  background: linear-gradient(color-mix(in srgb, var(--foot) var(--veil, 0%), transparent) 0 0), var(--drift) var(--at) / var(--size) no-repeat, var(--foot); background-blend-mode: normal, hard-light;
+  -webkit-mask: var(--drift) var(--at) / var(--size) no-repeat; mask: var(--drift) var(--at) / var(--size) no-repeat; }
+.at-day, .at-dawn { --veil: 50%; }
+.at-dusk { --veil: 20%; }
+.bank.is-tall { display: none; }
+.aurora { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+html:not(.at-night) .aurora { display: none; }
+.at-day .hour .view { filter: url(#day); }
+.at-dawn .hour .view { filter: url(#dawn); }
+.at-dusk .hour .view { filter: saturate(.62) url(#dusk); }
+.at-night .hour .view { filter: saturate(.6) url(#night); }
+.hour .her.view { filter: none; }
+.at-day .near { filter: url(#day); }
+.at-dawn .near { filter: url(#dawn); }
+.at-dusk .near { filter: url(#dusk-her); }
+.at-night .near { filter: url(#night-her); }
+html:not(.at-night) .stars { display: none; }
+/* the digits stand on both sides of her head, as large as there is room for them */
+.pair { position: absolute; top: calc(178 * var(--f)); fill: #fff; overflow: visible; }
+.pair.is-hours { right: calc(50% + 116 * var(--f)); width: min(calc(580 * var(--f)), calc(50% - 116 * var(--f) - var(--stem) - 12px)); }
+.pair.is-minutes { left: calc(50% + 168 * var(--f)); width: min(calc(580 * var(--f)), calc(50% - 168 * var(--f) - var(--edge) + 12px)); }
+.second { position: absolute; left: 0; right: 0; top: var(--level); height: 2px; background: linear-gradient(90deg, #fff, #fffc); }
+.second::after { content: ""; position: absolute; left: 0; top: 1px; width: 110px; height: 110px; margin: -55px; background: url(light.svg) center / contain; }
+.says, .day { position: absolute; top: calc(424 * var(--f)); }
+.says { left: calc(var(--stem) + 34px); width: calc(400 * var(--f)); font-size: clamp(1.25rem, calc(27 * var(--f)), 2.6rem); line-height: 1.34; font-weight: 500; letter-spacing: -.012em; text-wrap: balance; }
+.says a, .day a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; transition: text-decoration-color .2s; }
+.says a:hover, .day a:hover { text-decoration-thickness: 3px; }
+.day { left: calc(50% + 352 * var(--f)); right: var(--edge); font-size: clamp(1rem, calc(18 * var(--f)), 1.7rem); line-height: 1.5; font-weight: 500; }
+.day p { margin-bottom: .35em; }
+.at-night :is(.says, .day) { text-shadow: 0 0 4px #141923, 0 0 16px #141923, 0 0 34px #141923; }
+.at-dusk :is(.says, .day) { text-shadow: 0 0 5px #43394f80, 0 0 18px #43394f99; }
+
+/* ---------- the courses. The stem of the signature comes down through the morning, and where it meets the horizon its light breaks into
+   beams: that is the upper edge of .fan, --ox from the left. They are pale, --q above and --r below, and the colour of the course is only
+   a line in each, which ends with a spark at its number, until somebody points at one. The fan opens as far down as --fall. A beam lies between the angles
+   --a and --b, counted from level on, and where its words stand it is --far of the way down */
+.term { --ox: var(--stem); --up: calc(var(--tall) - var(--level) - 1px); --fall: calc(var(--up) + 780 * var(--u)); --burst: calc(400 * var(--u)); position: relative; z-index: 1; height: calc(850 * var(--u)); background: linear-gradient(var(--foot), var(--rise) 50%, var(--mist) 86%, transparent); }
+.term .trunk { top: calc(var(--below) - var(--tall)); bottom: auto; height: calc(var(--tall) - var(--below) - var(--up)); }
+.term .source { left: var(--ox); top: calc(-1 * var(--up)); }
+.term .head { position: absolute; z-index: 2; right: var(--edge); top: calc(24 * var(--u)); width: calc(760 * var(--u)); text-align: right; }
+.term .title { --k: calc(760 * var(--u) / var(--tw)); margin-left: auto; }
+.term .head p { margin: calc(28 * var(--u)) 0 0 auto; max-width: 25em; font-size: clamp(1.125rem, calc(22 * var(--u)), 1.8rem); line-height: 1.4; font-weight: 500; text-wrap: balance; }
+.fan { position: absolute; inset: calc(-1 * var(--up)) 0 0; -webkit-mask-image: linear-gradient(#000 86%, transparent 99%); mask-image: linear-gradient(#000 86%, transparent 99%); }
+.fan li { --from: calc(-10 * var(--u)); --wide: calc((var(--win) + 90 * var(--u)) / var(--n));
+  --xa: calc(var(--from) + var(--i) * var(--wide)); --xb: calc(var(--xa) + var(--wide));
+  --a: atan2(var(--fall), calc(var(--xb) - var(--ox))); --b: atan2(var(--fall), calc(var(--xa) - var(--ox)));
+  --far: .82; --own: calc(.68 * var(--wide)); --x0: max(calc(30 * var(--u)), calc(var(--ox) + ((var(--xa) + var(--xb)) / 2 - var(--ox)) * var(--far) - var(--own) / 2)); --y0: calc((var(--far) - .06) * var(--fall)); }
+.fan a::before, .fan a::after { content: ""; position: absolute; inset: 0; }
+.fan { pointer-events: none; }                                                       /* it reaches up over the words above it */
+.fan a { pointer-events: auto; }
+.fan a::before { pointer-events: none; }                                            /* a mask does not keep the mouse out, only the cut of ::after does */
+.fan a::before, .fan a::after { background: repeating-conic-gradient(from 90deg at var(--ox) 0, #fff0 0, #ffffff3d .5deg, #fff0 1.1deg, #fff0 2.3deg), radial-gradient(circle at var(--ox) 0, #fff calc(.05 * var(--fall)), var(--q) calc(.5 * var(--fall)), var(--r) calc(1.5 * var(--fall)));
+  -webkit-mask-image: conic-gradient(from 90deg at var(--ox) 0, transparent calc(var(--a) - .8deg), #000 calc(var(--a) + 1.4deg), #000 calc(var(--b) - 1.4deg), transparent calc(var(--b) + .8deg));
+  mask-image: conic-gradient(from 90deg at var(--ox) 0, transparent calc(var(--a) - .8deg), #000 calc(var(--a) + 1.4deg), #000 calc(var(--b) - 1.4deg), transparent calc(var(--b) + .8deg)); }
+.fan a::after { --q: var(--c); --r: var(--d); clip-path: polygon(var(--ox) 0, var(--xb) var(--fall), var(--xa) var(--fall)); opacity: 0; transition: opacity .45s; }
+.fan a:is(:hover, :focus-visible)::after { opacity: 1; }
+/* the spark is at --xm, --reach, where its number begins, and --m is the angle to it */
+.fan li { --xm: calc(var(--x0) + .09 * var(--wide) + max(0px, var(--s) * 24 * var(--u)) - var(--s) * 48 * var(--u)); --reach: calc(var(--y0) - 9 * var(--u)); }
+.fan li::after { content: ""; position: absolute; z-index: 1; left: calc(var(--xm) - 25 * var(--u)); top: calc(var(--reach) - 25 * var(--u)); width: calc(50 * var(--u)); height: calc(50 * var(--u)); background: var(--c); -webkit-mask: url(light-bare.svg) center / contain no-repeat; mask: url(light-bare.svg) center / contain no-repeat; pointer-events: none; }
+.fan li::before { --m: atan2(var(--reach), calc(var(--xm) - var(--ox))); content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--reach); pointer-events: none; background: conic-gradient(from 90deg at var(--ox) 0, #0000 calc(var(--m) - .13deg), var(--c) calc(var(--m) - .06deg) calc(var(--m) + .06deg), #0000 calc(var(--m) + .13deg)); -webkit-mask-image: radial-gradient(circle at var(--ox) 0, #0000 calc(.16 * var(--fall)), #000 calc(.6 * var(--fall))); mask-image: radial-gradient(circle at var(--ox) 0, #0000 calc(.16 * var(--fall)), #000 calc(.6 * var(--fall))); }
+/* the words lean with their beam: --s is its slope */
+.what { position: absolute; z-index: 1; left: var(--x0); top: var(--y0); width: var(--own); color: #1a2230; pointer-events: none; transition: translate .4s var(--ease), color .3s; }
+.what .no { display: block; width: calc(var(--wide) * .6); height: auto; margin: 0 0 calc(13 * var(--u)) max(0px, calc(var(--s) * 24 * var(--u))); translate: calc(var(--s) * -48 * var(--u)) 0; fill: currentColor; transition: fill .3s; overflow: visible; }
+.what b { display: block; font-size: clamp(1rem, min(calc(27 * var(--u)), calc(.118 * var(--wide))), 2.3rem); line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; }
+.what > span { display: block; margin-top: 7px; font-size: 1rem; line-height: 1.35; font-weight: 500; }
+.fan a:is(:hover, :focus-visible) .what { translate: calc(var(--s) * -20 * var(--u)) calc(-20 * var(--u)); color: var(--ink); }
+.fan a:is(:hover, :focus-visible) .no { fill: var(--no); }
+.fan a:is(:hover, :focus-visible) b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* ---------- the rest of the day is one round light, always in the same place of the window: --mx, --my its middle, --R half its width. Every part
+   has a .hold with its own ground, and its .words. First the parts as they lie below each other */
+.later { --R: calc(380 * var(--u)); --mx: calc(50% + 330 * var(--u)); --my: calc(500 * var(--u)); position: relative; margin-top: calc(-150 * var(--u)); }
+.part { position: relative; }
+:where(.part + .part) { margin-top: -2px; }                                      /* where a part begins between two pixels, a line would show */
+.part :is(.at, .wears) { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+.hold { position: absolute; inset: 0; overflow: clip; }
+.ground { position: absolute; inset: 0; }
+.words { position: relative; box-sizing: border-box; }
+
+/* ---------- the afternoon: what one likes, and for each a world in its own greys */
+.liked { --ink: #1a2230; color: var(--ink); }
+.liked .ground { background: linear-gradient(var(--mist), #d3d3d8 40%, #b2b4be); }
+.liked .words { padding: calc(250 * var(--u)) var(--edge) calc(150 * var(--u)); }
+.liked .title { --k: calc(540 * var(--u) / var(--tw)); }
+.liked .words > p { margin-top: calc(26 * var(--u)); max-width: 25em; font-size: clamp(1.125rem, calc(22 * var(--u)), 1.8rem); line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.liked b { display: block; font-size: clamp(1.25rem, calc(34 * var(--u)), 3.4rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 620; }
+.liked b [lang] { letter-spacing: 0; font-weight: 500; }
+.who { display: block; margin-top: .3em; font-style: normal; font-size: clamp(1rem, calc(19 * var(--u)), 1.6rem); line-height: 1.3; font-weight: 500; }
+.who .out { display: inline-block; width: .78em; height: .78em; margin-left: .3em; vertical-align: -.02em; }
+.liked a:is(:hover, :focus-visible) b { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .16em; }
+.sun, .haze-below { display: none; }
+/* a world: --h, how far its picture reaches from its middle, in its own radii; --tint, the filter that gives it its greys and its spark */
+.ball { display: block; position: relative; aspect-ratio: 1; }
+.ball img { display: block; width: 100%; height: 100%; filter: var(--tint); }
+/* they come one below the other, in turns on the right and on the left, and each has its name on its other side. --r: how large a world is, --pitch: from one to the next.
+   The rows are lower than the worlds, so that these reach into each other like the teeth of two wheels. --n: one with a ring or a tower is smaller, or that would reach a name */
+.liked ol { --r: min(calc(.235 * var(--win)), 35svh); --pitch: calc(1.5 * var(--r)); margin-top: calc(.16 * var(--r)); padding-bottom: calc(.4 * var(--r)); }
+.liked li { height: var(--pitch); break-inside: avoid; }
+.liked li > * { position: relative; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+.liked li:nth-child(even) > * { align-items: flex-end; text-align: right; }
+.liked li .ball { --n: calc(var(--h) * min(1, 1.3 / var(--h)) * var(--r)); position: absolute; top: calc(50% - var(--n)); right: calc(1.16 * var(--r) - var(--n) - var(--edge)); width: calc(2 * var(--n)); transition: scale .5s var(--ease); }
+.liked li:nth-child(even) .ball { right: auto; left: calc(1.05 * var(--r) - var(--n) - var(--edge)); }
+.liked li :is(b, .who) { position: relative; z-index: 1; max-width: calc(100% + var(--edge) - 2.16 * var(--r) - 12px); }
+.liked li .who { max-width: calc(100% + var(--edge) - 2.06 * var(--r) - 4px); }
+.liked .row { display: block; }
+/* where there is much room, a name stands close to its world */
+@media (min-width: 1001px) {
+  html:not(.is-laid) .liked li > * { align-items: flex-end; text-align: right; padding-right: calc(2.26 * var(--r) - var(--edge)); }
+  html:not(.is-laid) .liked li:nth-child(even) > * { align-items: flex-start; text-align: left; padding: 0 0 0 calc(2.26 * var(--r) - var(--edge)); }
+  html:not(.is-laid) .liked :is(b, .who) { max-width: none; }
+  html:not(.is-laid) .liked b { font-size: calc(76 * var(--u)); }
+}
+/* where there is little, it stands straight under its own world: beside it, it would seem to belong to the one above */
+@media screen and (max-width: 1000px) {
+  .liked ol { padding-bottom: calc(.4 * var(--r) + 84px); }
+  .liked li > * { height: auto; width: calc(100% + var(--edge) - 2.2 * var(--r)); margin-left: auto; padding-top: calc(.5 * var(--pitch) + var(--r) + 6px); align-items: flex-end; text-align: right; }
+  .liked li:nth-child(even) > * { margin-left: 0; align-items: flex-start; text-align: left; }
+  .liked li .ball { top: calc(.5 * var(--pitch) - var(--n)); }
+  .liked li :is(b, .who) { max-width: 100%; }
+  .liked li .who { white-space: nowrap; }
+}
+.liked li a:is(:hover, :focus-visible) .ball { scale: 1.04; }
+
+/* ---------- sunset: a record as large as the window */
+.repeat { --rec: calc(1010 * var(--u)); --tallest: calc(1080 * var(--u)); color: #fff; }
+.repeat .ground { background: linear-gradient(#b2b4be, #67656a 22%, #2f2c2d 60%, #1c1b1f); }
+.repeat .words { min-height: var(--tallest); padding: calc(150 * var(--u)) var(--edge) calc(150 * var(--u)); }
+.disc { --from: calc(var(--rec) - var(--my)); position: absolute; left: calc(var(--mx) - var(--rec)); top: calc(var(--my) - var(--rec)); width: calc(2 * var(--rec)); height: calc(2 * var(--rec)); border-radius: 50%;
+  -webkit-mask-image: linear-gradient(transparent calc(var(--from) + 20 * var(--u)), #000 calc(var(--from) + 260 * var(--u)), #000 calc(var(--from) + var(--tallest) - 330 * var(--u)), transparent calc(var(--from) + var(--tallest) - 40 * var(--u))); mask-image: linear-gradient(transparent calc(var(--from) + 20 * var(--u)), #000 calc(var(--from) + 260 * var(--u)), #000 calc(var(--from) + var(--tallest) - 330 * var(--u)), transparent calc(var(--from) + var(--tallest) - 40 * var(--u))); }
+.disc > * { position: absolute; inset: 0; border-radius: 50%; }
+.grooves { background: repeating-radial-gradient(circle, #ffffff1c 0, #fff0 calc(3 * var(--u)), #fff0 calc(9 * var(--u)), #00000038 calc(12 * var(--u)), #ffffff1c calc(14 * var(--u))), radial-gradient(circle, #2d2a2a 34%, #1f1e20 64%, #16161a); }
+.gleam { background: conic-gradient(from 20deg, #e9e4de00 0, #e9e4de4d 7%, #e9e4de00 15%, #dfe4ec00 26%, #dfe4ec21 31%, #dfe4ec00 37%, #e9e4de00 50%, #e9e4de4d 57%, #e9e4de00 65%, #dfe4ec00 76%, #dfe4ec21 81%, #dfe4ec00 87%); }
+.lid, .dial { position: absolute; left: calc(var(--mx) - var(--R)); top: calc(var(--my) - var(--R)); width: calc(2 * var(--R)); height: calc(2 * var(--R)); }
+.lid { border-radius: 50%; overflow: clip; }
+.label, .label img { width: 100%; height: 100%; border-radius: 50%; }
+/* the light on the gold stays where it is while the label turns under it */
+.label { position: relative; }
+.label::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -4deg, #f6e7c600, #fbf0d8d0 6%, #f6e7c600 15%, #f6e7c600 43%, #fbf2dcd8 52%, #f6e7c600 61%, #f6e7c600), radial-gradient(circle at 58% 4%, #f4dfb4a0, #dcbb8c50 44%, #c29a6c40 80%); mix-blend-mode: overlay; }
+.repeat h2 { font-size: clamp(1.25rem, calc(26 * var(--u)), 2.2rem); }
+.whose { position: relative; display: block; width: max-content; margin-top: calc(40 * var(--u)); }
+.whose .drawn { display: block; }
+.whose .title { --k: calc(25 * var(--u)); }
+.there { display: flex; align-items: center; min-height: 44px; max-width: calc(var(--win) - 2 * var(--edge)); line-height: 1.35; margin-top: calc(26 * var(--u)); font-weight: 600; font-size: clamp(1.125rem, calc(21 * var(--u)), 1.8rem); }
+.there .last { white-space: nowrap; }
+.there .out { display: inline-block; width: .8em; height: .8em; margin-left: .3em; vertical-align: -.03em; }
+a.whose:hover .there { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.own { position: relative; margin-top: calc(120 * var(--u)); width: calc(430 * var(--u)); font-size: clamp(1.125rem, calc(20 * var(--u)), 1.6rem); line-height: 1.5; }
+.own .go { --on: #1c1b1f; margin-top: 26px; }
+
+/* ---------- evening: a year of moons */
+.moons { --deep: #fbfbfc; --quiet: #d6dae3; color: #fbfbfc; }
+.moons .ground { background: linear-gradient(#1c1b1f, #333a49 34%, #262d3b 70%, #151a24); }
+.moons .hold { overflow: visible; }
+.moons .live { --p-ink: #1d2230; --p-soft: #545b6a; --p-light: #ebe5db; --p-hers: #7b8499; --p-deep: #3f485a; --p-red: #ff5a3c; --p-air: #ebe5db; --p-page: #fbfbfc; position: absolute; left: calc(var(--mx) - var(--R)); top: calc(var(--my) - var(--R)); width: calc(2 * var(--R)); margin: 0; }
+.moons .words { width: calc(630 * var(--u) + var(--edge)); min-height: calc(1000 * var(--u)); padding: calc(150 * var(--u)) 0 calc(170 * var(--u)) var(--edge); font-size: clamp(1.125rem, calc(20 * var(--u)), 1.7rem); line-height: 1.6; }
+.moons .title { --k: calc(14 * var(--u)); }
+.moons .words p { margin-top: 1em; max-width: 30em; }
+.moons h2.drawn + p { margin-top: 1.6em; font-size: 1.12em; font-weight: 500; line-height: 1.45; }
+.moons h2:not(.drawn) { margin-top: 1.6em; font-size: 1.25em; line-height: 1.3; }
+.moons .here { display: none; }
+.moons details { margin-top: 24px; font-size: inherit; line-height: inherit; }
+.moons .sources { font-size: 1rem; line-height: 1.55; }
+
+/* ---------- after hours: a galaxy as on the map of a game */
+.after { --wide: calc(1000 * var(--u)); color: #fff; }
+.after .ground { background: linear-gradient(#151a24, #161c27 32%, #131822 70%); }
+.deep { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
+.galaxy { position: absolute; left: calc(var(--mx) - var(--wide)); top: calc(var(--my) - var(--wide)); width: calc(2 * var(--wide)); height: calc(2 * var(--wide)); transform: perspective(calc(1500 * var(--u))) rotateX(60deg) rotateZ(-24deg); }
+.galaxy img { width: 100%; height: 100%; }
+.realms { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.after .words { display: grid; justify-items: start; align-content: start; gap: calc(20 * var(--u)); min-height: max(900px, 104svh); padding: calc(130 * var(--u)) var(--edge) 0; font-size: clamp(1.25rem, calc(27 * var(--u)), 2.4rem); line-height: 1.35; font-weight: 500; }
+.after .title { --k: calc(620 * var(--u) / var(--tw)); }
+.after .words p:last-of-type { max-width: 16em; }
+.after .go { --on: #161c27; }
+
+/* ---------- laid on each other (LAID in tools/now.mjs): the light stays, and while the words of a part leave, the light becomes that of the next one. --in: how
+   far a part has come, from 0 to 1, --out: how far the next one (now.js sets them); --pass: how long that takes */
+.is-laid .later { --pass: 72vh; --my: calc(50vh + 20px); --R: min(calc(380 * var(--u)), calc(50vh - 56px)); }
+.is-laid .part { pointer-events: none; }
+.is-laid .words > *, .is-laid .moons canvas { pointer-events: auto; }
+.is-laid .part + .part { --in: 0; margin-top: calc(-100vh - var(--pass)); }
+.is-laid .part + .part .words { padding-top: calc(var(--pass) + 16vh); opacity: clamp(0, var(--in) * 3 - 1.2, 1); }
+.is-laid .part + .part .at { top: var(--pass); }
+.is-laid .part + .part .wears { top: calc(var(--pass) * .5); }
+.is-laid .part .words { min-height: 0; padding-bottom: calc(var(--pass) + 54vh); }
+.is-laid .part { display: grid; grid-template-columns: minmax(0, 1fr); }
+.is-laid :is(.hold, .words) { grid-area: 1 / 1; }
+.is-laid .hold { position: sticky; inset: auto; top: 0; height: 100vh; align-self: start; }
+.is-laid .is-away { visibility: hidden; }
+.is-laid .part + .part .ground { opacity: clamp(0, var(--in) * 2 - .5, 1); }
+
+/* one world after the other hangs in the haze, and its sky has its hue. The light of a new day runs over the ball from the side of the star, from --comes: behind its edge
+   there is the next world, before it still the last one (--leaves). The names go round it, and a scale with a mark for each */
+.is-laid .liked .words { width: calc(50% + 330 * var(--u)); padding-top: calc(50vh - 236 * var(--u)); padding-right: 0; padding-bottom: calc(var(--pass) + 50vh + 60px - 125 * var(--u)); }
+.is-laid .liked .hold { transition: --sky-top 1.2s linear, --sky-low 1.2s linear; }
+.is-laid .liked .ground { background: linear-gradient(var(--mist), #fff0) 0 0 / 100% 62vh no-repeat, radial-gradient(130% 120% at 0% 0%, #fffc, #fff0 62%), linear-gradient(var(--sky-top) 10%, var(--sky-low) 92%); background-blend-mode: normal; }
+.is-laid .liked .ground::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--sky-top) 10%, var(--sky-low) 92%); -webkit-mask-image: linear-gradient(120deg, #0003, #000 46%); mask-image: linear-gradient(120deg, #0003, #000 46%); opacity: calc(1 - var(--join, 0)); }
+.is-laid .haze-below { display: block; position: absolute; inset: 66% 0 0; background: linear-gradient(#0000, var(--sky-low)); opacity: .82; }
+.is-laid .sun { display: block; position: absolute; left: calc(var(--mx) - var(--R)); top: calc(var(--my) - var(--R)); width: calc(2 * var(--R)); height: calc(2 * var(--R)); }
+.sun > * { position: absolute; left: 50%; top: 50%; }
+.sun .ball { --r: calc(var(--h) * var(--R)); --edge-in: calc(50% + var(--comes) * var(--R)); --edge-out: calc(50% + var(--leaves) * var(--R)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: calc(-1 * var(--r)) 0 0 calc(-1 * var(--r)); visibility: hidden;
+  -webkit-mask-image: linear-gradient(128deg, #000 calc(var(--edge-in) - .7 * var(--R)), #0000 var(--edge-in)), linear-gradient(128deg, #0000 calc(var(--edge-out) - .7 * var(--R)), #000 var(--edge-out)); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(128deg, #000 calc(var(--edge-in) - .7 * var(--R)), #0000 var(--edge-in)), linear-gradient(128deg, #0000 calc(var(--edge-out) - .7 * var(--R)), #000 var(--edge-out)); mask-composite: intersect;
+  transition: --comes 1.2s cubic-bezier(.45, .1, .3, 1), --leaves 1.2s cubic-bezier(.45, .1, .3, 1), visibility 0s 1.2s; }
+.sun .ball.is-on { --comes: 3.1; visibility: visible; transition-delay: 0s; }
+.sun .ball.is-past { --comes: 3.1; --leaves: 3.1; }
+.ticks { width: calc(2.4 * var(--R)); height: calc(2.4 * var(--R)); margin: calc(-1.2 * var(--R)) 0 0 calc(-1.2 * var(--R)); overflow: visible; -webkit-mask-image: linear-gradient(90deg, #000 6%, #0000 31%); mask-image: linear-gradient(90deg, #000 6%, #0000 31%); }
+.ticks circle { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-dasharray: .55 3.45; opacity: .62; }
+.mark { width: calc(.062 * var(--R)); height: 1.5px; margin-top: -.75px; background: var(--ink); transform-origin: 0 50%; transform: rotate(var(--a, 0rad)) translateX(calc(-1.112 * var(--R))); transition: opacity .3s; opacity: .8; }
+.mark.is-on { height: 3px; margin-top: -1.5px; background: var(--mark); opacity: 1; }
+.mark.is-off { opacity: 0; }
+.is-laid .liked li .ball { display: none; }
+.is-laid .liked ol { margin-top: calc(20 * var(--u)); padding: 0; }
+.is-laid .liked li { height: calc(250 * var(--u)); display: flex; justify-content: flex-end; align-items: center; }
+.is-laid .liked li > * { display: block; height: auto; translate: calc(-1 * var(--by, var(--R))) 0; text-align: right; opacity: var(--dim, 1); }
+.is-laid .liked li :is(b, .who) { max-width: none; }
+.is-laid .liked b { width: max-content; margin-left: auto; font-size: calc(40 * var(--u)); white-space: nowrap; transform-origin: 100% 50%; scale: var(--big, 1); }
+.is-laid .liked .who { translate: 0 calc((var(--big, 1) - 1) * 22 * var(--rows, 1) * var(--u)); }
+.is-laid .liked b:has(.row + .row) + .who { --rows: 2; }
+
+/* the label goes before the world, and rings of light spread from it */
+.is-laid .repeat { --t: clamp(0, var(--in) * 1.7, 1); --g: min(clamp(0, var(--in) * 2.2 - 1.2, 1), clamp(0, 1 - var(--out, 0) * 1.8, 1)); }
+.is-laid .label { translate: calc((1 - var(--t)) * -84%) calc((1 - var(--t)) * 63%); }
+.is-laid .disc { will-change: transform, opacity; -webkit-mask-image: none; mask-image: none; scale: calc(.36 + .64 * var(--g)); opacity: clamp(0, var(--g) * 4, 1); }
+
+/* a hole opens in the middle of the label, and in it is the Moon */
+.is-laid .moons .hold { overflow: clip; }
+.is-laid .moons .live { clip-path: circle(calc(clamp(0, var(--in) * 1.5 - .45, 1) * 72%)); transform: perspective(calc(1500 * var(--u))) rotateX(calc(var(--out, 0) * 60deg)) scale(calc(1 + var(--out, 0) * .7)); opacity: clamp(0, 2.1 - var(--out, 0) * 3, 1); }
+.is-laid .moons .words { padding-right: 0; }
+
+/* the ring of the moons lies down and is the galaxy */
+.is-laid .after .words { padding-bottom: 60vh; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .second::after { animation: minute 60s linear infinite; animation-delay: var(--at, 0s); }
+  @keyframes minute { to { transform: translateX(var(--win)); } }
+  .grooves, .label img { animation: turn 3.6s linear infinite; }
+  @keyframes turn { to { rotate: 1turn; } }
+  .js .repeat:not(.is-seen) :is(.grooves, .label img) { animation-play-state: paused; }
+}
+/* below each other, every world comes in from its side of the window */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .liked li .ball { --from-side: 30%; animation: world-comes linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    .liked li:nth-child(even) .ball { --from-side: -30%; }
+    @keyframes world-comes { from { translate: var(--from-side) 6%; opacity: 0; } 60% { opacity: 1; } }
+  }
+}
+
+/* ---------- upright windows, and those that are not much wider than high: she stands in the middle, and the hour above her */
+@media (max-aspect-ratio: 3/2) {
+  .hour .view { --x: -344 !important; --y: 129 !important; --w: 2095 !important; }
+  .hour .far { -webkit-mask-image: linear-gradient(transparent 6%, #000 50%, #000 66%, transparent 81%); mask-image: linear-gradient(transparent 6%, #000 50%, #000 66%, transparent 81%); }
+  .hour .pair { top: 104px; width: calc((var(--win) - 2 * var(--edge)) * .455); }
+  .pair.is-hours { left: calc(var(--stem) + 16px); right: auto; }
+  .pair.is-minutes { left: auto; right: calc(var(--edge) - 12px); }
+  .colon { display: none; }
+  .bank { --high: calc(300 * var(--f)); --size: calc(2667 * var(--f)) 100%; --at: 54% 0; }
+  .says { top: calc(var(--level) + 62 * var(--f)); left: auto; right: var(--edge); width: min(16em, 64vw); text-align: right; }
+  .day { top: calc(124px + .1443 * (var(--win) - 2 * var(--edge))); left: calc(var(--stem) + 24px); right: auto; width: min(270px, 26vw); }
+  .stars { display: none; }
+}
+/* where there is a stretch of sky between the digits and her head, the four lines stand in it, two and two */
+@media (max-aspect-ratio: 4/5) and (min-width: 700px) {
+  .day { width: auto; right: var(--edge); columns: 2; column-gap: 32px; font-size: calc(15.5 * var(--f)); }
+  .day p { break-inside: avoid; }
+}
+@media (max-width: 1000px) {
+  .term .head { width: calc(620 * var(--u)); }
+  .term .title { --k: calc(560 * var(--u) / var(--tw)); }
+  .what .no { width: calc(var(--wide) * .62); }
+  .whose .title { --k: calc((var(--win) - 2 * var(--edge)) / 56); }
+  .own { width: min(430px, 46vw); }
+  .moons .hold { overflow: visible; }
+  .moons { display: grid; padding: 90px var(--edge) 120px; }
+  .moons .words { width: auto; max-width: 38em; min-height: 0; margin: 0 auto; padding: calc(min(720px, var(--win) - 2 * var(--edge)) + 60px) 0 0; }
+  .moons { --R: min(360px, calc(var(--win) / 2 - var(--edge))); --mx: 50%; --my: calc(90px + var(--R)); }
+  .after { --my: calc(626 * var(--u)); }                                          /* below the words, that no realm lies across them */
+}
+/* a phone: the light breaks below the words. The beams open into the whole width, and every colour becomes a band with its course */
+@media (max-width: 699px) {
+  .hour .view { --x: -39 !important; --y: 281 !important; --w: 1485 !important; }
+  .hour .pair { top: 134px; width: calc(var(--win) - var(--edge) - var(--stem) - 8px); }
+  .pair.is-hours { left: calc(var(--stem) + 12px); }
+  .hour .pair.is-minutes { top: calc(134px + .36 * (var(--win) - var(--edge) - var(--stem))); left: calc(var(--stem) + 12px); right: auto; }
+  .day { top: 84px; left: calc(var(--stem) + 20px); width: auto; font-size: 1.0625rem; }
+  .day p:not(:first-child) { display: none; }
+  .bank.is-wide { display: none; }
+  .bank.is-tall { --high: calc(.285 * var(--tall)); --size: max(100%, 1.56 * var(--high)) 100%; --at: 0 0; display: block; }
+  .bank.is-tall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, var(--foot) 46%); opacity: .5; }      /* calm behind the words */
+  .says { top: auto; bottom: min(66px, 7%); left: calc(var(--stem) + 20px); width: auto; text-align: left; font-size: 1.375rem; }
+  .term { --up: -232px; --fall: 250px; --burst: 210px; height: auto; padding-top: 232px; background: linear-gradient(var(--foot), var(--rise) 230px, var(--mist) calc(100% - 210px), var(--mist) calc(100% - 70px), transparent); }
+  .term .head { top: 20px; left: calc(var(--stem) + 20px); right: var(--edge); width: auto; text-align: left; }
+  .term .title { --k: calc((var(--win) - var(--edge) - var(--stem) - 20px) / var(--tw)); margin-left: 0; }
+  .term .head p { margin: 20px 0 0; }
+  .fan { position: relative; inset: 0; padding: 236px 0 130px; -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 20px)); mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 20px)); }
+  .fan::before { content: ""; position: absolute; inset: 170px 0 0; background: linear-gradient(var(--all)); -webkit-mask-image: linear-gradient(transparent, #000 74px); mask-image: linear-gradient(transparent, #000 74px); }
+  .fan li { --from: 0px; --wide: calc(var(--win) / var(--n)); }
+  .fan a::before { bottom: auto; height: 250px; -webkit-mask-composite: source-in; -webkit-mask-image: conic-gradient(from 90deg at var(--ox) 0, transparent calc(var(--a) - .8deg), #000 calc(var(--a) + 1.4deg), #000 calc(var(--b) - 1.4deg), transparent calc(var(--b) + .8deg)), linear-gradient(#000 170px, transparent 246px); mask-image: conic-gradient(from 90deg at var(--ox) 0, transparent calc(var(--a) - .8deg), #000 calc(var(--a) + 1.4deg), #000 calc(var(--b) - 1.4deg), transparent calc(var(--b) + .8deg)), linear-gradient(#000 170px, transparent 246px); mask-composite: intersect; }
+  .fan a::after { content: none; }
+  .fan li::before, .fan li::after { content: none; }
+  .what::before { content: ""; position: absolute; left: 0; top: 26px; bottom: 26px; width: 5px; background: var(--c); }
+  .fan a:is(:hover, :focus-visible) .what { color: #1a2230; }
+  .fan a:is(:hover, :focus-visible) .no { fill: currentColor; }
+  .fan a { display: block; }
+  .what { position: relative; left: 0; top: 0; width: auto; padding: 0 var(--edge); display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 20px; align-items: center; align-content: center; height: 96px; pointer-events: auto; }
+  .what .no { grid-row: 1 / span 2; width: 104px; margin: 0; translate: none; }
+  .what b { align-self: end; font-size: 1.3125rem; }
+  .what > span { align-self: start; margin-top: 3px; }
+  .later { margin-top: -70px; }
+  .liked .words { padding: 110px var(--edge) 80px; }
+  .liked .title { --k: calc(min(260px, 70vw) / var(--tw)); }
+  .liked ol { --r: calc(.252 * var(--win)); --pitch: calc(1.62 * var(--r)); margin-top: 26px; }
+  .liked b { font-size: clamp(1.0625rem, 4.8vw, 1.75rem); line-height: 1.2; }
+  .who { font-size: min(1rem, 4.1vw); }
+  .repeat { --R: min(38vw, 210px); --mx: 62%; --my: 480px; --rec: min(104vw, 560px); --tallest: 980px; }
+  .disc { -webkit-mask-image: none; mask-image: none; }
+  .repeat .words { padding: 90px var(--edge) 110px; display: flex; flex-direction: column; }
+  .own { width: auto; margin-top: auto; }
+  .moons { padding: 70px 10px 60px; }
+  .moons { --R: calc(var(--win) / 2 - 10px); --my: calc(70px + var(--R)); }
+  .moons .words { padding: calc(var(--win) + 24px) 14px 0; }
+  .after { --wide: 520px; --my: 66%; --mx: 56%; }
+  .after .words { min-height: max(760px, 100svh); padding-top: 64px; gap: 18px; }
+  .after .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+  .galaxy { transform: perspective(900px) rotateX(54deg) rotateZ(-24deg); }
+}
+/* a phone on its side has room for the date and the two signs only */
+@media (max-width: 380px) { .day p:first-child { font-size: .9375rem; } }
+@media (max-width: 699px) and (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .hour { --digits: min(calc(var(--win) - var(--edge) - var(--stem) - 8px), 37svh); }
+  .hour .pair { top: 120px; width: var(--digits); }
+  .hour .pair.is-minutes { top: calc(120px + .35 * var(--digits)); }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 5/4) { .day p:nth-child(n + 3) { display: none; } }
+/* on paper every part begins a sheet, and the six worlds stand in rows on one */
+@media print {
+  html { background: #fff; }
+  .part { contain: paint; break-before: page; }                                 /* contain: else what reaches out of a part asks for more sheets */
+  .liked ol { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 40px; margin-top: 26px; padding: 0; }
+  .liked li, .liked li > * { height: auto; }
+  .liked li > *, .liked li:nth-child(even) > * { align-items: flex-start; text-align: left; padding: 0; }
+  .liked li .ball, .liked li:nth-child(even) .ball { position: relative; inset: auto; width: 62%; margin: 0 0 8px; }
+  .liked li :is(b, .who) { max-width: none; }
+  .liked .words { padding-block: 40px; }
+  .after .words { min-height: 780px; }
+}

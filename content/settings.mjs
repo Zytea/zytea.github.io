@@ -2,12 +2,11 @@
 export default {
   name: 'Zytea',
   address: 'https://zytea.github.io',             // where the site lives, without a slash at the end
-  // for search engines and link previews. When the first post is out, "Things I write" can go in front
-  description: 'Notes I push, music I keep on repeat, and a sky that is really there.',
+  // for search engines and link previews
+  description: 'Course notes, one repo for each course, a chart of days to come, and a map of the real sky, from the Moon to the farthest galaxies.',
 
-  // The sentence on the first screen. The second one is used as long as no post is published.
-  lead: '[Zytea](/about/) here: things I [write](/writing/), notes I [push](/repos/), music I [keep on repeat](/signal/), and a [sky](/sky/) that is really there.',
-  leadWithoutPosts: '[Zytea](/about/) here: notes I [push](/repos/), music I [keep on repeat](/signal/), and a [sky](/sky/) that is really there.',
+  // The sentence on the first screen. It may have links, [Astesia](/astesia/), and **bold** words
+  lead: '**[I am Zytea.](/about/)** I take notes, one repo for each course, and leave them where anyone can read them.',
 
   // The repo tree. It reads your public repos from GitHub every night and again when somebody visits. A repo named like
   // CSC4120-Fall-26 goes under its term. Any other goes under its first topic on GitHub, or under "Projects".
@@ -33,12 +32,10 @@ export default {
     next: 'Whatever’s next'                       // the branch that stays open
   },
 
-  // The couplet at the far end of Sky, one string for each line, and what it means: in full, and in brief for the
-  // scene, where there is less room
+  // The couplet at the far end of Sky, one string for each line, and what it means
   epigraph: {
     lines: ['穷诸玄辩，若一毫置于太虚', '竭世枢机，似一滴投于巨壑'],
     meaning: 'Exhaust every subtle argument: a single hair placed in the great void. Master every working of the world: one drop let fall into a vast ravine.',
-    short: ['A single hair, placed in the great void', 'One drop, let fall into a vast ravine'],
     source: 'Deshan Xuanjian, 9th century'
   },
 

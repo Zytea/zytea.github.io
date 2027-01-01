@@ -1,0 +1,155 @@
+/* The wall of all covers (tools/wall.mjs), with the wheel (tools/wheel.mjs) at its head. */
+/* --wide: one unit of a painting that is 1600 of them wide */
+.wall { --wide: calc(var(--win) / 1600); position: relative; isolation: isolate; overflow: clip; }
+.lead, .term { position: relative; padding-inline: var(--edge); }
+/* the sky behind each part of it, painted. All of it lies behind everything else, so that it can reach into the part before */
+.wall .ground, .air { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.air { overflow: clip; }
+.air .view { left: calc(50% + (var(--x) - 800) * var(--wide)); width: calc(var(--w) * var(--wide)); }
+.lead { --day: #c3cad6, #d6dbe4; height: 100svh; min-height: calc(700 * var(--u)); padding-top: calc(88px + 18 * var(--u)); }
+.lead .ground { background: linear-gradient(var(--day)); }
+.lead .deck { top: auto; bottom: 0; opacity: .8; -webkit-mask-image: linear-gradient(transparent 6%, #000 62%, #000 82%, transparent); mask-image: linear-gradient(transparent 6%, #000 62%, #000 82%, transparent); }
+.lead > :not(.air, .ground, .works) { position: relative; z-index: 1; margin-left: 68px; }
+.lead .title { --k: calc(min(620 * var(--u), 70vw) / var(--tw)); color: var(--ink); display: block; }
+.lead > p { max-width: min(22em, 100% - 68px); margin-top: calc(20 * var(--u)); font-size: clamp(1.2rem, calc(26 * var(--u)), 2.1rem); line-height: 1.36; font-weight: 600; text-wrap: balance; }
+.lead .go { display: inline-flex; margin-top: calc(16 * var(--u)); }
+/* the wheel. Its place is a field of 1600 by 860 that stands on the lower edge of the window */
+.works { position: absolute; left: calc(50% - 800 * var(--u)); bottom: 0; width: calc(1600 * var(--u)); height: calc(860 * var(--u)); }
+.wheel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.built :is(path, circle) { vector-effect: non-scaling-stroke; }
+.built .plan { fill: none; stroke: #ffffffd0; stroke-width: calc(1.1px * var(--line-by, 1)); }
+.built .plan .is-dashed { stroke-dasharray: 10 6; }
+.built .plan text { stroke: none; fill: #46546d; font-size: 14px; font-weight: 550; }
+.built .ghost path { fill: none; stroke: #fff; stroke-width: calc(1.2px * var(--line-by, 1)); }
+.built .ghost .rib { stroke: #46546d; }
+.built .tint { fill: var(--lit); opacity: 0; mix-blend-mode: multiply; }
+.built .is-lit .tint { opacity: 1; }
+.js .built .m { cursor: pointer; }
+.built :is(.hatch, .seam, .glass, .collar, .guides, .rungs) { fill: none; stroke: #222d42; }
+.built .hatch { stroke-width: calc(.7px * var(--line-by, 1)); } .built .seam { stroke-width: calc(.6px * var(--line-by, 1)); opacity: .7; } .built .glass { stroke-width: calc(3px * var(--line-by, 1)); stroke-dasharray: 3.2 2.8; } .built .collar { stroke-width: calc(1.7px * var(--line-by, 1)); } .built .guides { stroke-width: calc(1.5px * var(--line-by, 1)); }
+.built .neck { fill: #3b475e; }
+.built .no { visibility: var(--says, visible); fill: #131a27; font-weight: 800; letter-spacing: .05em; } .built .no.is-pale { fill: #fff; } .built .is-lit .no.turns { fill: #fff; } .built .is-lit .no.is-pale.turns { fill: #131a27; }
+.built .is-lit.is-white .glass { stroke: var(--spark); } .built .is-lit.is-white .no:not(.is-pale) { fill: color-mix(in srgb, var(--spark) 84%, #1a1220); }
+.built .body { fill: #e3e7ee; stroke: #33405a; stroke-width: calc(1px * var(--line-by, 1)); } .built .rungs { stroke-width: calc(.7px * var(--line-by, 1)); }
+.built .is-plan :is(.body, .rungs) { fill: none; stroke: #fff; stroke-dasharray: 5 4; } .built .is-plan .rungs { display: none; }
+.built .panel { fill: #7f8fab; stroke: #eef1f6; stroke-width: calc(.8px * var(--line-by, 1)); } .built .panel.is-plan { fill: none; stroke: #ffffffb0; }
+.built .hub :is(path, circle) { fill: #d6dce6; stroke: #26324a; stroke-width: calc(1.1px * var(--line-by, 1)); } .built .hub .lines { fill: none; stroke-width: calc(.6px * var(--line-by, 1)); } .built .hub .top { fill: #f2f4f8; }
+.built .next path { fill: #ffffff26; stroke: #fff; stroke-width: calc(1.7px * var(--line-by, 1)); stroke-dasharray: 7 5; } .built .next .way { stroke: #ff5a3c; stroke-width: calc(2px * var(--line-by, 1)); stroke-dasharray: 3 7; }
+.wheel .lines { fill: none; stroke: #26324a; stroke-width: 1.1; } .wheel .lines .is-lit { stroke-width: 2.2; }
+.works .weld { --light: url(light-here.svg); }
+.call, .open { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); white-space: nowrap; font-size: clamp(.8125rem, calc(16.5 * var(--u)), 1.4rem); line-height: 1.2; font-weight: 620; }
+.call { padding: 6px 8px; translate: -50% -6px; color: var(--ink); text-decoration: none; }
+.call:is(:hover, :focus-visible, .is-lit) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.open { right: calc(76 * var(--u)); left: auto; width: min-content; white-space: normal; text-align: right; translate: 0 calc(-100% - 22 * var(--u)); }
+.term { --all: min(calc(var(--win) - 2 * var(--edge) - 68px), calc(1436 * var(--u))); --gap: calc(28 * var(--u)); padding-block: calc(40 * var(--u)) calc(130 * var(--u)); padding-left: calc(var(--edge) + 68px); color: var(--ink); }
+.term .ground { --drop: min(52svh, 60%); background: linear-gradient(var(--fall)) top / 100% var(--drop) no-repeat, linear-gradient(var(--rest)) bottom / 100% calc(100% - var(--drop) + 1px) no-repeat; }
+/* the sky stands behind the covers while they go by */
+.pane { position: sticky; top: 0; height: 100lvh; overflow: clip; }
+.pane .view { top: auto; bottom: -1px; }
+/* where the painting is lower than the window, it begins softly */
+@media (max-aspect-ratio: 8/5) { .pane .view { -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); } }
+.is-day .pane { opacity: .8; -webkit-mask-image: linear-gradient(transparent 8%, #000 60%); mask-image: linear-gradient(transparent 8%, #000 60%); }
+.is-evening .pane { opacity: .5; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.is-evening .pane .view { bottom: calc(-420 * var(--wide)); }
+/* and it is gone before the next hour begins */
+:is(.is-day, .is-evening) .air::after { content: ""; position: absolute; inset: auto 0 0; height: 70svh; background: linear-gradient(transparent, var(--last)); }
+.is-day .air::after { height: max(calc(300 * var(--u)), 40svh); }
+/* the trunk runs through every term and ends in the branch of the last one */
+.lead::before, .term::before { content: ""; position: absolute; left: calc(var(--stem) - 1.15px); top: 0; bottom: 0; width: 2.3px; background: var(--ink); }
+.lead::before { top: 58px; }                                                       /* where the stem of the mark ends */
+.term:last-child::before { bottom: auto; height: calc(40 * var(--u) + .55 * clamp(1.75rem, 56 * var(--u), 4.2rem) - 37px); }
+.term h2 { position: relative; font-size: clamp(1.75rem, calc(56 * var(--u)), 4.2rem); font-weight: 720; letter-spacing: -.035em; line-height: 1.1; margin-bottom: calc(40 * var(--u)); }
+.term h2::before { content: ""; position: absolute; left: -47px; bottom: 50%; width: 28.5px; height: 38px; border-left: 2.3px solid; transform: skewX(36.87deg); transform-origin: 0 0; margin-left: -1.15px; }
+.term ol { display: flex; flex-wrap: wrap; gap: calc(64 * var(--u)) var(--gap); margin-right: -4px; }
+.term li { --third: calc((var(--all) - 2 * var(--gap)) / 3); --broad: var(--third); position: relative; width: var(--broad); margin-bottom: calc(var(--i) * 46 * var(--u)); translate: 0 calc(var(--i) * 46 * var(--u)); transition: translate .45s var(--ease); }
+.term li.is-two { --broad: calc(2 * var(--third) + var(--gap)); }
+.term li.is-wide { --broad: var(--all); }
+/* what reaches out of its frame passes over the one beside it */
+.term li:has(> :is(.is-rings, .is-walks)) { z-index: 1; }
+.term li > p { font-size: clamp(1.0625rem, calc(18.5 * var(--u)), 1.5rem); line-height: 1.42; font-weight: 500; max-width: 31em; padding: 16px 12px 0 0; text-wrap: pretty; }
+.term li.is-wide > p { max-width: min(31em, 40%); }                                 /* the tree hangs down on the right */
+/* what the heading says needs no second word on every cover */
+.term .cover span { display: none; }
+.term .is-third .cover b { right: calc(20 * var(--k)); }
+.term .cover.is-cloud.is-wide .no { translate: -43% 0; fill: var(--ink); }          /* on the white bricks a white number is lost */
+.term li:hover { translate: 0 calc(var(--i) * 46 * var(--u) - 14px); }
+.term .cover:not(.is-rings, .is-walks, .is-fit, .is-cloud) { box-shadow: 0 calc(34 * var(--u)) calc(70 * var(--u)) calc(-22 * var(--u)) #1a223099; }
+/* evening comes: between two terms the window falls through the clouds, out of the light into the dusk */
+.term.is-dark { --ink: #fff; }
+.term.falls { --down: calc(52svh + 60 * var(--u)); padding-top: var(--down); }
+.falls .ground { --drop: var(--down); }
+.term.falls::before { background: linear-gradient(#1a2230 calc(var(--down) * .34), #fff calc(var(--down) * .6)); }
+.falls .air { top: calc(-300 * var(--u)); }
+.falls .deck { top: 0; opacity: .86; -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent 96%); mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent 96%); }
+/* what the header lies on: the clouds are light until they are nearly over */
+.night-falls { position: absolute; left: 0; top: 0; width: 1px; height: var(--down); }
+.term .dusk { top: calc(300 * var(--u) + var(--down, 0px) * .42); -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 68%, transparent); }
+/* the foot of the wall: a field of snow. The oldest cover hangs over it like a screen, and somebody has come to see it */
+.term.is-last.is-night { padding-bottom: calc(470 * var(--wide)); }
+.term .field { --shape: linear-gradient(transparent, #000 46%, #000 82%, transparent), linear-gradient(90deg, transparent 44%, #000 64%); top: auto; bottom: 0; -webkit-mask-image: var(--shape); -webkit-mask-composite: source-in; mask-image: var(--shape); mask-composite: intersect; }
+.shine { position: absolute; left: 50%; bottom: calc(6 * var(--wide)); width: calc(900 * var(--wide)); height: calc(290 * var(--wide)); margin-left: calc(-190 * var(--wide)); background: radial-gradient(closest-side, #aeb9d04d, #8d9ab826 50%, transparent); }
+.visitor { position: absolute; left: calc(50% + 214 * var(--wide)); bottom: calc(92 * var(--wide)); width: calc(80 * var(--wide)); height: auto; filter: brightness(.5) sepia(.24) contrast(1.06) saturate(.75) drop-shadow(calc(.8 * var(--wide)) 0 0 #ffd9a8c0); }
+/* the lamp in the snow beside her */
+.set-down { position: absolute; left: calc(50% + 326 * var(--wide)); bottom: calc(100 * var(--wide)); width: calc(210 * var(--wide)); height: calc(210 * var(--wide)); margin: 0 0 calc(-105 * var(--wide)) calc(-105 * var(--wide)); border-radius: 50%; background: radial-gradient(closest-side, #ffe2b2b0, #ffcf9142 32%, #ffc98a12 66%, #ffc98a00); }
+.set-down .star { left: 50%; top: 50%; }
+/* the oldest one hangs its lights out into the evening */
+@media (min-width: 1001px) {
+  .term .cover.is-wide.is-balance { clip-path: inset(0 0 -190px); }
+  .term .cover.is-wide.is-balance .art { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ---------- a low window: the wheel is a little smaller and stands farther to the right, beside the words */
+@media (min-width: 1001px) and (min-aspect-ratio: 19/10) {
+  .works { --u: calc(100svh / 860); margin-left: calc(var(--win) * .06); }
+  .lead > p { max-width: 17em; }
+}
+/* ---------- small windows. The wheel takes the room that the words leave and may be larger than the window. Below it stands only
+   the name of the module in the light */
+@media (max-width: 699px) { .lead { --for: 690; } }          /* the words are higher there */
+@media (max-width: 1000px) {
+  .wall { --wide: calc(var(--win) / 820); --mid: 58%; }
+  .lead { height: auto; min-height: 100svh; padding-bottom: calc(560 * var(--w)); --w: max(var(--win) / 1240, min(var(--win) / 640, (100svh - 340px) / var(--for, 560))); }
+  .lead > p { max-width: 21em; }
+  .works { --u: var(--w); left: 0; width: 100%; }
+  .wheel { left: calc(var(--mid) - 880 * var(--u)); width: calc(1600 * var(--u)); }
+  .works .weld { margin-left: calc(var(--mid) - 880 * var(--u) - var(--s) / 2); }
+  .works :is(.lines, .open) { display: none; }
+  .call { left: calc(var(--edge) + 60px); top: auto; bottom: 14px; translate: none; padding: 10px 8px; font-size: 1.25rem; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .call.is-lit { opacity: 1; pointer-events: auto; transition: opacity .35s .15s; }                      /* one name goes, then the next one comes */
+  .term { --all: calc(var(--win) - 2 * var(--edge) - 68px); --gap: 22px; }
+  .term ol { row-gap: 44px; }
+}
+/* where the window is about as wide as it is high, the mast in the middle of the wheel stands beside the words and not behind them */
+@media (min-width: 700px) and (max-width: 1000px) and (min-aspect-ratio: 4/5) {
+  .wall { --mid: 64%; }
+  .lead { --w: max(var(--win) / 1240, min(var(--win) / 640, (100svh - 376px) / 560)); }
+}
+/* a phone that lies: the words at the left, the wheel at the right */
+@media (max-width: 1000px) and (max-height: 520px) and (min-aspect-ratio: 13/10) {
+  .wall { --wide: calc(var(--win) / 1200); --mid: 84%; }
+  .lead { --w: calc(100svh / 820); height: 100svh; padding: 70px var(--edge) 0; }
+  .lead > p { max-width: 17em; font-size: 1.125rem; margin-top: 12px; }
+  .lead .go { margin-top: 10px; }
+  .lead .title { --k: calc(34vw / var(--tw)); }
+  .call { left: auto; right: var(--edge); bottom: 6px; }
+}
+@media (max-width: 699px) {
+  .lead::before { top: 48px; }
+  .lead > :not(.air, .ground, .works) { margin-left: 46px; }
+  .call { left: calc(var(--edge) + 38px); }
+  .term { --all: calc(var(--win) - 2 * var(--edge) - 46px); padding-left: calc(var(--edge) + 46px); padding-bottom: 70px; }
+  .term li:is(.is-two, .is-third, .is-wide) { --broad: var(--all); translate: 0 0 !important; margin-bottom: 0; }
+  /* in the earlier terms the upright ones stand two by two */
+  .term:not(.lead + .term) ol { row-gap: 30px; --gap: 16px; }
+  .term:not(.lead + .term) li.is-third { --broad: calc((var(--all) - 16px) / 2); }
+  .term:not(.lead + .term) li.is-third > p { display: none; }
+  .term h2::before { left: -28px; width: 20px; height: 27px; }
+  .term li.is-wide > p { max-width: 31em; }
+  .term:last-child::before { height: calc(40 * var(--u) + .55 * 1.75rem - 26px); }
+}
+@media (max-width: 699px) and (max-height: 520px) and (min-aspect-ratio: 13/10) {
+  .wall { --mid: 91%; }
+  .call { left: auto; }
+}
+/* on paper nothing falls through the clouds */
+@media print { html { background: #fff; } .term.falls { --down: 34px; } .falls .deck { display: none; } }

@@ -59,7 +59,6 @@ export const constellations = CATALOGUE.map((row, k) => {
     })
   };
 });
-export const zodiac = constellations.filter(k => k.zodiac && k.name !== 'Ophiuchus');
 
 const days = ms => ms / 864e5 - 10957.5;                             // since noon on 1 January 2000
 function sunDegrees(d) {
@@ -154,7 +153,7 @@ export function bodies(ms) {
 }
 
 // which constellation a longitude falls in, by the real borders along the path of the Sun
-const BORDERS = [
+export const BORDERS = [
   ['Pisces', 351.6], ['Aries', 28.7], ['Taurus', 53.4], ['Gemini', 90.1], ['Cancer', 117.9], ['Leo', 138],
   ['Virgo', 173.8], ['Libra', 217.8], ['Scorpius', 241], ['Ophiuchus', 247.6], ['Sagittarius', 266.2],
   ['Capricornus', 299.7], ['Aquarius', 327.5]
@@ -165,4 +164,3 @@ export function house(lon) {
   for (const [n, from] of BORDERS.slice(1)) if (a >= from) name = n;
   return a >= BORDERS[0][1] ? 'Pisces' : name;
 }
-export const moonLine = b => `Moon in ${house(b[1].lon)}, ${(b.lit * 100).toFixed(0)}%\u00a0lit, ${b.phase < 180 ? 'waxing' : 'waning'}`;

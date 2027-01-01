@@ -2,11 +2,16 @@
 title: A year of moons
 summary: One small Moon for every day of the coming months, each in the direction where the real one will be.
 plate: moons
-caption: Every small Moon is one day. The red ring is today, the empty rings are days gone by. A tap on the large Moon takes you back to today.
 ---
-The Earth is in the middle, the Sun below: day at the bottom, night at the top. Every small Moon is in its true direction and looks as it does from the northern hemisphere. One turn of the string is one month of the Moon.
+Every small Moon is one day. Drag round the middle to turn time. A tap on the large Moon brings you back to today.
 
-The hand ends at the constellation behind the Moon. There are thirteen on that ring, not twelve: the Sun also crosses Ophiuchus, <span lang="zh">蛇夫</span>, which astrology leaves out. And the signs have slipped: on 28 December a horoscope says Capricorn, but the Sun is in front of Sagittarius. A brass star marks an equinox or a solstice, a red one the lunar new year, golden rays a solar eclipse, copper a lunar one.
+## How to read it
+
+The Earth is in the middle, the Sun below: day in the light half, night in the dark one. Every small Moon is in its true direction and looks as it does from the northern hemisphere. One turn of the string is one month of the Moon, and the empty rings are days gone by.
+
+The hand ends at the constellation behind the Moon. There are thirteen on that ring, not twelve: the Sun also crosses Ophiuchus, <span lang="zh">蛇夫</span>, which astrology leaves out. And the signs have slipped by almost a whole one: when somebody is born under Capricorn, the Sun is in front of Sagittarius.
+
+A white star marks an equinox or a solstice, a black one the lunar new year. A solar eclipse shows as rays round the Moon, a lunar eclipse as a black Moon where a full one should be.
 
 ## The Moon has to catch up
 

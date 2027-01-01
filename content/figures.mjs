@@ -1,16 +1,15 @@
-/* Astesia, one painting for each scene. All of them are by Immeasurable, who lets everybody share and adapt them
-   under CC BY-NC-SA 4.0: say whose they are, do not make money with them, and pass on what you make under the same
-   licence. Every page does the first of these for you.
+/* Astesia, painted by Immeasurable (CC BY-NC-SA 4.0), one painting for each scene.
 
-   To put another painting into a scene: cut it out, save it in site/img twice, about 2000 and 1000 pixels wide
-   (name.avif, name-small.avif), and change its entry here. What you say about it stands in content/pages/astesia.md,
+   To put another painting into a scene: cut it out, save it in site/img with python tools/picture.py,
+   which makes name.avif and name-small.avif, and change its entry here. What you say about it stands in content/pages/astesia.md,
    under a heading with the name of the file.
 
      file, title, work    its name in site/img, what it is called, and its number on pixiv
      means                the title in English
-     changed              what was done to it. The licence asks for this
+     shows                what one sees on it, for people who cannot see it
      size                 how large name.avif is, in pixels
      head                 the middle of her head, and how wide it is
+     whole                where it lies in the whole painting: how far from its left and upper edge, and how wide, in widths of that
      strands              what the wind may move. One line for each strand, from the root to the tip: how freely it
                           moves at the root, how freely at the tip, then its points x,y
                           A strand that begins with 0 0 holds still, and so does everything close to it
@@ -26,7 +25,7 @@ export default {
       file: 'autumn',
       title: '在秋末的荒原上和星极一起等待日落',
       means: 'Waiting for the sunset with Astesia, on the moor at the end of autumn',
-      changed: 'cut out, mirrored, colours adjusted',
+      shows: 'Astesia from the side, her long hair in the wind',
       work: 113592722,
       size: [2200, 1936],
       head: [.2815, .235, .383],
@@ -60,7 +59,7 @@ export default {
       file: 'violin',
       title: '演奏小提琴的星极-Astésia Jouer du Violon',
       means: 'Astesia playing the violin',
-      changed: 'cut out, colours adjusted',
+      shows: 'Astesia in white, playing the violin',
       work: 123855738,
       size: [2430, 1164],
       head: [.262, .06, .085],
@@ -89,7 +88,7 @@ export default {
       file: 'viola',
       title: '演奏中提琴的星极-Astésia Jouer du Viola',
       means: 'Astesia playing the viola',
-      changed: 'cut out, colours adjusted',
+      shows: 'Astesia in a wide blue dress, playing the viola',
       work: 153593354,
       size: [1790, 1562],
       head: [.37, .10, .19],
@@ -117,7 +116,7 @@ export default {
       file: 'new-year',
       title: '迎乙巳新年',
       means: 'Welcoming the year of the Snake',
-      changed: 'cut out, the signature moved into her hair, colours adjusted',
+      shows: 'Astesia in a dark blue dress with golden flowers',
       work: 126658791,
       size: [1713, 1963],
       head: [.385, .255, .43],
@@ -148,11 +147,11 @@ export default {
       file: 'winter',
       title: '星极-初冬',
       means: 'Astesia, early winter',
-      changed: 'cut out, colours adjusted',
+      shows: 'Astesia in a winter coat, looking up',
       work: 125746914,
-      size: [1820, 1532],
+      size: [3000, 2525],
       head: [.385, .2, .36],
-      palm: [.943, .722],
+      whole: ['winter-night', .29479, .07846, .41613],
       strands: `
         0 .3   .22,.22 .225,.30 .25,.40
         0 .25  .30,.25 .31,.38
@@ -167,5 +166,50 @@ export default {
         0 0    .15,.70 .30,.65 .40,.75
         0 0    .55,.78 .70,.76 .80,.75 .93,.73`
     }
-  }
+  },
+
+  /* The row of her birthday figures at the top of the page about her. at: the middle of a head, in widths of the picture. says: what
+     that life is like. air: the hue, in degrees, to which the grey of the window leans while the light stands over her
+     (0 rose, 60 sand, 120 moss, 180 sea, 240 sky, 300 lilac) */
+  lives: {
+    file: 'lives',
+    all: [
+      { at: .026, says: 'This one is the guest of honour.', air: 245 },
+      { at: .0846, says: 'This one carries the heavy bag.', air: 200 },
+      { at: .1395, says: 'This one came with gold in her hair.', air: 78 },
+      { at: .2032, says: 'This one walks into the wind.', air: 32 },
+      { at: .2757, says: 'This one wears a night full of gold dots.', air: 32 },
+      { at: .341, says: 'This one keeps a sword in her walking stick.', air: 62 },
+      { at: .3992, says: 'This one has won a medal.', air: 62 },
+      { at: .4569, says: 'This one says hello.', air: 160 },
+      { at: .5434, says: 'This one has lost her shoes.', air: 160 },
+      { at: .5975, says: 'This one is a goddess.', air: 250 },
+      { at: .6473, says: 'This one hides under a veil.', air: 300 },
+      { at: .7202, says: 'This one stepped out of an old novel.', air: 350 },
+      { at: .7939, says: 'This one brought a fan.', air: 350 },
+      { at: .874, says: 'This one is the queen.', air: 18 },
+      { at: .9492, says: 'This one looks out for tomorrow.', air: 222 }
+    ]
+  },
+
+  /* Her other paintings: shown whole, as large as the window, or one of her birthday figures cut out. file: its name in
+     site/img; one that is made of the same painting stands beside it */
+  paintings: [
+    { file: 'snow snow-her snow-land snow-breath snow-rim-sky snow-rim-star', title: '星极-暮冬', means: 'Astesia, the end of winter', work: 141175890 },
+    { file: 'summer', title: '星极-夏', means: 'Astesia, summer', work: 133596910 },
+    { file: 'station', title: '演奏小提琴的星极-Astésia Jouer du Violon', means: 'Astesia playing the violin', work: 123855738 },
+    { file: 'her-night', title: '在秋末的荒原上和星极一起等待日落', means: 'Waiting for the sunset with Astesia, on the moor at the end of autumn', work: 113592722 },
+    { file: 'dome', title: '演奏小提琴的星极-Astésia Jouer du Violon', means: 'Astesia with her violin, in an observatory', work: 138188792 },
+    { file: 'moon', title: '星极-Au-dessus de la voûte étoilée', means: 'Astesia, above the vault of stars', work: 127244215 },
+    { file: 'titan evening', title: '星极-秋末II-重制版', means: 'Astesia, late autumn II, remastered', work: 147259088 },
+    { file: 'europa', title: '星极-夏装', means: 'Astesia, summer dress', work: 111515388 },
+    { file: 'beams', title: '迎丙午新年', means: 'Welcoming the year of the Horse', work: 141273371 },
+    { file: 'clock clock-her', title: '演奏中提琴的星极-Astésia Jouer du Viola', means: 'Astesia playing the viola', work: 153593354 },
+    { file: 'winter-night winter-sky', title: '星极-初冬', means: 'Astesia, early winter', work: 125746914 },
+    { file: 'smile smile-her', title: '获奖感言Discours d’Acceptation', means: 'Acceptance speech', work: 140289823 },
+    { file: 'holiday holiday-car', title: '星极-季夏', means: 'Astesia, the end of summer', work: 139421307 },
+    { file: 'lives one-life visitor wind courier hello lookout medal', title: '星极生贺', means: 'Astesia’s birthday, 2024', work: 120405897 },
+    { file: 'research white-swan', title: '星极生贺 l’Anniversaire de Astésia', means: 'Astesia’s birthday, 2025', work: 132530155 },
+    { file: 'diver conductor baker mechanic', title: '星极生贺 l’Anniversaire de Astésia', means: 'Astesia’s birthday, 2026', work: 147029354 }
+  ]
 };

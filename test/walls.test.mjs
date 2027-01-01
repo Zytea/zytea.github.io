@@ -11,7 +11,7 @@ const cross = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b
 const apart = (a, b) => long(a.map((v, i) => v - b[i]));
 const middle = list => [0, 1, 2].map(i => list.reduce((sum, p) => sum + p[i], 0) / list.length);
 
-// the axes in which the lists count, and how many billion light years a redshift is (flat, H0 = 67.7, 31 % matter)
+// the axes in which the lists count, and how many billion light-years a redshift is (flat, H0 = 67.7, 31 % matter)
 const UP = galactic(47.37, 6.32), X = galactic(137.37, 0), AXES = [X, cross(UP, X), UP];
 const far = z => {
   let sum = 0;
@@ -66,11 +66,11 @@ test('what has a name says how far away it is', () => {
     if (!says || /end to end|over 4/.test(more)) continue;
     const [, a, b, c, d] = says, told = (a || c) / ((b || d) === 'm' ? 1000 : 1);
     const is = long(middle(crowds[key])) / 100;
-    assert.ok(Math.abs(told / is - 1) < .1, `${name} says ${told} billion light years, but it is ${is.toFixed(2)}`);
+    assert.ok(Math.abs(told / is - 1) < .1, `${name} says ${told} billion light-years, but it is ${is.toFixed(2)}`);
   }
   // from one end of the Sloan Great Wall to the other
   const wall = crowds.W, wide = Math.max(...wall.map(p => Math.max(...wall.map(q => apart(p, q))))) / 100;
-  assert.ok(Math.abs(wide - 1.4) < .25, `${wide} billion light years long`);
+  assert.ok(Math.abs(wide - 1.4) < .25, `${wide} billion light-years long`);
 });
 
 test('the quasars are as far away as their redshift says', () => {
@@ -96,12 +96,12 @@ test('the quasars are as far away as their redshift says', () => {
     ), [0, 0, 0])) / long(p));
     assert.ok(Number.isFinite(ra) && up > Math.sin(-25 * RAD), 'it never saw so far south');
     assert.ok(Math.abs(plane) > Math.sin(12 * RAD), 'our own galaxy hides what lies there');
-    assert.ok(long(p) > 5 && long(p) < 300, `${long(p)} hundred million light years`);
+    assert.ok(long(p) > 5 && long(p) < 300, `${long(p)} hundred million light-years`);
   }
 });
 
 test('all of it can be drawn, at every turn, and is light enough', () => {
-  const colours = { ink: '#f2f6ff', paper: '#22386b', red: '#ff9d7a', blue: '#9cc0ff', dark: true };
+  const colours = { ink: '#f6f3ff', ours: '#7dffb8', gold: '#ffcf74', blue: '#a6c2ff', pink: '#ff86c4', haze: '#b7a4ff', night: '#200a02' };
   const layer = walls.layer({ colours, equatorial, galactic, CENTRE }), said = new Set();
   let quads = 0, worst = 0;
   const some = (n, ...numbers) => {
@@ -113,6 +113,7 @@ test('all of it can be drawn, at every turn, and is light enough', () => {
     ribbon: (P, thick) => some(P.length - 1, P, P.map((_, i) => typeof thick === 'function' ? thick(i) : thick)),
     dot: (...all) => some(1, all.slice(0, 3)),
     glow: (...all) => some(1, all.slice(0, 3)),
+    light: (...all) => some(1, all.slice(0, 3)),
     area: P => some(P.length * 1.5, P),
     text: (letter, weight, ...all) => some(2, all.slice(0, 3))
   };

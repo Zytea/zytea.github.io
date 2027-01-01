@@ -2,31 +2,19 @@
    begins when you get there. What a drawing is made of is written in plates/kit.js; here it gets its size, its time
    and your hand.
 
-     <figure class="asp-plate" data-plate="paths"><canvas></canvas></figure>
-       a drawing that runs
-     <figure class="asp-plate" data-plate="paths" data-quiet>…
-       one that holds still until you point at it; on a touch screen, until it is in the middle of the window
-     <figure class="asp-plate" data-plate="paths" data-quiet="middle">…
-       the same, and it wakes up in the middle on every screen */
+     <figure class="live" data-plate="paths"><canvas></canvas></figure> */
 import { $, $$, clamp } from './draw.js';
-import { kit, sheet } from './plates/kit.js';
-
-// a quiet drawing holds still at this second: by then there is something to see
-const BEGIN = 5;
+import { dress, kit, lookOf, sheet } from './plates/kit.js';
 
 export function plates(root = document) {
   const still = matchMedia('(prefers-reduced-motion: reduce)'),
-    touch = matchMedia('(hover: none)'),
-    // a post may have a picture in this place instead
-    all = $$('.asp-plate[data-plate]', root).map(box => ({
+    all = $$('.live[data-plate]', root).map(box => ({
       box,
       canvas: $('canvas', box),
       name: box.dataset.plate,
-      quiet: 'quiet' in box.dataset,
-      middle: box.dataset.quiet === 'middle',
-      over: false,
       seen: false,
       shown: false,
+      away: false,
       time: 0,
       drag: [0, 0],
       push: [0, 0],                                                         // what the arrow keys still ask for
@@ -41,16 +29,17 @@ export function plates(root = document) {
       skip: false
     }));
   if (!all.length) return;
-  let last = 0, running = false;
+  let last = 0, running = false, paper = false;
 
   async function load(p) {
     if (p.asked) return;
     p.asked = true;
     try {
       const { default: plate } = await import(`./plates/${p.name}.js`);
+      p.look = lookOf(p.box);
+      dress(p.look);
       p.memory = plate.start();
       p.plate = plate;
-      p.time = p.quiet ? BEGIN : 0;
       p.c = p.canvas.getContext('2d');
       p.k = kit(p.c);
       size(p);
@@ -59,7 +48,7 @@ export function plates(root = document) {
     } catch (e) { console.error(`The drawing ${p.name} did not start:`, e); p.box.classList.add('is-broken'); }
   }
   function size(p) {
-    if (!p.plate) return;
+    if (!p.plate || p.away) return;
     const w = p.canvas.clientWidth,
       h = p.canvas.clientHeight;
     if (!w || !h) return;
@@ -68,8 +57,7 @@ export function plates(root = document) {
     run();
   }
   function paint(p, dt, calm = still.matches) {
-    const moves = !calm && p.awake;
-    if (moves) p.time += dt;
+    if (!calm) p.time += dt;
     else if (!p.dirty && !p.pointer && ![...p.drag, ...p.push].some(Boolean)) return;
     // an arrow key pushes like a hand, a little in every picture
     p.push.forEach((far, i) => {
@@ -78,15 +66,18 @@ export function plates(root = document) {
       p.push[i] -= now;
     });
     const t0 = performance.now();
+    // on paper a canvas that is wiped is a white hole in the page, so there it begins anew. (One that gets the size it has is only wiped)
+    if (paper) { const wide = p.canvas.width; p.canvas.width = 0; p.canvas.width = wide; }
     p.c.setTransform(p.d, 0, 0, p.d, 0, 0);
-    p.c.clearRect(0, 0, p.w, p.h);
+    if (!paper) p.c.clearRect(0, 0, p.w, p.h);
     p.c.globalAlpha = 1;
+    dress(p.look);
     try {
       p.plate.draw(p.k, p.memory, {
         w: p.w,
         h: p.h,
         time: calm ? 0 : p.time,
-        dt: moves ? dt : 0,
+        dt: calm ? 0 : dt,
         drag: p.drag,
         pointer: p.pointer,
         tap: p.tap,
@@ -112,13 +103,7 @@ export function plates(root = document) {
     const dt = clamp((t - last) / 1000, .001, .05);
     if (t - last < 9.5) return void requestAnimationFrame(tick);
     last = t;
-    let any = false, best = null, least = innerHeight * .3;
-    for (const p of all)
-      if (p.seen && (p.middle || p.quiet && touch.matches)) {
-        const r = p.canvas.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
-        if (d < least) { least = d; best = p; }
-      }
-    for (const p of all) p.awake = !p.quiet || p.over || p === best || p.box.matches('.is-up');
+    let any = false;
     // a heavy drawing gets every second picture
     for (const p of all)
       if (p.seen && p.plate) {
@@ -154,6 +139,17 @@ export function plates(root = document) {
     },
     { rootMargin: '700px' }
   );
+  // far from the window a drawing gives its canvas back, and gets it again before one is there (as the covers do, covers.js)
+  const leaves = new IntersectionObserver(
+    list => {
+      for (const e of list) {
+        const p = all.find(p => p.canvas === e.target);
+        p.away = !e.isIntersecting;
+        if (p.away) p.canvas.width = p.canvas.height = 0; else size(p);
+      }
+    },
+    { rootMargin: '400% 0px' }
+  );
   const sizes = new ResizeObserver(list => {
     for (const e of list) size(all.find(p => p.canvas === e.target));
   });
@@ -166,6 +162,7 @@ export function plates(root = document) {
       };
     sees.observe(c);
     nears.observe(c);
+    leaves.observe(c);
     sizes.observe(c);
     let from = null, near = true, finger = false;
     c.addEventListener('pointerdown', e => {
@@ -202,14 +199,6 @@ export function plates(root = document) {
       if (e.pointerType === 'touch') p.leaves = true; else p.pointer = null;
       p.dirty = true;
     });
-    // a quiet one also wakes up when you point at the name it belongs to
-    const host = p.box.closest('a, .asp-place') || p.box;
-    if (p.quiet) {
-      host.addEventListener('pointerenter', e => { p.over = e.pointerType !== 'touch'; });
-      host.addEventListener('pointerleave', () => { p.over = false; });
-      host.addEventListener('focusin', () => { p.over = true; });
-      host.addEventListener('focusout', () => { p.over = false; });
-    }
     c.addEventListener('keydown', e => {
       const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (by) {
@@ -229,14 +218,18 @@ export function plates(root = document) {
     for (const p of all) p.dirty = true;
   });
   // on paper a drawing that nobody has come to yet would be a blank: it goes there finished and still
+  addEventListener('afterprint', () => { paper = false; });
   addEventListener('beforeprint', () => {
-    for (const p of all)
-      if (p.plate && p.w && !p.shown) {
-        paint(p, 0, true);
-        p.memory = p.plate.start();                                         // on the screen it has not begun
-        p.shown = false;
-        p.dirty = true;
-      }
+    paper = true;
+    for (const p of all) {
+      if (p.away) { p.away = false; size(p); }
+      if (!p.plate || !p.w) continue;
+      if (p.shown) { p.dirty = true; paint(p, 0); continue; }
+      paint(p, 0, true);
+      p.memory = p.plate.start();                                           // on the screen it has not begun
+      p.shown = false;
+      p.dirty = true;
+    }
   });
   return { all, load };
 }

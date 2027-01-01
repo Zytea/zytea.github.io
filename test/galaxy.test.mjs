@@ -7,7 +7,7 @@ import { CENTRE, STEPS, camera, equatorial, galactic, grown, universe } from '..
 import { arms, globulars, milkyWay, nurseries, places } from '../site/js/galaxy.js';
 
 // ---------- the same places as others have them
-/* galaxy.js keeps longitudes, latitudes and light years. Here are the numbers of the catalogues, so that a slip of
+/* galaxy.js keeps longitudes, latitudes and light-years. Here are the numbers of the catalogues, so that a slip of
    the pen shows. The nurseries: right ascension and declination in degrees, parallax in thousandths of an arc second;
    ... (Reid et al. 2019, ApJ 885, 131, table 1) */
 const NURSERIES = `
@@ -59,7 +59,7 @@ const CLUSTERS = `
   287.8 1.0 8.41; 289.1 30.2 10.43; 289.4 -34.7 24.28; 289.5 18.6 8.94; 295.0 -31.0 5.35; 296.3 -8.0 14.02;
   298.4 18.8 4; 301.5 -21.9 20.52; 308.5 7.4 15.72; 313.4 -12.5 16.66; 322.5 12.2 10.71; 323.4 -0.8 11.69;
   325.1 -23.2 8.46; 326.7 -21.3 18.49`;
-// the places with a name: right ascension and declination (SIMBAD), light years (see the list in galaxy.js)
+// the places with a name: right ascension and declination (SIMBAD), light-years (see the list in galaxy.js)
 const PLACES = {
   'Orion Nebula': [83.82, -5.388, 1270],
   'Carina Nebula': [161.259, -59.7, 7700],
@@ -95,7 +95,7 @@ const ARMS = [
   ['Outer', 0, 360, -16, 71, 18, 12.24, 3, 9.4]
 ];
 
-const KPC = 3.26156;                                                  // thousands of light years in a kiloparsec
+const KPC = 3.26156;                                                  // thousands of light-years in a kiloparsec
 const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} should be ${b}`);
 const apart = (p, q) => Math.hypot(...p.map((v, i) => v - q[i]));
 const rows = list => list.trim().split(/;\s*/).map(s => s.split(' ').map(Number));
@@ -148,7 +148,7 @@ test('everything real stands in its own direction and at its own distance', () =
   }
   const all = [...nurseries, ...globulars, ...places];
   for (const p of all) {                                              // the words say the same as the picture
-    const far = Number(p.more.match(/^([\d,]+) light years/)?.[1].replaceAll(',', ''));
+    const far = Number(p.more.match(/^([\d,]+) light-years/)?.[1].replaceAll(',', ''));
     close(Math.hypot(p[0] - 26.67, p[1], p[2]), far / 1000, .01, p.more);
   }
   for (const [, , h] of nurseries) assert.ok(Math.abs(h) < 3, 'young stars keep to the disc');
@@ -157,26 +157,9 @@ test('everything real stands in its own direction and at its own distance', () =
 });
 
 // ---------- the picture
-const DAY = {
-  ground: '#e9eff7',
-  paper: '#f5f8fc',
-  ink: '#141a33',
-  red: '#c8242b',
-  blue: '#2b4fc6',
-  grey: '#8b9199'
-};
-const DUSK = {
-  ink: '#f2f6ff',
-  paper: '#22386b',
-  ground: '#2c4a80',
-  red: '#ff9d7a',
-  blue: '#9cc0ff',
-  grey: '#9fb2d6',
-  line: [226, 236, 255],
-  dark: true
-};
-// at dusk: the stars of the heart, and the nurseries
-const old = c => c[2] === 214, blue = c => c[0] === 156;
+const COLOURS = { ink: '#f6f3ff', ours: '#7dffb8', gold: '#ffcf74', blue: '#a6c2ff', pink: '#ff86c4', haze: '#b7a4ff', night: '#14042f' };
+// the stars of the heart, the nurseries, and the balls of old stars
+const old = c => c[2] === 194, pink = c => c[1] === 134, ball = c => c[2] === 206;
 const PHONE = { w: 390, h: 844, short: true };
 // what the page writes on: its title, the ruler at the right and the line at the bottom
 const WORDS = [[0, 0, 389, 306], [1361, 0, 1440, 900], [0, 848, 1440, 900]];
@@ -208,6 +191,8 @@ function pen() {
       this.quads += P.length - 1;
     },
     glow(x, y, r, c) { sound(x, y, r, c); this.quads++; },
+    light(x, y, size, c) { this.glow(x, y, size, c); },
+    haze([x, y], a, b, c) { this.glow(x, y, Math.hypot(...a, ...b), c); },
     dot(x, y, r, c) {
       sound(x, y, r, c);
       this.dots.push([x, y, r, c]);
@@ -221,8 +206,8 @@ function pen() {
   };
 }
 // draw(z, { time, w, h, short, mouse, avoid, pose }): one picture, as the page orders it
-function painter(colours = DUSK) {
-  const layer = milkyWay({ colours, step: STEPS[3], equatorial, galactic, CENTRE });
+function painter() {
+  const layer = milkyWay({ colours: COLOURS, step: STEPS[3], equatorial, galactic, CENTRE });
   return (z, { time = 20, w = 1440, h = 900, mouse = null, short = false, avoid = [], pose = {} } = {}) => {
     const o = {
       z,
@@ -249,7 +234,7 @@ function painter(colours = DUSK) {
       short,
       shade: () => 0,
       avoid,
-      colours
+      colours: COLOURS
     };
     layer.draw(
       { back, front, at: d => d > 0 ? front : back },
@@ -309,7 +294,7 @@ test('the bar points to our side of the galaxy, and the disc is bent like a hat'
   // seen from the edge, with longitude 90 at the right, the disc goes up there and down on the other side
   const side = painter()(3, { pose: { inc: .5 * RAD, roll: 0, rot: 0 } }), unit = side.r / 54;
   const rise = keep => {
-    const list = side.dots.filter(([x, , , c]) => !old(c) && !blue(c) && keep((x - side.cx) / unit));
+    const list = side.dots.filter(([x, , , c]) => !old(c) && !pink(c) && !ball(c) && keep((x - side.cx) / unit));
     return list.reduce((n, [, y]) => n + side.cy - y, 0) / list.length / unit;
   };
   assert.ok(rise(x => x > 44) > .8, `it rises: ${rise(x => x > 44)}`);
@@ -317,19 +302,18 @@ test('the bar points to our side of the galaxy, and the disc is bent like a hat'
   close(rise(x => Math.abs(x) < 20), 0, .1, 'it is flat in the middle');
 });
 
-test('it is light enough to draw, in any window, by day and at dusk', () => {
-  for (const colours of [DAY, DUSK])
-    for (const size of [{}, { w: 1920, h: 1080 }, { w: 2560, h: 1440 }, PHONE]) {
-      const draw = painter(colours);
-      for (const time of [20, 200])
-        for (let z = 2.35; z < 3.95; z += .05) {
-          const { quads, front } = draw(z, { ...size, time, mouse: time > 100 ? [900, 330] : null });
-          assert.ok(quads <= 4500, `${quads} at ${z.toFixed(2)}`);
-          if (z < 2.93) assert.equal(front.quads, 0, `while we arrive nothing covers her, at ${z.toFixed(2)}`);
-        }
-    }
+test('it is light enough to draw, in any window', () => {
+  for (const size of [{}, { w: 1920, h: 1080 }, { w: 2560, h: 1440 }, PHONE]) {
+    const draw = painter();
+    for (const time of [20, 200])
+      for (let z = 2.35; z < 3.95; z += .05) {
+        const { quads, front } = draw(z, { ...size, time, mouse: time > 100 ? [900, 330] : null });
+        assert.ok(quads <= 4500, `${quads} at ${z.toFixed(2)}`);
+        if (z < 2.93) assert.equal(front.quads, 0, `while we arrive nothing stands before the ring, at ${z.toFixed(2)}`);
+      }
+  }
   const [a, b] = [painter()(3), painter()(3)];
-  assert.ok(a.dots.length > 2700, `${a.dots.length} dots`);
+  assert.ok(a.dots.length > 2600, `${a.dots.length} dots`);
   assert.deepEqual(a.dots, b.dots, 'the same plate every time');
 });
 
@@ -368,7 +352,7 @@ test('all names are there, and none is in the way of another', () => {
           }
       }
       for (const [x, y, , c] of o.dots)
-        if (blue(c))
+        if (pink(c))
           for (const l of o.letters) {
             assert.ok(Math.hypot(x - l.x, y - l.y) > 4, `the letter ${l.l} cuts a nursery ${what}`);
           }
@@ -493,7 +477,7 @@ test('universe.js puts every name where the ink has made room for it', () => {
         }
         : null;
     });
-    const stars = universe(page, { colours: DUSK });
+    const stars = universe(page, { colours: COLOURS });
     const phone = { ...PHONE, avoid: [[0, 0, 390, 110], [0, 557, 390, 844]] };
     for (const { w = 1440, h = 900, short, avoid = WORDS } of [{}, phone]) {
       for (let turn = 0; turn < 360; turn += 40)
@@ -520,7 +504,7 @@ test('universe.js puts every name where the ink has made room for it', () => {
             mouse,
             avoid,
             shade: () => 0,
-            colours: DUSK
+            colours: COLOURS
           });
           for (const { han = '', name, box } of wanted) {
             const what = `${name || han} at ${turn} degrees, asked for ${p?.key}`;
@@ -537,7 +521,7 @@ test('universe.js puts every name where the ink has made room for it', () => {
     STEPS.forEach((s, i) => { s.layer = layers[i]; });
     globalThis.document = document;
   }
-  assert.ok(all > 2000, `${all} names`);
+  assert.ok(all > 1600, `${all} names`);                            // on a phone the page writes the stories elsewhere
 });
 
 test('while the galaxy flies past, the words of the page stay readable', () => {

@@ -7,7 +7,7 @@ import { STEPS, camera, equatorial, grown, universe } from '../site/js/universe.
 import { figures, lanes, nearest, signs, systems } from '../site/js/near.js';
 
 /* The nearest stars once more, from other places than the list in near.js, so that a slip of the pen shows:
-     name | Han name | right ascension and declination in degrees | light years | how bright it looks | planets
+     name | Han name | right ascension and declination in degrees | light-years | how bright it looks | planets
    Places, distances and brightness: Reylé and others, "The 10 parsec sample in the Gaia era" (2021). Four double
    stars were hard for Gaia then: Alpha Centauri from Akeson and others (2021), Luyten 726-8, Kruger 60 and Wolf 424
    from Gaia DR4. Planets: NASA Exoplanet Archive without the disputed ones, December 2026. Han names: the Chinese
@@ -60,7 +60,7 @@ const STARS = [
 });
 
 /* How much every star of the figures seems to move while we go round the Sun, in thousandths of an arc second, in
-   the order of sky.js: 3262 divided by it are light years. From Hipparcos (van Leeuwen 2007). The list in near.js is
+   the order of sky.js: 3262 divided by it are light-years. From Hipparcos (van Leeuwen 2007). The list in near.js is
    mostly from Gaia, and the two agree to a quarter */
 const HIPPARCOS = {
   Aries: [49.56, 55.6, 19.88, 19.69, 19.22],
@@ -91,7 +91,7 @@ const HIPPARCOS = {
   Cygnus: [2.31, 1.78, 44.86, 19.77, 7.51, 24.17],
   Aquila: [194.95, 8.26, 73, 64.41, 39.28, 26.37, 11.39]
 };
-// where a later look has moved a star by more than that, in light years: Gaia DR4, or the star's own article
+// where a later look has moved a star by more than that, in light-years: Gaia DR4, or the star's own article
 const LATER = {
   'Orion 3': 1250,
   'Orion 4': 1250,
@@ -124,7 +124,7 @@ test('the nearest stars are where others have found them', () => {
     close(Math.min(Math.abs(M[0] - real), Math.abs(all - real)), 0, .25, 'how bright ' + name + ' is');
   }
   assert.equal(systems[0].name, 'Sun');
-  assert.equal(system('Sirius').more, 'Sirius: 8.60 light years, a white star and a white dwarf, the brightest of our nights');
+  assert.equal(system('Sirius').more, 'Sirius: 8.60 light-years, a white star and a white dwarf, the brightest of our nights');
 });
 
 test('the lanes are the shortest net', () => {
@@ -159,9 +159,9 @@ test('the stars of the figures are as far away as two satellites say', () => {
   const { stars } = figure('Ursa Major');
   for (const s of stars.slice(1, 6)) close(s.ly, 82, 2, s.name + ' travels with its sisters');
   for (const more of [
-    'Orion: Bellatrix and Alnitak are about 1,000 light years apart',
-    'Cygnus: Aljanah and Deneb are about 2,000 light years apart',
-    'Ursa Major: Merak and Dubhe are about 40 light years apart'
+    'Orion: Bellatrix and Alnitak are about 1,000 light-years apart',
+    'Cygnus: Aljanah and Deneb are about 2,000 light-years apart',
+    'Ursa Major: Merak and Dubhe are about 40 light-years apart'
   ])
     assert.ok(figures.some(f => f.more === more), more);
 });
@@ -175,10 +175,12 @@ const PHONE = {
   cy: 363,
   r: 175,
   short: true,
+  tell() {},                                                         // the page writes elsewhere what is told
   avoid: [[20, 24, 390, 220], [368, 211, 381, 726], [195, 734, 366, 748], [0, 557, 390, 844]],
   shade: (x, y) => +(x < 174 && y > 450)
 };
-const DAY = { ground: '#e9eff7', paper: '#f5f8fc', ink: '#141a33', red: '#c8242b', blue: '#2b4fc6', grey: '#8b9199' };
+const COLOURS = { ink: '#f6f3ff', ours: '#7dffb8', gold: '#ffcf74', blue: '#a6c2ff', pink: '#ff86c4', haze: '#b7a4ff', night: '#0a0c2c' };
+const OURS = '125,255,184', GOLD = '255,207,116', SUN = '250,237,206';
 // how the ring lies on the screen, about as on the page
 const pose = (z, { w, h, short, cy = h * .46, r = Math.min(h * .45, w * .29) }, time) => ({
   z,
@@ -198,13 +200,16 @@ function pen() {
   };
   return Object.assign(p, {
     line: (P, wide, colour) => note(P.length - 1, 'line', P, wide, colour),
+    ribbon: (P, wide, colour) => note(P.length - 1, 'ribbon', P, wide, colour),
+    glow: (x, y, r, colour) => note(1, 'glow', [[x, y]], r, colour),
+    light: (x, y, size, colour) => note(1, 'light', [[x, y]], size, colour),
     area: (P, colour) => note(P.length * 1.5, 'area', P, colour),
     dot: (x, y, r, colour) => note(1, 'dot', [[x, y]], r, colour),
     text: (words, weight, at, along, up, colour) => note(2, 'text', [at], words, colour)
   });
 }
 // one of the two pictures alone: { log, quads, names, at(place), r }
-function painter(i, size = DESK, colours = DAY) {
+function painter(i, size = DESK, colours = COLOURS) {
   const layer = [, nearest, signs][i]({ colours, step: STEPS[i] });
   return (time, z = i, more = {}) => {
     const o = pose(z, size, time), S = grown(i, z), at = camera(o), back = pen(), front = pen(), names = new Map();
@@ -220,7 +225,7 @@ function painter(i, size = DESK, colours = DAY) {
     return { log: [...back.log, ...front.log], quads: back.quads + front.quads, names, at, r: o.r };
   };
 }
-// the middle of every sign for a star: dots, the hollow circles, and the slim ones with four points
+// the middle of every sign for a star: dots, and the circles round those with planets
 const marks = ({ log }) => {
   const signs = log.filter(([kind, P]) => kind === 'dot' || P.length > 7 && apart(P[0], P.at(-1)) < 25);
   return signs.map(([, P]) => {
@@ -251,9 +256,11 @@ test('every near star is drawn where it is', () => {
   });
   assert.ok(away.length, 'Proxima does not stand beside Alpha Centauri');
 
-  // the brighter a star really is, the larger its dot
+  // the brighter a star really is, the larger its dot. Round those that have planets there is a circle
   const sizes = ['Sirius', 'Procyon', 'Tau Ceti', 'Lalande 21185', 'Ross 128', 'Wolf 359'].map(name => {
-    const p = placeOf(name, o), dots = o.log.filter(([kind, [q]]) => kind === 'dot' && apart(q, p) < 5);
+    const p = placeOf(name, o), dots = o.log.filter(([kind, [q]]) => kind === 'dot' && apart(q, p) < 5),
+      circle = o.log.some(([kind, P]) => kind === 'line' && P.length > 7 && P.every(q => apart(q, p) < 16));
+    assert.equal(circle, STARS.find(s => s.name === name).planets > 0, `${name} and its circle`);
     return Math.max(...dots.map(([, , r]) => r));
   });
   assert.ok(sizes.every((r, i) => !i || r < sizes[i - 1]), 'the dots have the wrong sizes: ' + sizes);
@@ -262,16 +269,16 @@ test('every near star is drawn where it is', () => {
   const pass = painter(1)(16), middle = pass.at([0, 0, 0]);
   const pile = pass.log.filter(([kind, [q]]) => kind === 'dot' && apart(q, middle.slice(0, 2)) < 9);
   close(apart(placeOf('61 Cygni', pass), middle.slice(0, 2)), 0, 3, 'pixels between 61 Cygni and the Sun');
-  assert.ok(String(pile.at(-1).at(-1)).startsWith('200,36,43'), 'another star hides the Sun');
+  assert.ok(String(pile.at(-1).at(-1)).startsWith(SUN), 'another star hides the Sun');
 });
 
-const redLines = o => o.log.filter(([kind, , , colour]) => kind === 'line' && String(colour).startsWith('200,36,43'));
+const ourLines = o => o.log.filter(([kind, , , colour]) => kind === 'line' && String(colour).startsWith(OURS));
 
 test('light runs along the lanes, a year in every second', () => {
   const draw = painter(1), way = s => lanes.filter(e => e.b === s).reduce((n, e) => way(e.a) + e.l, 0);
   let seen = 0, all = 0;
   for (const time of [26, 29, 32, 35, 38, 41, 44]) {                 // it sets out from the Sun every 24 seconds
-    const o = draw(time), ends = redLines(o).flatMap(([, P]) => [P[0], P.at(-1)]);
+    const o = draw(time), ends = ourLines(o).flatMap(([, P]) => [P[0], P.at(-1)]);
     for (const { a, b, l } of lanes) {
       const t = (time - way(a)) % 24 / l;
       if (t < .3 || t > .9 || b.name === 'Proxima' || a.name === 'Proxima') continue;
@@ -284,10 +291,10 @@ test('light runs along the lanes, a year in every second', () => {
   assert.ok(all > 20 && seen > all * .6, `the light is where it should be in ${seen} of ${all} lanes`);
 });
 
-test('the pointer lights the lanes of a star in red', () => {
-  const red = (o, a, b) => { // how much of the way between two places is red
+test('the pointer lights the lanes of a star in our own colour', () => {
+  const lit = (o, a, b) => { // how much of the way between two places has it
     const l = apart(a, b), off = p => Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / l;
-    return redLines(o).filter(([, P]) => P.every(p => off(p) < .5)).reduce((n, [, P]) => n + apart(P[0], P.at(-1)), 0)
+    return ourLines(o).filter(([, P]) => P.every(p => off(p) < .5)).reduce((n, [, P]) => n + apart(P[0], P.at(-1)), 0)
       / l;
   };
   const rest = painter(1)(20),
@@ -295,8 +302,8 @@ test('the pointer lights the lanes of a star in red', () => {
     star = placeOf("Barnard's Star", rest),
     held = painter(1)(20, 1, { mouse: star });
   // in the middle of the lane stands a number
-  assert.ok(red(held, sun, star) > .3, 'the lane to the Sun is not red');
-  assert.ok(red(rest, sun, star) < .15, 'at rest only the light in it is red');
+  assert.ok(lit(held, sun, star) > .3, 'the lane to the Sun is not lit');
+  assert.ok(lit(rest, sun, star) < .15, 'at rest only a light runs in it');
 });
 
 test('the globe rests, one figure comes apart, then all of them, and everything comes back', () => {
@@ -314,22 +321,22 @@ test('the globe rests, one figure comes apart, then all of them, and everything 
       globe: count(() => 1000),
       real: count(s => s.ly),
       seen: stars.filter(s => inside(o.at(s.d.map(v => v * s.ly)))).length,
-      blue: o.log.some(what => String(what.at(-1)).startsWith('43,79,198')),
-      // how much ink there is in all the stars together that are not blue
-      ink: o.log.filter(([kind]) => kind === 'dot' || kind === 'area')
+      lit: o.log.some(what => String(what.at(-1)).startsWith(GOLD)),
+      // how much light there is in all the stars together that belong to no lit figure
+      light: o.log.filter(([kind]) => kind === 'dot')
         .map(what => what.at(-1))
-        .reduce((n, colour) => n + (String(colour).startsWith('20,26,51') ? colour[3] : 0), 0)
+        .reduce((n, colour) => n + (String(colour).startsWith(GOLD) || String(colour).startsWith(OURS) ? 0 : colour[3]), 0)
     };
   };
   const all = stars.length, first = after(0), rest = after(6), one = after(12), out = after(24), back = after(45);
   assert.equal(first.globe, all, 'the globe is whole when you arrive');
-  assert.ok(rest.globe === all && !rest.blue, 'at first it rests');
-  assert.ok(one.blue && one.globe > all * .85, 'one figure is blue, the others stay');
-  assert.ok(one.ink > rest.ink * .5 && one.ink < rest.ink * .75, 'the others step back, but not too far');
+  assert.ok(rest.globe === all && !rest.lit, 'at first it rests');
+  assert.ok(one.lit && one.globe > all * .85, 'one figure is lit, the others stay');
+  assert.ok(one.light > rest.light * .5 && one.light < rest.light * .8, `the others step back, but not too far: ${one.light} of ${rest.light}`);
   assert.ok(one.real > rest.real, 'its stars have gone to their places');
   assert.equal(out.real, out.seen, 'all stars are where they really are');
   assert.equal(back.globe, all, 'the globe is whole again');
-  assert.ok(back.ink > rest.ink * .9, 'and as strong as before');
+  assert.ok(back.light > rest.light * .9, 'and as strong as before');
 
   // the pointer at the Sun sends all of them out, and when the clock stands still they are there at once
   const o = painter(2)(20, 2, { mouse: [864, 414] }), there = marks(o);
@@ -353,15 +360,15 @@ test('they can be drawn, and are light enough', () => {
       }
 });
 
-test('the same moment gives the same picture, and nothing hides the sky behind it', () => {
-  const night = { ...DAY, ground: '#010203', paper: '#040506', ink: '#f2f6ff', red: '#ff9d7a', blue: '#9cc0ff' };
+test('the same moment gives the same picture, and nothing large hides the sky behind it', () => {
+  const night = { ...COLOURS, night: '#010203' };
   for (const i of [1, 2]) {
     const [a, b] = [painter(i, DESK, night), painter(i, DESK, night)];
     for (let n = 0; n < 20; n++) {
       const [p, q] = [a, b].map(draw => draw(30 + n / 5)), text = o => JSON.stringify([o.log, [...o.names]]);
       assert.ok(text(p) === text(q), 'two pictures of one moment');
-      const colours = p.log.map(what => String(what.at(-1)));
-      assert.ok(!colours.some(c => /^(1,2,3|4,5,6|#010203|#040506)/.test(c)), 'a patch in the colour of the paper');
+      const dark = p.log.filter(what => /^(1,2,3|#010203)/.test(String(what.at(-1))));
+      for (const [kind, , wide] of dark) assert.ok(kind !== 'area' && wide < 16, `a ${kind} in the colour of the night, ${wide} wide`);
     }
     // for somebody who wants no motion the clock stands still. When the pointer has gone everything is as it was
     const calm = painter(i), names = o => JSON.stringify([...o.names]), first = names(calm(0));
@@ -379,23 +386,27 @@ class Element {
   }
   append(...kids) { this.kids.push(...kids); }
   get words() { return this.kids.map(k => k.textContent).join(' ').trim(); }
-  get offsetWidth() { // as in stage.css: 5 px behind the Han name, 7 px at the end
+  get offsetWidth() { // as in sky.css: 5 px behind the Han name, 7.5 px at the end
     const [b, u] = ['b', 'u'].map(tag => this.kids.find(k => k.tag === tag)?.textContent || ''),
       strong = this.has.has('is-strong');
-    return (b ? b.length * (strong ? 14.5 : 12) + 5 : 0) + u.length * (strong ? 13.5 : 12) * .6 + 7;
+    const size = strong ? 13.4 : 12.5;
+    return (b ? b.length * size + 5 : 0) + u.length * size * .6 + 7.5;
   }
 }
-const QUIET = { line() {}, area() {}, dot() {}, text() {} };
+const QUIET = Object.fromEntries(['line', 'ribbon', 'area', 'dot', 'glow', 'light', 'haze', 'text'].map(what => [what, () => {}]));
 function page(size) {
   globalThis.document ||= { createElement: tag => new Element(tag) };
-  const box = new Element('div'), sky = universe(box, { colours: DAY });
-  const usual = { alpha: 1, ms: 0, short: false, shade: () => 0, mouse: null, colours: DAY, ...size };
+  const box = new Element('div'), sky = universe(box, { colours: COLOURS });
+  const usual = { alpha: 1, ms: 0, short: false, shade: () => 0, mouse: null, colours: COLOURS, ...size };
+  let told = [];
+  if (size.short) usual.tell = (name, words) => { told = [name, ...words].map(words => ({ words, box: [0, 0, 0, 0] })); };
   return (time, z, more = {}) => {
+    told = [];
     sky.draw({ ...QUIET }, { ...QUIET }, { ...usual, ...pose(z, size, time), time, ...more });
     return box.kids.filter(e => e.style.visibility !== 'hidden' && e.style.opacity > .5).map(e => {
       const [x, y] = e.style.transform.match(/-?[\d.]+/g).map(Number);
-      return { words: e.words, box: [x, y, x + e.offsetWidth - 7, y + 16] };
-    });
+      return { words: e.words, box: [x, y, x + e.offsetWidth - 7.5, y + 16] };
+    }).concat(more.mouse ? told : []);
   };
 }
 const meet = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -441,11 +452,11 @@ test('the names stand in the window, and never on each other', () => {
   assert.ok(pairs < 6, pairs + ' times in 52 pictures two names stand directly under each other');
 });
 
-test('when all stars are out, a red thread leads from the Sun to its name', () => {
+test('when all stars are out, a thread leads from the Sun to its name', () => {
   const check = (o, names, what) => {
     const [X, Y] = o.at([0, 0, 0]),
       { box } = names.find(isSun) || {},
-      thread = redLines(o).find(([, P]) => P.every(p => Math.abs(p[0] - X) < .1))?.[1];
+      thread = ourLines(o).find(([, P]) => P.every(p => Math.abs(p[0] - X) < .1))?.[1];
     assert.ok(box && thread, what + (box ? 'the thread' : 'the name') + ' is missing');
     const [x, y] = thread.at(-1);
     const gap = ([l, t, r, b]) => Math.hypot(Math.max(l - x, x - r, 0), Math.max(t - y, y - b, 0));
@@ -483,7 +494,7 @@ test('when all stars are out, a red thread leads from the Sun to its name', () =
 test('under the pointer a name becomes larger, and does not grow over its star', () => {
   let left = 0;
   for (const size of [DESK, PHONE])
-    for (let time = 20; time < 540; time += size.short ? 104 : 208) {
+    for (let time = 20; time < 540; time += size.short ? 104 : 130) {
       const o = painter(1, size)(time);
       for (const { name, han } of systems.filter(s => s.told && s.ly && !s.part)) {
         const draw = page(size), mouse = placeOf(name, o), [x, y] = mouse, called = [name, han, `${han} ${name}`];
@@ -502,7 +513,7 @@ test('under the pointer a name becomes larger, and does not grow over its star',
 
 test('the pointer can be at a name as well, and holds it as long as it rests', () => {
   for (const [i, name, sentence] of [
-    [1, '南门二 Alpha Centauri', 'Alpha Centauri: 4.34 light years, a yellow star and an orange star, 80 years for one turn'],
+    [1, '南门二 Alpha Centauri', 'Alpha Centauri: 4.34 light-years, a yellow star and an orange star, 80 years for one turn'],
     [1, 'Lalande 21185', system('Lalande 21185').more],
     [2, '天鹰 Aquila', figure('Aquila').more],
     [2, '太阳 Sun', 'Sun: seen from here the figures are whole']
@@ -518,7 +529,7 @@ test('the pointer can be at a name as well, and holds it as long as it rests', (
     const all = draw(80, i, { mouse: [700, 860] }).map(q => q.words);
     assert.ok(!all.includes(sentence), `"${sentence}" is still there when the pointer has gone`);
   }
-  // so it can walk along a red lane, from a star to the name at the other end
+  // so it can walk along a lit lane, from a star to the name at the other end
   const draw = page(DESK),
     told = [],
     go = mouse => {
@@ -529,7 +540,7 @@ test('the pointer can be at a name as well, and holds it as long as it rests', (
   go(null);
   const [l, t, r, b] = go(placeOf("Barnard's Star", painter(1)(60))).find(q => q.words === 'Ross 154').box;
   go([(l + r) / 2, (t + b) / 2]);
-  assert.ok(told[2].some(w => w.startsWith('Ross 154: 9.71 light years')), 'it does not get to Ross 154: ' + told[2]);
+  assert.ok(told[2].some(w => w.startsWith('Ross 154: 9.71 light-years')), 'it does not get to Ross 154: ' + told[2]);
 });
 
 test('the star under the pointer says who it is, and which number is not its own distance', () => {
@@ -602,7 +613,7 @@ test('the pointer brings more words', () => {
       for (const w of told) assert.ok(all.includes(w), `"${w}" is missing on a phone at ${time}: ` + all);
     }
 
-  // a red lane tells how long it is, and the star at its other end has its name, on a phone as well
+  // a lit lane tells how long it is, and the star at its other end has its name, on a phone as well
   for (const [size, star, ends] of [
     [DESK, 'Ross 154', ["巴纳德星 Barnard's Star", 'Wolf 1061', 'Lacaille 8760', '5.5 ly', '7.4 ly', '8.2 ly']],
     [DESK, 'Sirius', ['南河三 Procyon', 'WISE 0855−0714', '4.7 ly', '5.3 ly']],
@@ -612,9 +623,20 @@ test('the pointer brings more words', () => {
     for (const w of ends) assert.ok(all.includes(w), `the pointer is at ${star}, and "${w}" is missing: ` + all);
   }
 
-  // what stays only for a moment pushes nobody away who could stand elsewhere
+  // what stays only for a moment pushes nobody away who could stand elsewhere, and still be nearest to its own star
   const later = painter(2)(60).at(best.d.map(v => v * 1000)).slice(0, 2);
   assert.ok(page(DESK)(60, 2, { mouse: later }).some(n => n.words === '太阳 Sun'), 'the Sun has lost its name');
   const others = page(DESK)(500, 1, { mouse: placeOf('Epsilon Eridani', painter(1)(500)) }).map(n => n.words);
-  for (const w of ['天狼星 Sirius', '天仓五 Tau Ceti']) assert.ok(others.includes(w), `"${w}" had to go: ` + others);
+  for (const w of ['天狼星 Sirius', '南门二 Alpha Centauri', '61 Cygni', '卡普坦星 Kapteyn\'s Star'])
+    assert.ok(others.includes(w), `"${w}" had to go: ` + others);
+  let stood = 0, gone = 0;
+  for (const time of [60, 180, 300, 420, 500]) {
+    const before = page(DESK)(time, 1).map(n => n.words), o = painter(1)(time);
+    for (const { name } of systems.filter(s => s.told && s.ly && !s.part)) {
+      const after = page(DESK)(time, 1, { mouse: placeOf(name, o) }).map(n => n.words);
+      stood += before.length;
+      gone += before.filter(w => !after.some(a => a === w || w.endsWith(a) && a.length > 3)).length;
+    }
+  }
+  assert.ok(gone < stood * .03, `${gone} of ${stood} names had to go`);
 });

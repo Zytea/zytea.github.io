@@ -1,4 +1,4 @@
-/* On the way from the Local Group to the clusters: the galaxies next door, from 10 to 60 million light years away.
+/* On the way from the Local Group to the clusters: the galaxies next door, from 10 to 60 million light-years away.
 
      shore       25 galaxies that many people have seen a photograph of, each with the face it turns to us; the ring
                  that twelve of them make round our own small group; the smaller ones between them; the swarm of
@@ -15,14 +15,15 @@
               its galaxies stands. Nearly half of the large ones farther out stand where their speed puts them */
 import { RAD as D, TAU, chance, clamp, mix, seedOf, smooth } from './draw.js';
 import { aside } from './deep.js';
-import { cross, dot, flat, framed, grow, lens, less, naming, plus, shades, unit } from './halo.js';
+import { cross, dot, flat, framed, grow, lens, less, naming, plus, unit } from './halo.js';
 import { orbit } from './orbit.js';
+import { shades } from './star.js';
 import { grown } from './steps.js';
 
 /* The galaxies with a face. Each is drawn as it looks from here: north is up and east is left. Add one by adding an
    entry, with what fits of this:
-     at          right ascension, declination, million light years
-     wide        thousand light years from end to end
+     at          right ascension, declination, million light-years
+     wide        thousand light-years from end to end
      lie, flat   where its long side points, in degrees from north over east, and how broad it looks: 1 when we look
                  down on it, .2 when we nearly see its edge
      turn        Z: outwards its arms run against the clock. S: with it
@@ -115,10 +116,10 @@ export const FACES = [
 
 /* The Council of Giants, as Marshall McCall found it in 2014: twelve large galaxies stand in a ring round our Local
    Group. Its middle, seen from here, and the direction in which its axle points: longitude and latitude in the Milky
-   Way, million light years */
+   Way, million light-years */
 export const COUNCIL = { middle: [288.4, 69.8, 2.66], axle: [43.6, -.7], r: 12.22 };
 
-/* The small galaxies, from near to far: right ascension, declination, million light years. First the bright ones,
+/* The small galaxies, from near to far: right ascension, declination, million light-years. First the bright ones,
    then the dim and the faint ones */
 const BRIGHT = `17.4 35.7 9.7, 68.2 71.9 9.8, 203.4 -48.1 10.4, 207.3 -36.1 10.4, 67.7 64.8 10.4, 68 63.6 10.5,
   112.2 69.2 10.7, 78.6 62.6 11.1, 205 -31.6 11.2, 124.8 70.7 11.3, 207 -53.4 11.7, 359.5 -32.6 11.8,
@@ -177,7 +178,7 @@ const FAINT = `205 40.7 10.1, 218.8 -49.4 10.3, 174 45.3 10.5, 207.7 38 10.8, 18
   23.6 15.8 34.3, 152.2 70.7 34.6, 161.6 11.8 35.9, 170.8 13.7 36.3, 169.8 14.3 36.3, 168.7 12.7 36.3,
   40.1 38.9 36.6, 162.9 14.1 36.9, 167.6 0.6 37.3, 170.1 13.6 37.3, 166.5 -1.4 37.8, 40.2 39.4 37.8, 170.6 13 38,
   39 38.8 38.1, 189.1 26.1 38.5, 188.6 25.5 38.7, 166.8 -.2 40.1`;
-/* The large ones farther out: right ascension, declination, million light years, thousand light years from end to
+/* The large ones farther out: right ascension, declination, million light-years, thousand light-years from end to
    end, how broad they look, and where their long side points, as above. First the spirals, then the old round ones.
    Where the distance is 0 the galaxy is one of the Virgo cluster. One cannot measure well how deep in the swarm each
    of them stands, so chance decides */
@@ -260,8 +261,8 @@ export const nearby = {
     )))
 };
 
-const GOLD = shades(255, 208, 138), PEARL = shades(255, 236, 206), COOL = shades(160, 198, 255);
-const WHITE = shades(240, 246, 255), DARK = shades(26, 36, 86);
+const GOLD = shades([236, 206, 154]), PEARL = shades([247, 233, 208]), COOL = shades([170, 188, 218]);
+const WHITE = shades([240, 243, 248]), DARK = shades([32, 22, 30]);
 
 /* A galaxy as a list of strokes, measured in its own radius, already lying as it lies on the sky. In the order in
    which they are painted:
@@ -425,7 +426,7 @@ function layer({ equatorial, galactic }) {
       strokes: likeness(g),
       own: Math.sqrt(g.wide / 90),
       half: [Math.hypot(s, c * g.flat), Math.hypot(c, s * g.flat)],   // how far it reaches to each side, and up
-      more: `${Math.round(g.at[2])} million light years. ${g.fact}`,
+      more: `${Math.round(g.at[2])} million light-years. ${g.fact}`,
       seen: g.seen ? numbers(g.seen) : []
     };
   });
@@ -492,7 +493,7 @@ function layer({ equatorial, galactic }) {
       // never fill it
       const seen = new Map();
       for (const g of faces) {
-        const r = ((6.4 * k ** .55 * g.own) ** -4 + (.15 * g.at[2] * k) ** -4) ** -.25;
+        const r = ((9.6 * k ** .55 * g.own) ** -4 + (.2 * g.at[2] * k) ** -4) ** -.25;
         let [x, y, deep] = L.to(g.place);
         if (g.beside) {
           const [name, left, up] = g.beside, other = seen.get(name);

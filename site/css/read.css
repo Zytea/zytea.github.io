@@ -1,0 +1,89 @@
+/* A longer text: on the left its parts, on a stem that is thick as far as one has read; then the text; and on the right
+   whatever belongs beside it. tools/reading.mjs has the HTML. */
+.read { padding-top: calc(60 * var(--u)); padding-bottom: calc(120 * var(--u)); display: grid; grid-template-columns: calc(94 * var(--u) + 232px) minmax(0, 1fr); }
+
+/* ---------- the parts. The stem and its twigs are lines with the slope of the signature */
+.toc { position: sticky; top: 0; align-self: start; padding: 104px 20px 60px 0; }
+.toc::before { content: ""; position: absolute; left: 19.9px; top: -400px; bottom: 20px; width: 2.2px; background: linear-gradient(transparent, var(--ink) 330px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 60px), 60% 100%, 40% 100%, 0 calc(100% - 60px)); }
+/* the light of the signature goes down the stem while one reads */
+.toc .done { position: absolute; left: 19px; top: -400px; width: 4px; height: 400px; background: linear-gradient(transparent, var(--ink) 330px); }
+.toc .done::after { content: ""; position: absolute; left: 2px; bottom: 0; width: 96px; height: 96px; translate: -50% 50%; background: var(--light) center / contain no-repeat; }
+.toc ol { padding-left: 62px; }
+.toc a { position: relative; display: flex; align-items: center; min-height: 52px; padding: 6px 0; font-size: 1rem; line-height: 1.3; color: var(--soft); transition: color .15s; }
+.toc a:hover { color: var(--link); }
+.toc a.is-on { color: var(--ink); font-weight: 600; }
+.toc .is-out a { color: var(--ink); gap: 9px; }
+.toc .is-out .out { width: 14px; height: 14px; }
+.toc a::before { content: ""; position: absolute; left: -41px; top: calc(50% - 30.7px); height: 30.7px; border-left: 2.4px solid var(--ink); transform: skewX(36.87deg); transform-origin: 0 0; }
+.toc a::after { content: ""; position: absolute; left: -18px; top: calc(50% - 1px); width: 10px; height: 2px; background: var(--ink); }
+
+/* ---------- the text */
+.story { display: grid; grid-template-columns: minmax(0, min(calc(690 * var(--u)), 41em)) minmax(0, 1fr); column-gap: calc(76 * var(--u)); padding-top: calc(44 * var(--u)); }
+.story > section { grid-column: 1; padding-top: 56px; }
+.story h2 { font-size: clamp(1.625rem, calc(34 * var(--u)), 2.75rem); line-height: 1.14; letter-spacing: -.018em; margin-bottom: 18px; text-wrap: balance; }
+.story h3 { font-size: clamp(1.25rem, calc(24 * var(--u)), 1.8rem); line-height: 1.25; letter-spacing: -.01em; margin: 1.6em 0 .5em; text-wrap: balance; }
+.story :is(p, li, dd, td, th) { font-size: clamp(1.125rem, calc(19.5 * var(--u)), 1.5625rem); line-height: 1.66; }
+.story p { margin-bottom: 1em; }
+.story .here { display: none; }
+.story :is(ul, ol):not([class]) { margin: 0 0 1em 1.3em; }
+.story ul:not([class]) > li { list-style: none; position: relative; }
+.story ul:not([class]) > li::before { content: ""; position: absolute; left: -1.05em; top: .5em; height: .62em; border-left: 2.4px solid var(--ink); transform: skewX(-36.87deg); }
+.story ol:not([class]) > li { list-style: decimal; }
+.story li { padding: .16em 0; }
+.story math { font-family: "STIX Two Math", "Cambria Math", math; font-size: 1.06em; }
+/* the tables that rows of equations and matrices are made of (tools/maths.mjs) */
+mtd { padding: .28em .5em; }
+mtd.r { text-align: right; padding-right: 0; }
+mtd.l { text-align: left; padding-left: 0; }
+.cases mtd.l { padding-left: .1em; padding-right: 1.1em; }
+mtd.gap { padding-left: 2em; }
+.tight mtd { padding: .06em .25em; }
+mtd.bar { border-left: 1px solid; }
+mtr.line mtd { border-top: 1px solid; }
+.closed { border-bottom: 1px solid; }
+mrow.b { font-weight: 700; }
+mrow.it, mi.it { font-style: italic; }
+mrow.tt { font-family: ui-monospace, Consolas, monospace; }
+mo.vec { font-size: .7em; }
+mrow.boxed { border: 1px solid; padding: .3em .4em; }
+mrow.cancel { background: linear-gradient(to top right, transparent calc(50% - .6px), currentColor calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)); }
+.story .sources { margin-top: 26px; }
+.story .sources :is(li, p) { font-size: 1rem; line-height: 1.5; }
+
+/* what stands beside it */
+.topics { grid-column: 2; grid-row: 1 / span 2; padding-top: 64px; }
+.topics h3 { font-size: 1rem; font-weight: 500; line-height: 1.5; letter-spacing: 0; margin: 0; color: var(--soft); padding-bottom: 10px; border-bottom: var(--line); }
+.topics ul { padding-top: 8px; margin: 0 !important; }
+.topics li { font-size: 1.0625rem !important; line-height: 1.35 !important; padding: 7px 0 !important; }
+.topics li::before { display: none; }
+.story .is-wide { grid-column: 1 / -1; margin-top: 52px; display: grid; grid-template-columns: minmax(0, min(calc(860 * var(--u)), 100%)) minmax(0, 1fr); column-gap: calc(48 * var(--u)); align-items: end; }
+.story .is-wide figcaption { margin: 0; }
+/* a caption that would have no room for more than two words stands below */
+@media (max-width: 1240px) {
+  .story .is-wide { display: block; max-width: calc(860 * var(--u)); }
+  .story .is-wide figcaption { margin-top: 16px; }
+}
+.story figcaption { font-size: 1rem; line-height: 1.5; }
+.beside { grid-column: 2; align-self: end; position: relative; margin: 0 0 calc(10 * var(--u)) calc(16 * var(--u)); padding-top: calc(var(--high, 420) * var(--u)); }
+.beside figcaption { padding-top: 22px; max-width: 24em; }
+
+@media (max-width: 1000px) {
+  .read { display: block; padding-left: calc(var(--edge) + 58px); }
+  /* the list of parts is not there, the stem is: it still shows how far one has come */
+  .toc { position: absolute; left: 0; top: 0; bottom: 0; align-self: stretch; padding: 0; width: 0; }
+  .toc ol { display: none; }
+  .toc::before { left: calc(var(--stem) - 1.1px); top: 0; bottom: 0; clip-path: none; }
+  .toc .done { left: calc(var(--stem) - 2px); top: 0; height: 0; max-height: 100%; background: var(--ink); }
+  .toc::before { background: var(--ink); }
+  .story { display: block; }
+  .story .is-wide { max-width: none; }
+  .topics { padding-top: 40px; }
+  .topics ul { columns: 2; column-gap: 32px; }
+  .topics li { break-inside: avoid; }
+  .beside { margin: 54px 0 0; }
+  .beside figcaption { max-width: none; }
+}
+@media (max-width: 699px) {
+  .read { padding-left: calc(var(--edge) + 40px); }
+  .topics ul { columns: 1; }
+}

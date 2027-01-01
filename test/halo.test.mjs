@@ -15,7 +15,7 @@ const angle = (a, b) => Math.acos(Math.min(1, dot(a, b) / long(a) / long(b))) / 
 const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} should be ${b}`);
 const called = (list, name) => list.find(g => g.name === name) || assert.fail(`${name} is missing`);
 
-/* name | right ascension | declination | thousand light years | how far off it may be, in parts of the distance. From
+/* name | right ascension | declination | thousand light-years | how far off it may be, in parts of the distance. From
    the articles on Wikipedia, so that a slip of the pen in halo.js shows. Everybody measures a little differently, and
    everybody finds the middle of the two Clouds somewhere else */
 const PLACES = [

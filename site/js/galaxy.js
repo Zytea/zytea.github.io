@@ -1,6 +1,5 @@
-/* The Milky Way as an engraving. By day the stars are ink on pale paper, and the dust that hides them is white. At
-   dusk (colours.dark) everything is light on a blue sky, and the dust is dark. Blue are the nurseries where stars are
-   born, red is what belongs to us.
+/* The Milky Way in its own light: old, warm stars in the middle, young blue ones in the arms, and between them the dark
+   lanes of dust. Pink are the nurseries where stars are born, red is what belongs to us.
 
      milkyWay   the layer. universe.js turns it, zooms it and gives it its pens
 
@@ -11,9 +10,10 @@
               there they go on with about the same twist, guided by the few directions in which we look along an arm,
               and the fine line beside them is broken
 
-   All lengths in here are thousands of light years. A place is [towards the Sun, the way the disc turns, up], seen
+   All lengths in here are thousands of light-years. A place is [towards the Sun, the way the disc turns, up], seen
    from the middle of the galaxy */
 import { RAD as D, chance, clamp, mix, smooth } from './draw.js';
+import { here as marked, rgb } from './star.js';
 
 // ---------- the lists
 const KPC = 3.26156;                                                  // a kiloparsec
@@ -43,7 +43,7 @@ const NAMES = [
   '猎户支臂|Local Arm|4|-45 -50|Our own, a short one',
   '外缘旋臂|Outer Arm|0|-349 -290|Probably the far end of the Norma Arm'
 ];
-/* Star nurseries: longitude, latitude, light years; ... All that are known to a fifth of their distance, but the
+/* Star nurseries: longitude, latitude, light-years; ... All that are known to a fifth of their distance, but the
    three that lie right in the middle */
 const NURSERIES = `
   305.2,0.01,13050; 339.88,-1.25,6790; 348.7,-1.04,11020; 351.44,0.65,4340; 359.61,-0.24,8700; 0.31,-0.2,9540;
@@ -73,7 +73,7 @@ const NURSERIES = `
   176.51,0.2,3140; 183.72,-3.66,5190; 188.94,0.88,6850; 192.16,-3.81,4940; 192.6,-0.04,5430; 196.45,-1.67,13480;
   209,-19.38,1350; 211.59,1.05,13650; 213.7,-12.59,2840; 229.57,0.15,14960; 232.62,0.99,5470; 236.81,1.98,10000;
   240.31,0.07,17440`;
-/* Globular clusters: name (a number alone is an NGC number), longitude, latitude, light years, weight in ten thousand
+/* Globular clusters: name (a number alone is an NGC number), longitude, latitude, light-years, weight in ten thousand
    Suns; ... All that lie within the ring. The best known are in the next list */
 const GLOBULARS = `
   288,151.3,-89.4,29300,9.6; 362,301.5,-46.2,28800,25; 1851,244.5,-35,39000,28; 2298,245.6,-16,32100,5;
@@ -109,7 +109,7 @@ const GLOBULARS = `
   Pal 11,31.8,-15.6,45700,1.4; 6838,56.7,-4.6,13000,3.8; 6864,20.3,-25.7,66900,46; 6934,52.1,-18.9,51300,15;
   6981,35.2,-32.7,54300,8.1; 7078,65,-27.3,34900,52; 7089,53.4,-35.8,38100,62; 7099,27.2,-46.8,27600,12;
   Pal 12,30.5,-47.7,60300,0.62`;
-/* Places with a name. Add one by adding a line: kind | Han name | name | longitude | latitude | light years | one
+/* Places with a name. Add one by adding a line: kind | Han name | name | longitude | latitude | light-years | one
    true thing. The kinds: # a nursery or a young cluster, + a star that exploded or flared up, o a black hole, . a
    globular cluster. With a ! before it the name is there as long as it has room, without it only when the pointer is
    near. The distances: W49 and the farthest nursery like the other nurseries, the globular clusters like the others
@@ -154,7 +154,7 @@ const HEART = {
   han: '银心',
   name: 'Galactic Centre',
   rank: 1,
-  more: '26,700 light years. A black hole of 4.3 million Suns'
+  more: '26,700 light-years. A black hole of 4.3 million Suns'
 };
 
 // ---------- the shape of the galaxy
@@ -222,7 +222,7 @@ function dusty(x, y) {
 // ---------- what is really there
 const count = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');            // 13050 -> 13,050
 const read = list => list.trim().split(/;\s*/).map(s => s.split(','));
-/* A place by its longitude and latitude in the sky, in degrees, and its distance in light years. room: how far the
+/* A place by its longitude and latitude in the sky, in degrees, and its distance in light-years. room: how far the
    ink keeps away from it */
 const place = (l, b, far, more) => {
   const flat = Math.cos(b * D) * far / 1000;
@@ -233,14 +233,14 @@ export const nurseries = read(NURSERIES).map(([l, b, far]) => place(+l, +b, +far
   han: '恒星形成区',
   name: 'Star nursery',
   room: .5,
-  more: `${count(far)} light years`
+  more: `${count(far)} light-years`
 }));
 export const globulars = read(GLOBULARS).map(([name, l, b, far, weight]) => place(+l, +b, +far, {
   key: name,
   name: Number(name) ? 'NGC ' + name : name,
   size: .8 + .6 * (weight / 10) ** .36,
   weight: +weight,
-  more: `${count(far)} light years. As heavy as ${count(Math.round(weight * 1e4))} Suns`
+  more: `${count(far)} light-years. As heavy as ${count(Math.round(weight * 1e4))} Suns`
 })).filter(g => Math.hypot(...g) > 4.5);                              // nearer to the middle they would hide it
 export const places = PLACES.map(line => {
   const [kind, han, name, l, b, far, more] = line.split('|');
@@ -252,18 +252,18 @@ export const places = PLACES.map(line => {
     always: kind[0] === '!',
     near: far < 2000,
     room: .85,
-    more: `${count(far)} light years. ${more}`
+    more: `${count(far)} light-years. ${more}`
   });
 });
 const sun = place(0, 0, 0, { room: 1.1 });
 
-// ---------- the ink
-/* The dots of an arm stand in rows. The first is a string of pearls along its crest. Every row behind it keeps a
-   larger distance, has fewer and finer dots and is less orderly, until they are dust. For each row: how far behind
-   the crest, how far apart, how large and how disorderly the dots are */
+// ---------- the stars
+/* The stars of an arm are strewn along its crest, and behind it they get fewer, finer and looser, until they are dust. They
+   are strewn row by row, so that no hole and no clot comes about by chance. For each row: how far behind the crest, how far
+   apart, how large and how disorderly its stars are */
 const ROWS = [
-  [0, .8, 1.62, 0], [.58, .92, 1.3, .05], [1.26, 1.18, 1.02, .1], [2.1, 1.65, .8, .15], [3.15, 2.35, .64, .2],
-  [4.5, 3.3, .55, .27], [6.2, 4.8, .5, .34]
+  [0, .8, 1.5, .34], [.58, .92, 1.24, .44], [1.26, 1.18, .98, .5], [2.1, 1.65, .8, .54], [3.15, 2.35, .64, .56],
+  [4.5, 3.3, .55, .58], [6.2, 4.8, .5, .6]
 ];
 /* Come closer, and first one, then two finer dots stand beside every dot of the first two rows, and of the heart. S
    is how much larger than the ring the galaxy is. FINER: how far along the arm, how far outwards, how large */
@@ -286,7 +286,7 @@ function starsOf(coarse) {
         const crest = r + girth(r) * CREST + behind * q, half = step / 2 / crest / D;
         const R = crest + bell() * loose * gap * q, c = b + half + bell() * loose * half * 2, h = bell() * .16;
         const swell = 1 + .2 * Math.sin(b * .11 + wave) * Math.sin(b * .043 + arm.hi);
-        const s = q * (bright ? 2.2 : size * (.4 + .6 * k ** .7) * swell * mix(.9, 1.1, any()));
+        const s = q * (bright ? 2.2 : size * (.4 + .6 * k ** .7) * swell * mix(.72, 1.36, any() ** 1.7));
         b += half * 2;
         if (k < .05) { b++; continue; }
         const [x, y] = spot(R, c);
@@ -323,13 +323,14 @@ function heartOf(coarse) {
       free = (p.u - s.u) ** 2 + (p.w - s.w) ** 2 > least * least;
     }
     if (!free) continue;
-    const [x, y] = onBar(s.u, s.w);
-    out.push({ ...s, x, y, flat: smooth(.75, 1.2, s.far), veil: 0 });
+    // and then a little to one side, or they would stand like the seeds of a sunflower
+    const aside = () => (any() - .5) * .8 * s.apart, [x, y] = onBar(s.u + aside(), s.w + aside());
+    out.push({ ...s, x, y, size: s.size * mix(.75, 1.3, any() ** 1.7), flat: smooth(.75, 1.2, s.far), veil: 0 });
   }
   return out;
 }
 
-/* A plate: all the dots, and how much ink there is about in every thousand light years, so that names can look for a
+/* A plate: all the dots, and how much ink there is about in every thousand light-years, so that names can look for a
    quiet place. coarse: more than 1 for a small screen: fewer and larger dots */
 function engrave(coarse) {
   const stars = starsOf(coarse), heart = heartOf(coarse), bright = stars.filter(s => s.size > 2 * coarse);
@@ -347,8 +348,8 @@ function engrave(coarse) {
 // ---------- the names of the arms
 // how wide the letters are, in letter heights. A Chinese character is larger, so that its strokes stay open
 const WIDE = {
-  A: .89, C: .94, E: .79, G: .96, I: .28, L: .73, M: 1.02, N: .9, O: .96, P: .83, R: .88, S: .85, T: .81, U: .86,
-  '-': .55, ' ': .4
+  A: .73, C: .77, E: .63, G: .81, I: .28, L: .57, M: .91, N: .78, O: .81, P: .67, R: .72, S: .66, T: .63, U: .73,
+  '-': .41, ' ': .3
 };
 const HAN = 1.32;
 /* They lie in the disc, letter by letter, in the gap before the dust of their arm. r: how many pixels the ring has.
@@ -360,7 +361,7 @@ function lettering(r, short) {
     const [han, name, number, middles, more] = line.split('|'), arm = arms[number];
     if (short && arm.hi - arm.lo < 90) return null;                   // a small screen has no room for a short arm
     const text = [...(short ? '' : han + ' ') + name.toUpperCase()];
-    const wides = text.map(l => (WIDE[l] ?? HAN) + .15), all = wides.reduce((sum, w) => sum + w, 0);
+    const wides = text.map(l => (WIDE[l] ?? HAN) + .2), all = wides.reduce((sum, w) => sum + w, 0);
     const middle = b => rim(arm, b) - dust(arm, b) - .95 - em / 2;
     const read = (azimuth, way) => {
       let run = -all / 2;
@@ -409,16 +410,16 @@ function measure(text, high, weight, face) {
   if (known) return known;
   let wide = [...text].reduce((sum, l) => sum + (l > '\u2e80' ? 1 : .58) * high, 0);
   if (ruler) {
-    ruler.font = font + ', serif';
+    ruler.font = font + ', sans-serif';
     wide = ruler.measureText(text).width;
   }
   if (!ruler || document.fonts.check(font, text)) widths.set(font + text, wide);
   return wide;
 }
-// how long a name is on the page, see .asp-tags in stage.css: 5 px behind the Chinese name, 7 px at the end
-const lengthOf = (han, name, strong) => (han ? measure(han, (strong ? 14.5 : 12) * TYPE, 600, 'Noto Serif SC') : 0)
-  + (name ? measure(name, (strong ? 13.5 : 12) * TYPE, strong ? 500 : 400, 'Zalando Sans Expanded') : 0)
-  + (han ? 12 : 7) * TYPE;
+// how long a name is on the page, see .tags in sky.css: 5 px behind the Chinese name, 7.5 px at the end
+const lengthOf = (han, name, strong) => (han ? measure(han, (strong ? 13.4 : 12.5) * TYPE, 500, 'Noto Sans SC') : 0)
+  + (name ? measure(name, (strong ? 13.4 : 12.5) * TYPE, strong ? 600 : 500, 'Mona Sans') : 0)
+  + (han ? 12.5 : 7.5) * TYPE;
 
 const boxAt = ({ x, y, gap }, [a, b], long, high) => {
   const left = a > 0 ? x + gap : a < 0 ? x - gap - long : x - long / 2;
@@ -558,17 +559,14 @@ export function milkyWay({ colours, galactic, CENTRE }) {
   const trail = Array.from({ length: 31 }, (_, i) => [...spot(SUN, -i / 30 * 66 / TURN * 360), 0]);
   const circle = Array.from({ length: 29 }, (_, i) => spot(1, i * 360 / 28));
 
-  /* The colours. GAP is what keeps two things apart. At dusk the rows behind the crest of an arm grow bluer and
-     fainter, and the old stars in the middle are warmer than the young ones in the arms */
-  const rgb = c => typeof c === 'string' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c,
-    { dark } = colours;
-  const [ink, paper, ground, red, blue] = ['ink', 'paper', 'ground', 'red', 'blue'].map(name => rgb(colours[name]));
-  const DUST = dark ? paper.map(v => v * .76) : paper, GAP = dark ? paper.map(v => v * .85) : ground;
-  const LANE = dark ? DUST : [255, 255, 255], FINE = dark ? [...rgb(colours.line || colours.ink), .5] : [...ink, .3];
-  const OLD = dark ? [255, 240, 214] : ink, WARM = [255, 226, 180, .65];
-  const TONES = ROWS.map((_, row) => dark ? [...ink.map((v, i) => mix(v, blue[i], row * .09)), 1 - row * .06] : ink);
-  const LIGHT = shine.map(list => list.map(p => [170, 205, 255, .24 * p.k]));
-  const FADE = trail.map((_, i) => [...red, (1 - i / 30) ** .8]);
+  /* The colours. GAP is what keeps two things apart. The rows behind the crest of an arm grow bluer and fainter, and the
+     old stars in the middle are warmer than the young ones in the arms */
+  const [ink, night, ours, blue, pink] = ['ink', 'night', 'ours', 'blue', 'pink'].map(name => rgb(colours[name]));
+  const DUST = night.map(v => v * .8), GAP = night, FINE = [...blue, .42];
+  const OLD = [246, 228, 194], BALLS = [247, 233, 206], WARM = [241, 212, 166], RED = [222, 158, 130], FLASH = [240, 186, 136];
+  const TONES = ROWS.map((_, row) => [...ink.map((v, i) => mix(v, blue[i], .1 + row * .1)), 1 - row * .05]);
+  const LIGHT = shine.map(list => list.map(p => [156, 174, 208, .36 * p.k]));
+  const FADE = trail.map((_, i) => [...ours, (1 - i / 30) ** .8]);
 
   // what goes on from one picture to the next
   const AXES = [galactic(180, 0), galactic(90, 0), galactic(0, 90)];
@@ -621,7 +619,7 @@ export function milkyWay({ colours, galactic, CENTRE }) {
       hush,
       back,
       front,
-      unit: v.px / 54,                                                // a thousand light years, in pixels
+      unit: v.px / 54,                                                // a thousand light-years, in pixels
       mark: Math.min(1.5, big * coarse) * .92,                        // how large a sign is
       depth: (x, y, z) => x * a2 + y * b2 + z * h2,
       at: p => [X(p[0], p[1], p[2]), Y(p[0], p[1], p[2])],
@@ -797,7 +795,8 @@ export function milkyWay({ colours, galactic, CENTRE }) {
     }
     let labels = seats(sides);
     const rest = labels, hit = ask();
-    if (hit) {
+    if (hit) v.tell?.(hit.word ? hit.n.key : hit.n.name, [hit.n.more]);
+    if (hit && !v.short) {
       const { n, x, y, word } = hit;
       let asked = names.find(q => q.key === n.key), closed = [];
       // close to the middle there is room for one name only
@@ -808,14 +807,14 @@ export function milkyWay({ colours, galactic, CENTRE }) {
         const [x, y] = word.at.at(-1);
         asked = { key: n.key, name: n.more, x, y, gap: 12 };
         closed = word.at.map(([x, y]) => [x - 7, y - 7, x + 7, y + 7]);
-      } else if (!asked) asked = { key: n.key, han: v.short ? '' : n.han, name: n.name, more: n.more, x, y, gap: 13 };
+      } else if (!asked) asked = { key: n.key, han: n.han, name: n.name, more: n.more, x, y, gap: 13 };
       if (!names.includes(asked)) names.push(asked);
       asked.rank = -1;
       if (!(told.get(asked.key)?.told >= 0) || g.pace === 1) told.clear();             // a new story, a new start
       told = new Map([...sides, ...told]);
       labels = seats(told, { asked, closed });
     } else told.clear();
-    settle(rest, labels, hit);
+    settle(rest, labels, v.short ? null : hit);
     for (const n of labels)
       if (n.room.k > .6)
         for (const { key, han, name, strong, box } of linesOf(n)) {
@@ -888,11 +887,13 @@ export function milkyWay({ colours, galactic, CENTRE }) {
   /* Where the name of an arm lies its stars step aside. They turn together, so it is enough to look once which of
      them are under the letters */
   function veil(g) {
-    const { stars, heart } = plate(+g.small),
-      under = (letters, em) => [...stars, ...heart.filter(s => s.flat > .5)].filter(({ x, y }) => letters.some(({
-        l,
-        p
-      }) => ((p[0] - x) ** 2 + (p[1] - y) ** 2 < ((WIDE[l] ? .68 : .9) * em) ** 2)));
+    const all = plate(+g.small), flat = all.flat ??= [...all.stars, ...all.heart.filter(s => s.flat > .5)],
+      // most stars are nowhere near the word: those are sorted out by the box round it
+      under = (letters, em) => {
+        const X = letters.map(o => o.p[0]), Y = letters.map(o => o.p[1]), left = Math.min(...X) - em, right = Math.max(...X) + em, top = Math.min(...Y) - em, low = Math.max(...Y) + em;
+        return flat.filter(({ x, y }) => x > left && x < right && y > top && y < low
+          && letters.some(({ l, p }) => ((p[0] - x) ** 2 + (p[1] - y) ** 2 < ((WIDE[l] ? .68 : .9) * em) ** 2)));
+      };
     for (const s of veiled) s.veil = 0;
     veiled = [];
     if (g.seen > .02)
@@ -925,12 +926,11 @@ export function milkyWay({ colours, galactic, CENTRE }) {
   }
   function drawStars(g, time) {
     const { S, big, X, Y, covered, hush } = g, { stars, bright } = plate(+g.small);
-    if (dark)
-      bright.forEach((s, i) => {      // at dusk the brightest of them twinkle
-        const x = X(s.x, s.y, s.h), y = Y(s.x, s.y, s.h);
-        if (!g.here(x, y, 20) || s.veil > .5 || covered(x, y) + hush(x, y) > .5) return;
-        g.back.glow(x, y, s.size * big * 4, [...ink, .3 + .2 * Math.sin(time * .9 + i * 2.4)]);
-      });
+    bright.forEach((s, i) => {                                        // the brightest of them twinkle
+      const x = X(s.x, s.y, s.h), y = Y(s.x, s.y, s.h);
+      if (!g.here(x, y, 20) || s.veil > .5 || covered(x, y) + hush(x, y) > .5) return;
+      g.back.glow(x, y, s.size * big * 5, [...blue, .5 + .3 * Math.sin(time * .9 + i * 2.4)]);
+    });
     /* Those in front are a little larger than those behind. This runs some thousand times in every picture, so all of
        it is written out */
     const { o: [o0, o1], a: [a0, a1, a2], b: [b0, b1, b2], h: [h0, h1, h2], here, pen } = g;
@@ -961,21 +961,19 @@ export function milkyWay({ colours, galactic, CENTRE }) {
     two[1][1] = y2;
     pen.line(two, wide, colour);
   };
-  // the sign of a place, m pixels large: a square, a cross, a ring, or a black hole
+  /* The sign of a place, m pixels large: a pink light is a nursery, a light with points a star that exploded, and a black
+     hole is dark in a ring of light */
   const sign = (pen, { kind }, x, y, m) => {
     if (m < .3) return;
     if (kind === '#') {
-      stroke(pen, x - m * 1.5, y, x + m * 1.5, y, m * 3, GAP);
-      stroke(pen, x - m, y, x + m, y, m * 2, blue);
-    } else if (kind === '+') {
-      pen.dot(x, y, m * 1.8, GAP);
-      stroke(pen, x - m, y - m, x + m, y + m, m / 2, ink);
-      stroke(pen, x - m, y + m, x + m, y - m, m / 2, ink);
-    } else {
-      const hole = kind === 'o';
-      pen.dot(x, y, m * 1.5, GAP);
-      pen.dot(x, y, m * (hole ? 1.25 : 1.1), ink);
-      pen.dot(x, y, m * (hole ? .5 : .8), DUST);
+      pen.glow(x, y, m * 5.5, [...pink, .9]);
+      pen.dot(x, y, m * 1.15, pink);
+      pen.dot(x, y, m * .55, ink);
+    } else if (kind === '+') pen.light(x, y, m * 4.6, FLASH);
+    else {
+      pen.glow(x, y, m * 4, [...WARM, .7]);
+      pen.dot(x, y, m * 1.3, WARM);
+      pen.dot(x, y, m * .85, night);
     }
   };
   function drawMarks(g, hit) {
@@ -983,11 +981,14 @@ export function milkyWay({ colours, galactic, CENTRE }) {
     for (const { p, x, y, depth, k } of marks) {
       const size = big * k * (1 - hush(x, y));
       if (p.kind || size < .1 * big) continue;
-      if (!p.weight) pen(depth).dot(x, y, 1.75 * g.coarse * size, blue);
+      if (!p.weight) {
+        pen(depth).glow(x, y, 6.5 * g.coarse * size, [...pink, .75]);
+        pen(depth).dot(x, y, 1.6 * g.coarse * size, pink);
+      }
       // a small screen has only room for the heavy ones
       else if (!g.small || p.weight >= 15) {
-        pen(depth).dot(x, y, (p.size + .75) * size, ink);
-        pen(depth).dot(x, y, p.size * size, DUST);
+        pen(depth).glow(x, y, (p.size * 3 + 1) * size, [...WARM, .5]);
+        pen(depth).dot(x, y, p.size * .8 * size, BALLS);
       }
     }
     if (S > .3)
@@ -1000,19 +1001,19 @@ export function milkyWay({ colours, galactic, CENTRE }) {
       if (p.kind && !p.near) sign(pen(depth), p, x, y, 3 * mark * k * (1 - hush(x, y)));
     }
 
-    /* The Sun, and round it a circle with a radius of 1,000 light years: all that the last step has shown. The Orion
+    /* The Sun, and round it a circle with a radius of 1,000 light-years: all that the last step has shown. The Orion
        Nebula is so near that it hangs on this circle like a bead. On a small screen the circle would lie on the Sun
        */
     const [x, y] = at(sun), ringed = g.unit * .79 > 4.4 * mark + 1.2;
-    if (S < 1.5) front.dot(x, y, Math.max(7.4 * mark, ringed ? g.unit + 1.6 : 0), GAP);
     if (ringed) {
-      front.line(circle.map(([x, y]) => at([SUN + x, y, 0])), .9, red);
+      front.line(circle.map(([x, y]) => at([SUN + x, y, 0])), .9, ours);
       for (const m of marks) if (m.p.near) sign(front, m.p, m.x, m.y, (hit?.n === m.p ? 3.6 : 2.2) * mark * m.k);
     }
-    front.dot(x, y, 4.4 * mark, red);
-    front.dot(o[0], o[1], 6.2 * mark, GAP);
-    front.dot(o[0], o[1], 4.4 * mark, ink);
-    front.dot(o[0], o[1], 2.1 * mark, DUST);
+    marked(front, x, y, 5.4 * mark, 1, ours);
+    // the black hole in the middle of it all
+    front.glow(o[0], o[1], 18 * mark, [...WARM, .95]);
+    front.dot(o[0], o[1], 4.4 * mark, [255, 246, 226]);
+    front.dot(o[0], o[1], 2.5 * mark, night);
     if (hit && !hit.word && !hit.n.near) {                            // a thin ring round the one that is asked
       const wide = hit.n === US || hit.n === HEART ? 10 : 8;
       front.line(circle.map(([x, y]) => [hit.x + x * wide, hit.y + y * wide]), .9, ink);
@@ -1027,7 +1028,7 @@ export function milkyWay({ colours, galactic, CENTRE }) {
       clock = v.time;
       // things come and go within a third of a second, or at once when the clock jumps or stands still
       g.pace = gone > 0 && gone < .5 ? 1 - Math.exp(-gone * 10) : 1;
-      g.seen = smooth(.55, .85, g.S) * smooth(2.4, 1.3, g.S);         // how much of the names of the arms may show
+      g.seen = smooth(.55, .85, g.S) * smooth(1.6, 1.15, g.S);        // how much of the names of the arms may show
       g.rooms = [];
       g.covered = (x, y) => {                                         // how much of a place the upright words need
         let k = 0;
@@ -1045,11 +1046,12 @@ export function milkyWay({ colours, galactic, CENTRE }) {
       }
 
       const hit = speak(g, v, put);
-      if (dark) {
-        shine.forEach((list, i) => drawBand(g, list, LIGHT[i], { soft: true }));
-        g.back.glow(g.o[0], g.o[1], g.unit * 12.5, WARM);
-      }
-      for (const list of lanes) drawBand(g, list, LANE);
+      shine.forEach((list, i) => drawBand(g, list, LIGHT[i], { soft: true }));
+      const flat = k => [[g.a[0] * k, g.a[1] * k], [g.b[0] * k, g.b[1] * k]];
+      g.back.haze(g.o, ...flat(33), [...RED, .3]);                    // the warm light of the middle, flat as the disc is
+      g.back.haze(g.o, ...flat(19), [...WARM, .5]);
+      g.back.glow(g.o[0], g.o[1], g.unit * 9, [...WARM, .85]);
+      for (const list of lanes) drawBand(g, list, DUST);
       if (g.S > .3) for (const list of fine) drawBand(g, list, FINE, { thick: Math.max(.7, g.big) });
       veil(g);
       drawHeart(g);

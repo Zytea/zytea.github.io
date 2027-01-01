@@ -8,7 +8,7 @@ import { figures } from '../site/js/near.js';
 import { lengthOf } from '../site/js/deep.js';
 import { border, edge, neighbours } from '../site/js/border.js';
 
-const AU = 1 / 63241.077;                                             // in light years
+const AU = 1 / 63241.077;                                             // in light-years
 const day = (year, month, date) => Date.UTC(year, month - 1, date);
 const long = a => Math.hypot(...a), times = (a, k) => a.map(v => v * k);
 const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} should be ${b}`);
@@ -37,7 +37,7 @@ const OUT_THERE = [
   'NEOWISE|-24.4|-15.95|-20.73',
   'Donati|-97.35|11.11|-119.22'
 ].map(read);
-/* name | right ascension | declination | light years | how far off it may be, in parts of the distance. From the
+/* name | right ascension | declination | light-years | how far off it may be, in parts of the distance. From the
    articles on Wikipedia. The far ones are not known better than that. The two groups at the end: the middle of the
    five stars that border.js names for each */
 const NEXT_DOOR = [
@@ -64,7 +64,7 @@ const NEXT_DOOR = [
   'Scorpius-Centaurus|224.9|-44.9|332|.05'
 ].map(read);
 
-const DUSK = { ink: '#f2f6ff', paper: '#22386b', ground: '#2c4a80', red: '#ff9d7a', blue: '#9cc0ff', dark: true };
+const COLOURS = { ink: '#f6f3ff', ours: '#7dffb8', gold: '#ffcf74', blue: '#a6c2ff', pink: '#ff86c4', haze: '#b7a4ff', night: '#070a3a' };
 const NOW = day(2026, 12, 29), LAST = day(2036, 12, 31);
 // a pen that only counts and remembers its dots
 function pen() {
@@ -102,13 +102,17 @@ function pen() {
     dot(x, y, r, colour) {
       p.glow(x, y, r, colour);
       p.dots.push({ x, y, r, colour });
+    },
+    light(x, y, size, colour) {
+      p.glow(x, y, size, colour);
+      p.dots.push({ x, y, r: size / 16, colour });
     }
   };
   return p;
 }
 // somebody who draws one of the two ways
 function painter(way) {
-  const layer = way.layer({ colours: DUSK, equatorial, galactic, CENTRE });
+  const layer = way.layer({ colours: COLOURS, equatorial, galactic, CENTRE });
   return ({ z, rot = .4, ms = NOW, time = 20, mouse = null, short = false }) => {
     const [w, h] = short ? [390, 844] : [1440, 900], r = short ? w * .45 : h * .44;
     const [cx, cy] = short ? [w * .49, h * .43] : [w * .615, h * .455];
@@ -116,7 +120,7 @@ function painter(way) {
     const back = pen(), front = pen(), names = new Map();
     const view = {
       ...pose,
-      ...{ at, w, h, mouse, short, time, ms, colours: DUSK, S: 1, alpha: 1, rest: 1, px: r, scale: r / reach(z) },
+      ...{ at, w, h, mouse, short, time, ms, colours: COLOURS, S: 1, alpha: 1, rest: 1, px: r, scale: r / reach(z) },
       avoid: short ? [[0, 0, w, h * .13], [0, h * .8, w, h]] : [[0, 0, w * .27, h * .34], [w * .945, 0, w, h]],
       shade: (x, y) => +(!short && x < 380 && y > 340)
     };
@@ -137,7 +141,7 @@ function painter(way) {
     };
   };
 }
-const zoom = far => {                                                // where does the ring hold so many light years?
+const zoom = far => {                                                // where does the ring hold so many light-years?
   let z = 0;
   while (reach(z) < far) z += .002;
   return z;
@@ -168,10 +172,11 @@ test('stars, clusters and far worlds stand where they stand', () => {
     const both = met[name] = meet(draw, name, equatorial(ra, dec, ly), NOW);
     for (const { off } of both) close(off, 0, by, name);
   }
-  // the class and the motion of a star stand in another list than its place. If they got mixed up, the colours would
-  const warm = name => met[name][0].dot.colour[0] - met[name][0].dot.colour[2];
-  for (const name of ['Betelgeuse', 'Antares', 'Aldebaran', 'Arcturus']) assert.ok(warm(name) > 60, `${name} is red`);
-  for (const name of ['Vega', 'Spica', 'Fomalhaut']) assert.ok(warm(name) < -30, `${name} is blue`);
+  // the class and the motion of a star stand in another list than its place. If they got mixed up, the colours would:
+  // hot stars are blue, and cool ones are not
+  const blue = name => met[name][0].dot.colour[2] - met[name][0].dot.colour[0];
+  for (const name of ['Betelgeuse', 'Antares', 'Aldebaran', 'Arcturus']) assert.ok(blue(name) < 0, `${name} is not hot`);
+  for (const name of ['Vega', 'Spica', 'Fomalhaut']) assert.ok(blue(name) > 30, `${name} is hot`);
 });
 
 test('every figure of near.js has the motions of its stars in border.js', () => {
@@ -207,9 +212,9 @@ test('the words say the right numbers', () => {
   assert.ok(hours(day(2026, 10, 25)) < 24 && hours(day(2026, 12, 5)) > 24, 'it goes away from us');
 
   const radio = ms => second({ z: 1.6, ms }).names.find(n => n.name.startsWith('Our radio has got this far')).name;
-  assert.match(radio(NOW), /: 120 light years$/);
-  assert.match(radio(day(2030, 6, 1)), /: 123 light years$/);
-  // stars at 36 and at 392 light years
+  assert.match(radio(NOW), /: 120 light-years$/);
+  assert.match(radio(day(2030, 6, 1)), /: 123 light-years$/);
+  // stars at 36 and at 392 light-years
   const [denebola] = meet(second, 'Denebola', equatorial(177.26, 14.57, 36), NOW);
   assert.match(denebola.more, /in 1990, and it hears our radio of 1990$/);
   const [hadar] = meet(second, 'Hadar', equatorial(210.96, -60.37, 392), NOW);

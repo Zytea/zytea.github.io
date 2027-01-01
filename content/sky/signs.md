@@ -1,13 +1,14 @@
 ---
 step: signs
-reach: 1,000 light years. What arrives from the rim tonight set out about 1026, under the Song dynasty.
-short: Tap the Sun, and every star goes to its real distance.
+reach: What arrives from the rim tonight set out about 1026, under the Song dynasty.
+short: The figures only hold together as seen from here.
+also: Orion, zodiac, 猎户座, 黄道
 ---
-A constellation is a view and not a place. Its stars only happen to lie in the same direction. Give each its true distance, and every figure flies apart into spokes.
+A constellation is a view and not a place. Give each of its stars the true distance, and it flies apart into spokes.
 
-On this globe they are still whole, and seen from outside, so left and right are swapped. Then one of them turns blue, its stars slide out to where they really are, and a little later all the others do the same. Tap the Sun, and they go at once.
+On this globe they are still whole, and seen from outside, so left and right are swapped. Then one of them lights up, its stars slide out to where they really are, and a little later all the others do the same. Press the button above or tap the Sun, and they go at once.
 
-Orion comes apart in time as well. Every star shows itself as it was when its light set out, and for the belt that was a thousand years earlier than for Bellatrix in the shoulder. The hunter in the night sky is pieced together from at least five different centuries. The dates in the table are rough: Betelgeuse may be a hundred light years farther.
+Orion comes apart in time as well. Every star shows itself as it was when its light set out, and for the belt that was a thousand years earlier than for Bellatrix in the shoulder. The hunter in the night sky is pieced together from at least five different centuries. The dates in the table are rough: Betelgeuse may be a hundred light-years farther.
 
 From Alpha Centauri most of the figures would look the same. But Cassiopeia would have a sixth bright star at the end of its zigzag, and it would be the Sun.
 
@@ -15,7 +16,7 @@ A few figures are more than chance. In Ursa Major, five of the seven stars of th
 
 In the next picture this whole globe is a small spot, half way between the middle and the rim.
 
-| Star in Orion | Light years | Its light left |
+| Star in Orion | Light-years | Its light left |
 |---|--:|--:|
 | Bellatrix | 252 | 1775, Qing |
 | Betelgeuse | 548 | 1480, Ming |

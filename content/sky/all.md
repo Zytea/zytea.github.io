@@ -1,17 +1,18 @@
 ---
 step: all
-reach: 46.5 billion light years to the edge, for light that was on its way for 13.8 billion years.
+reach: The light from the edge was on its way for 13.8 billion years.
 short: Everything there is to see, back to the oldest light.
+also: universe, Big Bang, quasars, cosmos, 宇宙, 大爆炸
 ---
 The edge is not a wall. It is only as far as light has come since the beginning, and what lies behind has not had the time to arrive. The threads inside are a sketch. The real web of galaxies is far finer.
 
-Space grew while the light was travelling. So every place has two numbers: how long its light was on the way, and how far away it is by now. MoM-z14, the farthest galaxy confirmed so far, sent its light out 13.5 billion years ago. By now it is 33.9 billion light years away.
+Space grew while the light was travelling. So every place has two numbers: how long its light was on the way, and how far away it is by now. MoM-z14, the farthest galaxy confirmed so far, sent its light out 13.5 billion years ago. By now it is 33.9 billion light-years away.
 
 Most of this can be seen and never be reached. Space grows faster and faster, and even a message at the speed of light, sent today, would reach fewer than five in a hundred of these galaxies. Every year about three more slip out of reach.
 
 The oldest light comes from just inside the edge: for the first 380,000 years space was fog. It set out everywhere at once, so it is here as well: 411 photons, grains of light, in every cubic centimetre. Some of it comes down on every roof, all the time.
 
-| In billions | Years ago | Light years |
+| In billions | Years ago | Light-years |
 |---|--:|--:|
 | Coma Cluster | 0.3 | 0.3 |
 | TON 618 | 10.8 | 18.3 |

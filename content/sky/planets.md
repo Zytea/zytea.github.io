@@ -2,8 +2,9 @@
 step: planets
 reach: 32 times as far out as the Earth. Sunlight gets to this rim in under four and a half hours.
 short: The Sun and its eight planets, where they are today. Drag the day and they move.
+also: Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, 行星, 月亮, 木星, 土星
 ---
-Every planet is in its true direction for today. The slider at the top of the page moves the day: Mercury runs round the Sun in 88 days, while Neptune, which needs 165 years, hardly stirs.
+Mercury runs round the Sun in 88 days, while Neptune, which needs 165 years, hardly stirs.
 
 The sizes and the gaps are not true. On a true scale the inner four would drown in the glow of the Sun, and no planet would be wide enough to see. The table has the real proportions, for a Sun one metre wide.
 

@@ -1,13 +1,20 @@
 /* A mobile of star names that keeps itself level: a search tree that balances itself (an AVL tree, really computed
-   below). The names wait as balls on the brass ring. One after the other rolls up to the star at the top, comes down
-   the thread and asks its way: earlier in the alphabet goes left, later goes right, until a place is free. The needle
-   under each beam shows how many levels one side hangs deeper than the other. One is allowed. At two it turns red,
-   and that part is hung anew: the deep side comes up, the other goes down, and the alphabet still runs from left to
-   right. The Moon behind it is the real one. To change it: NAMES must be in alphabetical order; BRIGHT and COLOUR are
-   the magnitude and the colour of the real stars (white, blue, gold, orange, red). ORDER is the order of arrival by
-   first letter, BEGIN how many hang there at the start; HOLD and BACK are the seconds for which the end stays and
-   then runs back. */
-import { INK, SOFT, BRASS, RED, PI, TAU, FACE, kit, clamp, mix, sides, smooth } from './kit.js';
+   below). The names wait as balls on the rim of the Moon. One after the other rolls up to the star at the top, comes
+   down the thread and asks its way: earlier in the alphabet goes left, later goes right, until a place is free. The
+   needle under each beam shows how many levels one side hangs deeper than the other. One is allowed. At two it turns
+   red with its beam, and that part is hung anew: the deep side comes up, the other goes down, and the alphabet still
+   runs from left to right.
+
+   The Moon behind it is the real one, cut into a blue disc like an old map: its seas are ruled in lines, every crater
+   has a black wall and a white one, and the rays of Tycho are white. The balls are black and white like its phases:
+   the cooler a star, the darker its ball.
+
+   To change it: NAMES must be in alphabetical order; BRIGHT and COLOUR are the magnitude and the colour of the real
+   stars (white, blue, gold, orange, red). ORDER is the order of arrival by first letter, BEGIN how many hang there at
+   the start; HOLD and BACK are the seconds for which the end stays and then runs back. */
+import {
+  INK, SOFT, LIGHT, HERS, AIR, RED, PI, TAU, FACE, kit, clamp, font as letters, ink, mix, sides, smooth
+} from './kit.js';
 
 const NAMES = ('Altair Bellatrix Capella Deneb Electra Fomalhaut Hadar Izar Mira Nunki Polaris Rigel Sirius '
   + 'Tarazed Vega').split(' ');
@@ -17,19 +24,8 @@ const BRIGHT = [.8, 1.6, .1, 1.3, 3.7, 1.2, .6, 2.4, 3, 2, 2, .1, -1.5, 2.7, 0],
   BEGIN = 8,
   HOLD = 11,
   BACK = 7;
-const TINT = {
-  w: ['#b4c5e4', '#5f76aa'],
-  b: ['#6484d6', '#1d2f70'],
-  g: ['#e3bf74', '#8a6226'],
-  o: ['#d99a58', '#7d4620'],
-  r: ['#d2604a', '#701d17']
-};
-const METAL = [
-    [0, '#fffcf3'], [.12, '#dcc18c'], [.27, '#b48d50'], [.42, '#efdfba'], [.55, '#fffcf3'], [.7, '#c49e5e'],
-    [.86, '#ecd9b0'], [1, '#fffcf3']
-  ],
-  LIGHT = '255,200,100',
-  GOLD = '#7d5e28';
+// how much of a ball is dark
+const SHADE = { b: 0, w: .2, g: .5, o: .76, r: 1 };
 // the seas of the Moon and its great craters, Tycho first: degrees north, degrees east, kilometres across. (The last
 // two seas are one ocean, which is no circle)
 const SEAS = [
@@ -45,11 +41,7 @@ const CRATERS = [
   [-53, 39, 89]
 ];
 const { sin, cos, sqrt, min, max, hypot, abs, sign, floor, exp, atan, atan2 } = Math,
-  soft = x => smooth(0, 1, x),
-  stops = (g, list) => {
-    for (const [q, v] of list) g.addColorStop(q, v);
-    return g;
-  };
+  soft = x => smooth(0, 1, x);
 const N = NAMES.length, all = NAMES.map((_, i) => i), queue = [...ORDER].map(l => NAMES.findIndex(n => n[0] === l));
 
 // the tree: for every name the one that hangs on its left and on its right, -1 for nobody. An empty place has height
@@ -121,89 +113,125 @@ function film() {
   return { F, at: [...at, start], end: start };
 }
 
-// the Moon in its brass ring, painted once on a sheet of its own. The light comes from the upper left
-function moon(k, X, Y, R, rail) {
+// the Moon in its rim, engraved once on a sheet of its own. The light comes from the upper left
+function moon(k, X, Y, R, rim, fat) {
   const c = k.c;
   let n = 11;
   const rnd = () => (n = n * 16807 % 2147483647) / 2147483647,
-    at = ([north, east]) => [cos(north * PI / 180) * sin(east * PI / 180), -sin(north * PI / 180)],
     px = z => z[2] / 3474 * R;
-  const ground = z => {
-    const [x, y] = at(z), a = atan2(y, x);
-    c.translate(X + x * R, Y + y * R);
-    c.rotate(a);
-    c.scale(sqrt(1 - x * x - y * y), 1);
-    c.rotate(-a);
-  };  // near the edge of a ball everything looks flat
-  k.dot(
-    X,
-    Y,
-    R,
-    stops(c.createRadialGradient(X - R * .2, Y - R * .35, R * .1, X, Y, R), [
-      [0, '#fff'],
-      [.6, '#f1f5fb'],
-      [1, '#cbd8ec']
-    ])
-  );
+  // a round thing on a ball is seen as an oval near the edge: its middle, how flat it is, how it leans, and where a
+  // point beside its middle comes to lie
+  const seat = ([north, east]) => {
+    const x = cos(north * PI / 180) * sin(east * PI / 180),
+      y = -sin(north * PI / 180),
+      a = atan2(y, x),
+      flat = max(.12, sqrt(1 - x * x - y * y)),
+      C = cos(a),
+      S = sin(a);
+    return {
+      x: X + x * R,
+      y: Y + y * R,
+      a,
+      flat,
+      to(u, v) {
+        const p = (u * C + v * S) * flat, q = v * C - u * S;
+        return [X + x * R + p * C - q * S, Y + y * R + p * S + q * C];
+      }
+    };
+  };
+  const pen = (width, colour = INK) => {
+    c.lineWidth = width;
+    c.strokeStyle = colour;
+    c.stroke();
+  };
+  k.disc(X, Y, R + rim, LIGHT, 0);
+  k.disc(X, Y, R, HERS, 0);
   c.save();
+  c.beginPath();
+  c.arc(X, Y, R, 0, TAU);
   c.clip();
-  for (const z of SEAS)
-    for (let i = 0; i < 6; i++) {  // a sea is a few pools that run into each other
-      const r = px(z) * (i ? .5 + .4 * rnd() : 1.08),
+  // the seas: a sea is a few pools that run into each other. One coast round all of them, and lines for the water
+  const water = new Path2D(), coast = new Path2D();
+  for (const z of SEAS) {
+    const g = seat(z);
+    for (let i = 0; i < 6; i++) {
+      const r = px(z) * (i ? .36 + .3 * rnd() : .84),
         a = i * 1.26 + rnd(),
-        d = i && px(z) * .68,
-        blue = i ? .075 : .13;
-      c.save();
-      ground(z);
-      c.translate(cos(a) * d, sin(a) * d);
-      c.fillStyle = stops(
-        c.createRadialGradient(0, 0, 0, 0, 0, r),
-        [[0, blue], [.7, blue * .8], [1, 0]].map(([q, v]) => [q, `rgba(98,130,202,${v})`])
-      );
-      c.fillRect(-r, -r, 2 * r, 2 * r);
-      c.restore();
+        [x, y] = g.to(...(i ? [cos(a) * px(z) * .66, sin(a) * px(z) * .66] : [0, 0]));
+      for (const [path, more] of [[water, 0], [coast, 1.3 * fat]]) {
+        path.moveTo(x + cos(g.a) * (r * g.flat + more), y + sin(g.a) * (r * g.flat + more));
+        path.ellipse(x, y, r * g.flat + more, r + more, g.a, 0, TAU);
+      }
     }
-  const [x, y] = at(CRATERS[0]).map((v, i) => [X, Y][i] + v * R);
-  for (let i = 0; i < 22; i++) {  // the bright rays of Tycho
-    const a = i * 2.4 + rnd() * .3, p = r => [x + cos(a) * r * R, y + sin(a) * r * R];
-    k.taper([p(.032), p(.2 + .9 * rnd() ** 1.6)], R * (.006 + .008 * rnd()), .3, 'rgba(255,255,255,.5)');
+  }
+  c.fillStyle = INK;
+  c.fill(coast);
+  c.fillStyle = HERS;
+  c.fill(water);
+  c.save();
+  c.clip(water);
+  c.beginPath();
+  for (let y = -R, d = R * .0205; y < R; y += d) { c.moveTo(X - R, Y + y); c.lineTo(X + R, Y + y); }
+  pen(.9 * fat, ink(.62));
+  c.restore();
+  const T = seat(CRATERS[0]);
+  for (let i = 0; i < 26; i++) {  // the bright rays of Tycho
+    const a = i * 2.4 + rnd() * .3, p = r => [T.x + cos(a) * r * R, T.y + sin(a) * r * R];
+    k.taper([p(.036), p(.16 + .8 * rnd() ** 1.7)], R * (.008 + .007 * rnd()), .4, LIGHT);
   }
   const pits = [
     ...CRATERS,
-    ...Array.from({ length: 150 }, () => [15 - 100 * rnd() ** 1.25, 150 * rnd() - 75, 14 + 34 * rnd() ** 2])
+    ...Array.from({ length: 170 }, () => [15 - 100 * rnd() ** 1.25, 150 * rnd() - 75, 14 + 34 * rnd() ** 2])
   ];  // the small ones are strewn by chance
   // every crater has a dark wall and a bright one
-  for (const [side, deep, colour] of [[-2.3, .42, 'rgba(56,80,150,.27)'], [.84, .24, 'rgba(255,255,255,.9)']]) {
-    c.beginPath();
-    for (const z of pits) {
-      const r = px(z), p = (a, q) => [cos(a) * r * q, sin(a) * r * q];
-      c.save();
-      ground(z);
-      c.moveTo(...p(side - 1.4, 1));
-      c.arc(0, 0, r, side - 1.4, side + 1.4);
-      c.quadraticCurveTo(...p(side, 1.83 - 2 * deep), ...p(side - 1.4, 1));
-      c.restore();
+  const walls = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+  for (const z of pits) {
+    const g = seat(z), r = px(z);
+    walls[0].moveTo(...g.to(cos(-g.a) * r, sin(-g.a) * r));
+    for (let i = 0; i <= 24; i++)
+      walls[0][i ? 'lineTo' : 'moveTo'](...g.to(cos(i / 24 * TAU) * r, sin(i / 24 * TAU) * r));
+    for (const [path, side, deep] of [[walls[1], -2.3, r > 3 ? .5 : .8], [walls[2], .84, r > 3 ? .34 : .6]]) {
+      for (let i = 0; i <= 14; i++) {
+        const b = side + mix(-1.5, 1.5, i / 14);
+        path[i ? 'lineTo' : 'moveTo'](...g.to(cos(b) * r, sin(b) * r));
+      }
+      for (let i = 13; i > 0; i--) {
+        const b = side + mix(-1.5, 1.5, i / 14), q = r * (1 - deep * cos((i / 14 - .5) * PI));
+        path.lineTo(...g.to(cos(b) * q, sin(b) * q));
+      }
+      path.closePath();
     }
-    c.fillStyle = colour;
-    c.fill();
+    if (r > 5) { walls[3].moveTo(g.x + r * .13, g.y); walls[3].arc(g.x, g.y, r * .13, 0, TAU); }
   }
+  c.fillStyle = HERS;
+  c.fill(walls[0]);
+  c.fillStyle = LIGHT;
+  c.fill(walls[2]);
+  c.fillStyle = INK;
+  c.fill(walls[1]);
+  c.fill(walls[3]);
+  c.lineWidth = 1 * fat;
+  c.strokeStyle = INK;
+  c.stroke(walls[0]);
   c.restore();
+  // the rim: white, with a scale of two degrees and a divided edge
+  const zone = 7 * fat;
+  k.zebra(X, Y, R + rim - zone, R + rim, 36, { width: 0 });
   c.beginPath();
-  for (let i = 0; i < 22; i++) {
-    const r = R * (.975 - i * .0165), l = 1.25 - i * .05;
-    c.moveTo(X + cos(.85 - l) * r, Y + sin(.85 - l) * r);
-    c.arc(X, Y, r, .85 - l, .85 + l);
+  for (let i = 0; i < 180; i++) {
+    const a = i * PI / 90, l = R + (i % 5 ? 3 : 5) * fat;
+    c.moveTo(X + cos(a) * R, Y + sin(a) * R);
+    c.lineTo(X + cos(a) * l, Y + sin(a) * l);
   }
-  c.lineWidth = .55;
-  c.strokeStyle = 'rgba(43,72,150,.22)';
-  c.stroke();
-  k.ring(X, Y, R, { width: rail, colour: stops(c.createConicGradient(.6, X, Y), METAL) });
-  for (const q of [-.5, .5]) k.ring(X, Y, R + rail * q, { width: .8, colour: '#8a6a30' });
+  pen(1 * fat);
+  k.ring(X, Y, R, { width: 2.4 * fat });
+  k.ring(X, Y, R + rim - zone, { width: 1.3 * fat });
+  k.ring(X, Y, R + rim, { width: 1.8 * fat });
 }
 
 export default {
   ratio: 1.24,
-  label: 'A mobile of fifteen star names in alphabetical order, hanging in front of the Moon in a brass ring. New '
+  label: 'A mobile of fifteen star names in alphabetical order, hanging in front of an engraved Moon. New '
     + 'names come down one by one, and when one side hangs too deep, that part is hung anew until the mobile is '
     + 'level again.',
   hint: 'Tap for the next name, drag to turn back time, rest on a star to find it',
@@ -227,11 +255,13 @@ export default {
       t = max(u, .6),
       big = clamp(w / 900, 1, 1.5),
       X = w / 2,
-      R = w * .372,
-      Y = R + 20 * u + 4,
-      on = (z, r = R) => [X + sin(z) * r, Y - cos(z) * r],
+      fat = small ? .72 : 1,
+      rim = small ? 11 : 19 * big,
+      R = w * .389 - rim,
+      Y = R + rim + 10 * u + 5,
+      on = (z, r = R + rim * .4) => [X + sin(z) * r, Y - cos(z) * r],
       hook = on(0);
-    const { F, at, end } = s, size = (small ? 12 : 13) * big, says = i => w < 490 ? NAMES[i][0] : NAMES[i];
+    const { F, at, end } = s, size = (small ? 13 : 14) * big, says = i => w < 490 ? NAMES[i][0] : NAMES[i];
     if (!s.ready) { s.ready = true; if (still) s.clock = end; }
     // where in the story are we: it plays, rests at the end, runs back to BEGIN and plays again
     const from = at[BEGIN],
@@ -274,7 +304,7 @@ export default {
       s.sheet = new OffscreenCanvas(Math.ceil(w * sharp), Math.ceil(h * sharp));
       const g = s.sheet.getContext('2d');
       g.scale(sharp, sharp);
-      moon(kit(g), X, Y, R, 6.5 * t);
+      moon(kit(g), X, Y, R, rim, fat);
     }
     c.drawImage(s.sheet, 0, 0, w * sharp, h * sharp, 0, 0, w, h);
     c.lineCap = 'round';
@@ -321,15 +351,27 @@ export default {
       P[down].x += bow;
     }  // the two that change places go around each other
     // the threads. While a part is hung anew, a name lets go of one beam and is taken by another
+    const wrong = i => i === f.x ? soft((abs(leans[i]) - 1) * 1.4) * (f.kind === 'warn' ? soft(e * 2) : 1) : 0;
     const hung = all.filter(i => P[i] && i !== hidden).reverse(),
       hold = (p, i) => {
         const j = p.above[i];
         return j < 0 ? hook : p.L[j] === i ? [P[j].xl, P[j].yl] : [P[j].xr, P[j].yr];
       };
+    // a clear space round what hangs has the colour of what lies behind it: blue on the Moon, white on the rim
+    const inside = f => {
+      c.save();
+      c.beginPath();
+      c.arc(X, Y, R - 1, 0, TAU);
+      c.clip();
+      f();
+      c.restore();
+    };
     const thread = (p, i, alpha) => {
       if (alpha > .02) {
         c.globalAlpha = alpha;
-        k.line([hold(p, i), [P[i].x, P[i].y]], .9);
+        k.line([hold(p, i), [P[i].x, P[i].y]], 4.4 * fat, LIGHT);
+        inside(() => k.line([hold(p, i), [P[i].x, P[i].y]], 4.6 * fat, HERS));
+        k.line([hold(p, i), [P[i].x, P[i].y]], 1.5 * fat);
         c.globalAlpha = 1;
       }
     };
@@ -337,44 +379,63 @@ export default {
       if (up == null || a.above[i] === b.above[i]) thread(b, i, 1);
       else { thread(a, i, 1 - soft(e * 2.4 - .5)); thread(b, i, soft(e * 2.4 - .9)); }
     for (const i of hung) {
-      // the beam: a crescent of brass, thick where it is held and thin at both ends
+      // the beam: a black crescent, thick where it is held and thin at both ends. The one that is out of balance is red
       const p = P[i],
-        wide = (4.3 - .65 * p.d) * t,
+        bad = wrong(i),
+        wide = max(2.6, 6.4 - .8 * p.d) * t,
         ends = [[p.xl, p.yl], [p.xr, p.yr]],
-        n = .45 * t,
+        n = .7 * t,
         m = (wide + n) * .55;
       if (p.open < .02) continue;
-      c.beginPath();
+      const beam = new Path2D();
       for (const [x, y] of ends) {
         const q = (x + p.x) / 2, z = p.y - (x - p.x) / 2 * p.m;
-        c.moveTo(p.x, p.y - wide);
-        c.quadraticCurveTo(q, z - m, x, y - n);
-        c.lineTo(x, y + n);
-        c.quadraticCurveTo(q, z + m, p.x, p.y + wide);
-        c.closePath();
+        beam.moveTo(p.x, p.y - wide);
+        beam.quadraticCurveTo(q, z - m, x, y - n);
+        beam.lineTo(x, y + n);
+        beam.quadraticCurveTo(q, z + m, p.x, p.y + wide);
+        beam.closePath();
       }
-      c.fillStyle = stops(c.createLinearGradient(p.xl, 0, p.xr + .01, 0), METAL);
-      c.fill();
-      c.lineWidth = .8;
-      c.strokeStyle = GOLD;
-      c.stroke();
-      for (const [x, y] of ends) {
-        k.dot(x, y, 2.5 * t, '#fffdf4');
-        k.ring(x, y, 2.5 * t, { width: .9, colour: GOLD });
+      c.lineWidth = 4 * fat;
+      c.strokeStyle = LIGHT;
+      c.stroke(beam);
+      inside(() => { c.strokeStyle = HERS; c.stroke(beam); });
+      c.fillStyle = INK;
+      c.fill(beam);
+      if (bad) {
+        c.globalAlpha = bad;
+        c.fillStyle = RED;
+        c.fill(beam);
+        c.globalAlpha = 1;
       }
-      // the needle, and its scale from two on the left to two on the right
-      const r = 31 * t, to = (n, r) => [p.x + sin(n * .24) * r, p.y + cos(n * .24) * r];
+      for (const [x, y] of ends) k.disc(x, y, 3 * t, LIGHT, 1.5 * fat);
+      // the needle, and its scale from two on the left to two on the right, on a white plate
+      const r = 36 * t, r1 = 24 * t, to = (n, r) => [p.x + sin(n * .24) * r, p.y + cos(n * .24) * r];
       c.globalAlpha = p.open;
-      k.ring(p.x, p.y, r, { from: PI / 2 - .54, to: PI / 2 + .54, width: .7, colour: SOFT });
       c.beginPath();
-      for (let n = -2; n <= 2; n++) { c.moveTo(...to(n, r)); c.lineTo(...to(n, r + (n ? 4 : 6) * t)); }
-      c.lineWidth = .8;
+      c.arc(p.x, p.y, r, PI / 2 - .6, PI / 2 + .6);
+      c.arc(p.x, p.y, r1, PI / 2 + .6, PI / 2 - .6, true);
+      c.closePath();
+      c.fillStyle = LIGHT;
+      c.fill();
+      c.lineWidth = 1.3 * fat;
       c.strokeStyle = INK;
       c.stroke();
-      k.taper([[p.x, p.y], to(leans[i], r + 3 * t)], 2.4 * t, .5, abs(leans[i]) > 1.4 ? RED : GOLD);
+      c.beginPath();
+      for (let n = -2; n <= 2; n++) { c.moveTo(...to(n, r)); c.lineTo(...to(n, r - (n ? 5 : 8) * t)); }
+      c.lineWidth = 1.1 * fat;
+      c.stroke();
+      k.taper([[p.x, p.y], to(leans[i], r + 1 * t)], 4.6 * t, 1.6, abs(leans[i]) > 1.4 ? RED : INK);
       c.globalAlpha = 1;
     }
 
+    // a star with an edge, for what is light
+    const glint = (x, y, h) => {
+      k.star(x, y, h, LIGHT);
+      c.lineWidth = 1.5 * fat;
+      c.strokeStyle = INK;
+      c.stroke();
+    };
     // light runs down to a name: with the newest one on its way, to the one that is pointed at, and to a few in turn
     // while all is at rest
     const shine = (way, part, fade) => {
@@ -396,11 +457,11 @@ export default {
       const m = (l - D[i - 1]) / (D[i] - D[i - 1] || 1),
         bead = [mix(L[i - 1][0], L[i][0], m), mix(L[i - 1][1], L[i][1], m)],
         G = [...L.slice(0, i), bead];
-      c.globalAlpha = fade;
-      for (const [q, colour] of [[14, `rgba(${LIGHT},.16)`], [7, `rgba(${LIGHT},.42)`], [3, '#ffe9b8'], [1.3, BRASS]])
-        k.line(G, q * t, colour);
-      k.glow(...bead, 34 * t, LIGHT, .9);
-      c.globalAlpha = 1;
+      if (fade > .05) {          // it goes out by getting thinner
+        k.line(G, (6.4 * t + 1) * fade);
+        k.line(G, (3.6 * t + .4) * fade, LIGHT);
+        glint(...bead, (11 * t + 1) * fade);
+      }
       return bead;
     };
     const away = i => hypot(P[i].x - o.pointer[0], P[i].y - o.pointer[1]),
@@ -417,55 +478,52 @@ export default {
         ? shine(f.way, hidden < 0 ? 1 : soft(e) * .4 + e * .6, hidden < 0 ? 1 - soft(e * 1.3) : 1)
         : null;
     if (find >= 0) shine(ask(b, find), sure ? 1 : v * 1.8, sure ? 1 : 1 - soft(v * 6 - 5));
-    k.glow(...hook, min(34 * t, hook[1] + 3), LIGHT, .8);
-    k.star(...hook, 17 * t, BRASS);
-    // a star: the brighter the real one, the bigger the ball
-    const ball = (x, y, i) => {
-      const r = (7.4 + (4 - BRIGHT[i]) * .95) * t, [m, d] = TINT[COLOUR[i]];
-      k.dot(
-        x,
-        y,
-        r,
-        stops(c.createRadialGradient(x - r * .36, y - r * .44, r * .05, x, y, r * 1.04), [
-          [0, '#fff'], [.13, '#fff'], [.6, m], [1, d]
-        ])
-      );
-      c.beginPath();
-      for (const [q, l] of [[.86, .9], [.7, 1.05], [.54, 1.25]]) {
-        c.moveTo(x + cos(.75 - l) * r * q, y + sin(.75 - l) * r * q);
-        c.arc(x, y, r * q, .75 - l, .75 + l);
+    k.disc(...hook, 12 * t, LIGHT, 2 * fat);
+    k.star(...hook, 12 * t);
+    // a star: the brighter the real one, the bigger the ball, and the cooler, the darker
+    const ball = (x, y, i, more = 1) => {
+      const r = (10 + (4 - BRIGHT[i]) * 1.2) * t * more, dark = SHADE[COLOUR[i]], a = .85, v = 1 - 2 * dark;
+      k.disc(x, y, r, LIGHT, 4.4 * fat, hypot(x - X, y - Y) < R - r ? HERS : LIGHT);
+      k.dot(x, y, r, LIGHT);
+      if (dark) {
+        c.beginPath();
+        c.arc(x, y, r, a - PI / 2, a + PI / 2);
+        c.ellipse(x, y, r, r * abs(v), a - PI / 2, v < 0 ? -PI : PI, 0, v >= 0);
+        c.fillStyle = INK;
+        c.fill();
       }
-      c.lineWidth = .6;
-      c.strokeStyle = 'rgba(16,22,58,.4)';
-      c.stroke();
-      k.ring(x, y, r, { width: .7, colour: d });
+      k.ring(x, y, r, { width: 1.8 * fat });
       return r;
     };
-    // those who wait on the ring, and the one that rolls up to the star. A letter steps back when a hanging name
+    // those who wait on the rim, and the one that rolls up to the star. A letter steps back when a hanging name
     // comes near
     const first = floor(count(S)) + (f.kind !== 'roll'), roll = f.kind === 'roll' ? soft(e) : 0;
     for (let n = first; n < N; n++) {
       const lead = roll && n === first,
         z = lead ? mix(3.5, TAU, roll) : 3.5 - (n - first - roll) * .21,
-        [x, y] = on(z, R - 20 * t),
+        [x, y] = on(z, R - 13 * t - 3),
         room = min(99, ...hung.map(i => hypot(P[i].x - x, P[i].y + 12 * t + size - y)));
-      ball(...on(z), queue[n]);
+      ball(...on(z), queue[n], .8);
       if (!lead) {
         c.globalAlpha = soft((room - 14 * big) / 6);
-        k.text(NAMES[queue[n]][0], x, y, { size: 12 * big, colour: SOFT, align: 'center', halo: false });
+        k.text(NAMES[queue[n]][0], x, y, { size: 13 * big, weight: 600, align: 'center', halo: HERS });
         c.globalAlpha = 1;
       }
     }
     // those who hang. A name stands below its ball; as soon as something hangs from it, above its beam: on the right
     // or, if it covers less there, on the left
-    c.font = `600 ${size}px ${FACE}`;
+    c.font = letters(size, 600);
     c.textBaseline = 'middle';
     const long = NAMES.map((_, i) => c.measureText(says(i)).width), labels = [], taken = [], high = [];
     for (const i of hung) {
-      const p = P[i], bad = i === f.x ? soft((abs(leans[i]) - 1) * 1.4) * (f.kind === 'warn' ? soft(e * 2) : 1) : 0;
-      if (bad) k.glow(p.x, p.y, 42 * t, '255,110,80', .55 * bad);
+      const p = P[i], bad = wrong(i);
       const r = ball(p.x, p.y, i);
-      if (bad) k.ring(p.x, p.y, r + 5 * t, { width: 1, colour: `rgba(200,36,43,${bad})` });
+      if (bad) {
+        c.globalAlpha = bad;
+        k.ring(p.x, p.y, r + 4 * t, { width: 5 * t, colour: LIGHT });
+        k.ring(p.x, p.y, r + 4 * t, { width: 2.6 * t, colour: RED });
+        c.globalAlpha = 1;
+      }
       const x = clamp(p.x - long[i] / 2, 2, w - long[i] - 2), y = p.y + r + size * .95;
       high[i] = p.y - r - size * .55;
       labels.push([i, x, y, soft(1 - 2 * p.open)]);
@@ -508,10 +566,10 @@ export default {
         : 99;
       c.globalAlpha = alpha * soft(gap / 8 - .1);
       if (c.globalAlpha < .02) continue;
-      c.lineWidth = size * .36;
-      c.strokeStyle = 'rgba(236,242,251,.8)';
+      c.lineWidth = size * (small ? .7 : .4);
+      c.strokeStyle = [x, x + long[i]].some(q => hypot(q - X, y - Y) > R) ? AIR : HERS;
       c.strokeText(says(i), x, y);
-      c.fillStyle = i === find || i === hidden ? GOLD : INK;
+      c.fillStyle = INK;
       c.fillText(says(i), x, y);
     }
     c.globalAlpha = 1;
@@ -519,20 +577,17 @@ export default {
     // in the corners: how many names there are, and how many questions it takes to find one
     const levels = Math.round(up != null ? mix(a.levels, b.levels, g) : hidden >= 0 ? a.levels : b.levels),
       [left, right] = sides(w, small),
-      note = { size, colour: SOFT, halo: false },
-      number = { size: small ? 20 : 30 * big, weight: 300, halo: false },
-      y1 = small ? 9 : 12 * big,
-      y2 = small ? 26 : 38 * big;
-    k.text('names', left, y1, note);
-    k.text(String(b.on.length - (hidden >= 0)), left, y2, number);
-    k.text(find >= 0 ? `questions ${small ? 'for' : 'to find'} ${says(find)}` : 'questions at most', right, y1, {
+      note = { size, colour: SOFT, halo: small },                      // on a phone it touches the rim
+      number = { size: small ? 21 : 27 * big, face: FACE, halo: false },
+      y1 = small ? 12 : 17 * big,
+      y2 = small ? 31 : 42 * big;
+    k.text(String(b.on.length - (hidden >= 0)), left, y1, number);
+    k.text('names', left, y2, note);
+    k.text(String(find >= 0 ? ask(b, find).length : levels), right, y1, { ...number, align: 'right' });
+    const lead = w < 400 ? '' : 'questions ';                    // the smallest screens have room for one word there
+    k.text(find >= 0 ? `${lead}to find ${says(find)}` : lead ? 'questions at most' : 'questions', right, y2, {
       ...note,
       align: 'right'
-    });
-    k.text(String(find >= 0 ? ask(b, find).length : levels), right, y2, {
-      ...number,
-      align: 'right',
-      colour: find < 0 && levels > 4 ? RED : INK
     });
   }
 };

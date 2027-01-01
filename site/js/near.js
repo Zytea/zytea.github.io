@@ -1,16 +1,18 @@
 /* The two steps next to the planets. universe.js turns them, zooms them and writes the names.
 
-     nearest   every known star within 15 light years, where it really is. Lanes join them into the shortest net
+     nearest   every known star within 15 light-years, where it really is. Lanes join them into the shortest net
      signs     the constellations of sky.js. Seen from here they are figures on a globe. Now and then the stars slide
                out to their real distances, and then hardly a figure is left
      systems, lanes, figures   the same stars, worked out. The test looks at them
 
    In this order: the lists, what follows from them, tools for drawing, the seats of the names, the two pictures. */
-import { RAD as D, TAU, clamp, count, inWords, mix, mod, smooth, starPoints, wrap } from './draw.js';
+import { RAD as D, TAU, clamp, count, inWords, mix, mod, smooth, wrap } from './draw.js';
 import { constellations } from './sky.js';
+import { onRim } from './deep.js';
+import { TINTS, here as marked, rgb, shades } from './star.js';
 
 /* The nearest stars, the nearest first. Add a star by adding a line:
-     name | Han name | right ascension: hours, minutes | declination: degrees, minutes | light years
+     name | Han name | right ascension: hours, minutes | declination: degrees, minutes | light-years
        | its stars: class and absolute magnitude of each | known planets | one thing to know
    + in front: it belongs to the star above it and stands a little apart. * in front: its name always shows, as it
    does with every star that has a Han name; the others wait for the pointer. A class with a D is a white dwarf. A
@@ -61,7 +63,16 @@ const STARS = [
   'LHS 292||10 48.2|-11 20|14.871|M6.5 17.32|0|it flares'
 ];
 
-/* How far away the stars of the figures are, in light years, in the order of sky.js. A constellation that is new
+// their classes, in the same order: how hot they are, and so what colour. From SIMBAD and the articles about the stars, December 2026
+const CLASSES = {
+  Aries: 'KAABG', Taurus: 'KBBGGGABBG', Gemini: 'AKAGMMFGAK', Cancer: 'AKAGK', Leo: 'BAKFKGAAA', Virgo: 'BFGMAFAFF', Libra: 'ABGM',
+  Scorpius: 'MBBBBBKBKFFFBB', Ophiuchus: 'AAOMKKBA', Sagittarius: 'BBAKKBKKF', Capricornus: 'GGFMGFFA', Aquarius: 'GGAFBMABG',
+  Pisces: 'AGBGFFKGKGKA', Orion: 'MBBOBOBO', 'Canis Major': 'ABFBBB', 'Canis Minor': 'FB', Auriga: 'GAAKAB', Perseus: 'FBGBBB',
+  Andromeda: 'BKMK', Pegasus: 'AMBBKBA', Cassiopeia: 'FKBAB', 'Ursa Major': 'GAAAAAB', 'Ursa Minor': 'FAGAKAF', 'Boötes': 'KKAGGGK',
+  Lyra: 'ABBMA', Cygnus: 'AFKBKK', Aquila: 'AKGFABB'
+};
+
+/* How far away the stars of the figures are, in light-years, in the order of sky.js. A constellation that is new
    there needs a line here, or it is left out. From Gaia DR4 where it saw the star well, otherwise from Hipparcos
    (2007). For double stars and for the great far ones, which are hard for both, the value in the star's own article
    in Wikipedia. The far ones are known to a tenth or so. */
@@ -124,7 +135,7 @@ const LANDMARKS = {
   Alcyone: '昴宿六'
 };
 
-// ---------- what follows from the lists. Places are in light years from the Sun, along the axes of the equator
+// ---------- what follows from the lists. Places are in light-years from the Sun, along the axes of the equator
 const TILT = 23.4393 * D,
   // the plane of the Earth's path: two directions in it, and the one that stands on it
   ZERO = [1, 0, 0],
@@ -143,7 +154,7 @@ const minutes = text => {
   return (Math.abs(a) + b / 60) * (text[0] === '-' ? -1 : 1);
 };
 const commas = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
-// far away the last digits mean nothing: from 200 light years on there are only two
+// far away the last digits mean nothing: from 200 light-years on there are only two
 const about = ly => commas(ly < 200 ? +ly.toFixed(ly < 20 ? 1 : 0) : +ly.toPrecision(2));
 
 /* A system. p: its place, foot: the point of the plane below or above it, high: how far that is. told: its name
@@ -159,7 +170,7 @@ function system({ name, p, ly, stars, facts = [], short = facts, note, ...rest }
     high,
     foot: p.map((v, i) => v - high * UP[i]),
     small: stars[0].M < 7 || ly < 6,
-    more: say(ly && `${ly.toFixed(2)} light years`, facts, note),
+    more: say(ly && `${ly.toFixed(2)} light-years`, facts, note),
     brief: ly ? `${ly.toFixed(2)} ly, ${short.filter(Boolean).at(-1) || note}` : say(note)
   };
 }
@@ -185,7 +196,7 @@ const read = row => {
   const [called, han, ra, dec, ly, all, planets, note] = row.split('|');
   const stars = all.split(', ').map(text => {
     const [type, M = 20] = text.split(' ');
-    return { type, M: +M, hollow: type[0] === 'D' };
+    return { type, M: +M };
   });
   return system({
     name: called.replace(/^[+*]/, ''),
@@ -240,7 +251,10 @@ export const lanes = [];
 }
 
 /* The constellations, the best known first. near, far: the two ends of a figure, gap: how far they are apart, best:
-   its brightest star. Of a star: d, its direction, mag, how bright it looks, and real, how bright it is */
+   its brightest star. Of a star: d, its direction, mag, how bright it looks, and real, how bright it is; type: its class;
+   shared: it belongs to another figure as well */
+const where = s => `${s.ra} ${s.dec}`, once = new Set(), twice = new Set();
+for (const s of constellations.flatMap(f => f.stars)) (once.has(where(s)) ? twice : once).add(where(s));
 export const figures = constellations
   .filter(({ name, stars }) => FAR[name]?.length === stars.length)
   .map(({ name, han, stars: all, lines }) => {
@@ -251,7 +265,9 @@ export const figures = constellations
         mag: s.mag,
         real: s.mag + 5 - 5 * Math.log10(ly / 3.26156),              // how bright it would look from 32.6 ly
         d: spot(s.ra, s.dec),
-        ly
+        ly,
+        type: CLASSES[name]?.[i] || 'A',
+        shared: twice.has(where(s))
       };
     });
     const order = [...stars].sort((a, b) => a.ly - b.ly),
@@ -269,19 +285,15 @@ export const figures = constellations
       gap,
       best: stars.reduce((a, b) => b.mag < a.mag ? b : a),
       known: TOUR.indexOf(name) + 1 || 20,
-      more: `${name}: ${near.name} and ${far.name} are about ${wide} light years apart`,
+      more: `${name}: ${near.name} and ${far.name} are about ${wide} light-years apart`,
       brief: `${wide} ly from end to end`
     };
   })
   .sort((a, b) => a.known - b.known);
 
 // ---------- tools for drawing
-// one colour in 33 strengths, so that no new colour has to be made for every line
-const tones = hex => {
-  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)),
-    all = Array.from({ length: 33 }, (_, i) => [...c, i / 32]);
-  return t => all[Math.round(clamp(t, 0, 1) * 32)];
-};
+// a star by its class
+const TINT = Object.fromEntries(Object.entries(TINTS).map(([type, colour]) => [type, shades(colour)]));
 // half a circle as pairs of sine and cosine, and whole ones: a small one, and one as large as the globe
 const arc = n => Array.from(
   { length: n + 1 },
@@ -341,7 +353,7 @@ function lie(v, ahead = 0) {
   };
   return { o, at, ring, r, unit: clamp(r / 430, .62, 1.5) };
 }
-// how far out in the plane a point of the screen lies. 1: so many light years
+// how far out in the plane a point of the screen lies. 1: so many light-years
 function flat({ o }, { side, near }, ly) {
   const d = (side[0] * near[1] - side[1] * near[0]) * ly;
   return (x, y) => {
@@ -415,9 +427,9 @@ function half(pen, [x, y], { side, near }, r, way, wide, colour, boxes, clear) {
 
 // how many pixels a text takes. Where there is no page, as in the test, a letter is about .6 as wide as it is high
 const ruler = globalThis.document?.createElement('canvas').getContext('2d'), widths = new Map();
-function wide(text, high = 12, weight = 400) {
+function wide(text, high = 12.5, weight = 500) {
   if (!ruler) return text.length * high * .6;
-  const font = `${weight} ${high}px "Zalando Sans Expanded"`, known = widths.get(font + text);
+  const font = `${weight} ${high}px "Mona Sans"`, known = widths.get(font + text);
   if (known) return known;
   ruler.font = font + ', sans-serif';
   const w = ruler.measureText(text).width;
@@ -468,18 +480,19 @@ function pointed(mouse, list, places) {
                     guest   it stays only for a moment. The others keep their seats and hide where it stands, and so
                             they do for a hot one
                     moves   it looks for another seat rather than hide behind a guest: so does the Sun
+                    kin     whose star it belongs to as well
                     places  [{ id, at(view, width), gap, near, tall, sides, cost, thread }], the best first
                               at      gives a point, or null when there is none now
                               gap     how far the name keeps away from it at its side, near: at its corners, tall:
                                       above and below
                               cost    it stands there only for want of a better place
+                              inside  the place is in the middle of what the name belongs to
                               thread  the box of the line on which it hangs there. No other name may cover that
      words        { text, at, box }, the sentence about the star under the pointer
      stars(view)  boxes that no name may cover: left, top, right, bottom, the key of the name that belongs to it, and
                   whether that one has to keep away from it as well
      lines(view)  [from, to, weight] of the lines. A name breaks them, so it had better lie where there are few
      taken        boxes that are never free
-     ring(x, y)   how far out in the plane a point lies: 1 is the ring that the page draws
      dt           the seconds since the last picture. 0: the clock stands still, so everything finds its seat at once
 
    Gives the boxes of all the names, so that the lines can step aside for them, and tells every name that shows where
@@ -516,21 +529,22 @@ const round = (a, b, t, w) => {
 
 function seating() {
   const kept = new Map();                                            // by key: { id, side, ... } or { away }
-  const write = (v, put, { view, names, words, stars, lines, taken, ring, dt }) => {
+  const write = (v, put, { view, names, words, stars, lines, taken, dt }) => {
     const boxes = [], guests = [], own = [], ahead = [], threads = [];
     const gap = v.short ? 3 : 6;                                     // how far a name keeps from stars at its ends
-    // only two names look round in one picture: that is light. One that finds nothing waits, at the least for one
-    // picture, so that the others get their turn on a slow machine too
+    // only few names look round in one picture: that is light. One that finds nothing waits, at the least for one
+    // picture, and those without a seat take no turn from those whose seat has just been lost, on a slow machine either
     const still = !dt, wait = Math.max(.4, dt * 1.5);
-    let looks = still ? 1e3 : 2;
+    if (still) for (const [key, s] of kept) if (!s.must && !s.brief) kept.delete(key);        // then only what is there now counts
+    const looks = still ? { here: 1e3, away: 1e3 } : { here: 2, away: 1 };
 
     // how long a name is: a little more than the style sheet says, for air
     const long = ({ han, name, strong }) => {
-      const first = han ? han.length * (strong ? 15 : 12.5) + (name ? 5 : 0) : 0;
-      return first * TYPE + (name ? wide(name, (strong ? 14 : 12.5) * TYPE, strong ? 600 : 400) : 0);
+      const size = strong ? 14 : 13, first = han ? han.length * size + (name ? 5 : 0) : 0;
+      return first * TYPE + (name ? wide(name, size * TYPE, strong ? 600 : 500) : 0);
     };
-    // the page keeps some room behind every name (.asp-tags in stage.css: 5 px behind the Han name, 7 px at the end)
-    const tail = n => (n.han && !n.name ? 12 : 7) * TYPE, full = (b, n) => [b[0], b[1], b[2] + tail(n), b[3]];
+    // the page keeps some room behind every name (.tags in sky.css: 5 px behind the Han name, 7.5 px at the end)
+    const tail = n => (n.han && !n.name ? 12.5 : 7.5) * TYPE, full = (b, n) => [b[0], b[1], b[2] + tail(n), b[3]];
     // hand: which end of the name is held, however long it comes out: 1 its left one, -1 its right one, 0 its middle
     const say = (n, [x, y], hand = 0, rank = n.rank) => {
       const { key, han, name, strong, w } = n, part = (1 - hand) / 2;
@@ -555,11 +569,10 @@ function seating() {
       }
       return s;
     };
-    const onRing = b => {
-      const all = [b[0], (b[0] + b[2]) / 2, b[2]].flatMap(x => [ring(x, b[1]), ring(x, b[3])]);
-      return Math.min(...all) < 1.035 && Math.max(...all) > .985;
-    };
-    const onHer = b => !!v.shade && [b[0], (b[0] + b[2]) / 2, b[2]].some(x => v.shade(x, (b[1] + b[3]) / 2) > .25);
+    const onRing = b => onRim(b, v, [v.S]);
+    // at so many points of the name as universe.js looks, or the two would not agree
+    const onHer = b => !!v.shade
+      && [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1].some(t => v.shade(mix(b[0], b[2], t), (b[1] + b[3]) / 2) > .25);
     // where the page lets nobody stand
     const barred = f => f[0] < 8
       || f[2] > v.w - 6
@@ -605,15 +618,24 @@ function seating() {
     const look = (n, least, from) => {
       let best = null, most = -1e9;
       const others = [...kept.values()].filter(s => s.key !== n.key && s.box);
+      // beside a star it has to be nearer to it than to that of somebody else, or it would be taken for the name of
+      // that one. Only on a thread, in the middle of its figure, or when the pointer asks for it, everybody knows
+      const off = (b, t) => Math.hypot(Math.max(t[0] - b[2], b[0] - t[2], 0), Math.max(t[1] - b[3], b[1] - t[3], 0));
+      const strange = (b, place, [x, y]) => {
+        if (n.hot || n.guest || place.thread || place.inside) return false;
+        const its = t => t[4] === n.key || t[4] === n.kin || x >= t[0] && x <= t[2] && y >= t[1] && y <= t[3];
+        const to = own => Math.min(...scene(0).stars.filter(t => its(t) === own).map(t => off(b, t)));
+        return to(false) + 1 < Math.min(to(true), off(b, [x, y, x, y]));
+      };
       n.places.forEach((place, order) => {
         const at = [];
         (place.sides || SIDES).forEach((side, j) => {
           const [views, first] = lasting(n, place, beside(place, side, n.w), at);
-          if (views < least || !first) return;
+          if (views < least || !first || strange(first, place, at[0])) return;
           // it had better not stand right above or below another name, nor behind a guest, nor so near to a star that
           // it could be taken for the name of that one
           const crowd = others.some(s => meets(first, s.box, 12, n.guest ? 14 : 5)) ? 45 : 0,
-            hidden = guests.some(g => meets(full(first, n), g, APART, .5)) ? 60 : 0,
+            hidden = guests.some(g => meets(full(first, n), g, APART, .5)) ? 100 : 0,
             doubt = scene(0).stars.some(t => t[4] !== n.key && meets(first, t, 14, 3)) ? 40 : 0,
             far = from && place.id !== from.id ? length(from.at, plus(at[0], beside(place, side, n.w))) * .15 : 0,
             worse = (place.cost || 0) + far + order * 2 + j * .6,
@@ -640,14 +662,15 @@ function seating() {
       }
       // when it stands somewhere only for want of a better place, it goes back to that one as soon as there is room
       const poor = clean > 1 && place.cost > 0;
-      if ((clean < 2 || poor) && looks > 0 && (still || n.hot || !(v.time < s?.later))) {
-        looks--;
+      const turn = place || n.hot || n.guest ? 'here' : 'away';
+      if ((clean < 2 || poor) && looks[turn] > 0 && (still || n.hot || !(v.time < s?.later))) {
+        looks[turn]--;
         // where it stands. When it has just become larger, the end at its star has stayed where it was
         const stood = () => place && plus(at(place), [s.now[0] + s.side[0] * (n.w - s.w) / 2, s.now[1]]),
           from = place && { id: place.id, at: stood() };
         // it comes back, or moves in good time, only for a seat that lasts. When it is hit it takes what there is,
         // and so do the guests, the Sun, and the name under the pointer when they have none
-        let best = look(n, n.guest ? 1 : s?.away ? n.moves || n.hot ? 1 : 6 : clean ? 5 : 1, from);
+        let best = look(n, n.guest || still ? 1 : s?.away ? n.moves || n.hot ? 1 : 6 : clean ? 5 : 1, from);
         if (n.hot && !best && !clean) {
           n.must = true;
           best = look(n, 1, from);
@@ -723,7 +746,7 @@ function seating() {
 }
 // the place of the one sentence about what the pointer is at: below the globe, and as far to the right as it goes
 function wordsAt(v, { o, r }, text) {
-  const w = wide(text, 12 * TYPE), taken = v.avoid || [];
+  const w = wide(text, 12.5 * TYPE), taken = v.avoid || [];
   const floor = Math.min(v.h, ...taken.filter(b => b[0] < o[0] && b[2] > o[0] && b[1] > o[1]).map(b => b[1])),
     y = Math.min(o[1] + r + 20, floor - HIGH / 2 - 6),
     right = Math.min(v.w, ...taken.filter(b => b[0] > o[0] && b[1] < y && b[3] > y).map(b => b[0])) - 12;
@@ -734,12 +757,12 @@ function wordsAt(v, { o, r }, text) {
 
 // ---------- the first picture: the nearest stars
 export function nearest({ colours }) {
-  const ink = tones(colours.ink), us = tones(colours.red), sky = tones(colours.blue);
+  const ink = shades(colours.ink), us = shades(colours.ours), sky = shades(colours.blue), OURS = rgb(colours.ours);
   const names = seating(), tick = ticker();
   // a dot is as large as its star is really bright
   const size = M => 1.2 + 8.6 * clamp((20 - M) / 18.6, 0, 1.1) ** 1.8;
-  /* How large a star is drawn. r: its dots, rays: what a telescope gives the brightest ones on a photograph, rim:
-     the dot with its circle, reach: everything */
+  /* How large a star is drawn. r: its dots, rays: how far the light of the brightest ones reaches beyond them, rim: the dot
+     with its circle, reach: everything */
   const list = systems.map((s, i) => {
     const r = s.stars.map(q => size(q.M)),
       M = s.stars[0].M,
@@ -825,20 +848,21 @@ export function nearest({ colours }) {
           strong: !o.ly || o === hot,
           hot: o === hot,
           guest: !usual(o) && o !== hot,
+          kin: { [proxima.name]: centauri.name, [centauri.name]: proxima.name }[o.name],
           moves: !o.ly || ends.has(o),
           rank: rank(o),
           places: [
             { id: 0, at: w => w.Q[o.i], gap: Math.max(8, o.reach * k + 3), near: Math.max(5, o.rim * k * .75 + 4) }
           ]
         }));
+        if (hot) v.tell?.(hot.name, [hot.more, hot.brief]);
         return names(v, put, {
           view,
           names: [...told, ...lengths()],
-          words: hot && wordsAt(v, L, v.short ? hot.brief : hot.more),
+          words: hot && !v.short && wordsAt(v, L, hot.more),
           stars: w => boxes(w.Q, k),
           lines: w => net.map(e => [w.Q[e.a.i], w.Q[e.b.i], e.a === hot || e.b === hot ? 3 : 1]),
           taken: [...v.avoid || [], ...rounds.map(m => m.box)],
-          ring: flat(L, plane, 15),
           dt
         });
       }
@@ -869,8 +893,8 @@ export function nearest({ colours }) {
       function circles() { // the plane: two circles in it. The ring of the page is the third one
         if (fine < .02) return;
         for (const m of rounds) {
-          half(c.back, L.o, plane, m.r, -1, .8, ink(.24 * fine), clear);
-          half(c.front, L.o, plane, m.r, 1, .8, ink(.42 * fine), clear, m.clear);
+          half(c.back, L.o, plane, m.r, -1, .8, sky(.34 * fine), clear);
+          half(c.front, L.o, plane, m.r, 1, 1, sky(.62 * fine), clear, m.clear);
           m.draw(c.front, ink(.9 * fine * smooth(3, 1.5, v.S)));
         }
       }
@@ -881,11 +905,11 @@ export function nearest({ colours }) {
         for (const o of list) {
           const q = Q[o.i], f = L.at(o.foot);
           if (!o.ly || o.part || away(q) && away(f)) continue;
-          const to = pen(f), loud = o === hot || o.rays > 12, t = (loud ? .5 : .15 + .15 * deep(f[2])) * fine;
-          if (o.high > 0) stroke(to, q, f, .7, ink(t), clear);
+          const to = pen(f), loud = o === hot || o.rays > 12, t = (loud ? .62 : .2 + .2 * deep(f[2])) * fine;
+          if (o.high > 0) stroke(to, q, f, .8, ink(t), clear);
           else { // below the plane it is broken, as hidden edges are in a drawing
             const n = Math.min(60, Math.round(length(q, f) / 6));
-            for (let i = 0; i < n; i++) stroke(to, ...part(q, f, i / n, (i + .55) / n), .7, ink(t + .08), clear);
+            for (let i = 0; i < n; i++) stroke(to, ...part(q, f, i / n, (i + .55) / n), .8, ink(t + .08), clear);
           }
           to.line([[f[0] - x, f[1] - y], [f[0] + x, f[1] + y]], 1, ink(t + .25));
         }
@@ -917,36 +941,35 @@ export function nearest({ colours }) {
         for (const { e, a, b, long, holes, z } of all) {
           if (away(a) && away(b)) continue;
           const to = pen(out(a) > out(b) ? a : b, z), wide = e.wide * Math.min(1, k + .2);
-          stroke(to, a, b, wide * mix(.6, 1, come), ink((.4 + .5 * deep(z)) * come), clear, holes);
+          to.ribbon([a, b], (wide + 1) * 5, sky(.3 * come * deep(z)), true);
+          stroke(to, a, b, wide * mix(.5, .85, come), sky((.5 + .5 * deep(z)) * come), clear, holes);
           if (e.glow > .03) stroke(to, a, b, wide + .5, us(e.glow), clear, holes);
           // light runs along the lanes, away from the Sun: a year in every second. It sets out every 24 seconds
-          const head = mod(v.time - e.way, 24) / e.l, tail = clamp(head - 14 * k / long, 0, 1);
+          const head = mod(v.time - e.way, 24) / e.l, tail = clamp(head - 26 * k / long, 0, 1);
           if (tail < 1) stroke(to, a, b, 2.2 * k, us(1), clear, [...holes, [-1, tail], [clamp(head, 0, 1), 2]]);
+          if (head < 1) to.glow(...between(a, b, head), 13 * k, us(.8));
         }
       }
 
-      function light(o) { // a star
-        const p = Q[o.i], [x, y] = p, to = o.ly ? pen(p) : c.front, colour = (o.ly ? ink : us)(1), first = o.r[0] * k;
+      function light(o) { // a star, in the colour of its class
+        const p = Q[o.i], [x, y] = p, to = o.ly ? pen(p) : c.front, first = o.r[0] * k, colour = TINT[o.stars[0].type[0]];
         if (away(p)) return;
-        const circle = (X, Y, r, wide, colour) => to.line(COIN.map(([a, b]) => [X + a * r, Y + b * r]), wide, colour);
-        if (o.planets && fine > .02) circle(x, y, o.rim * k, 1.1, (o.ly ? sky : us)(fine));
-        if (o.rays && fine > .02)
-          for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-            const r = first - .6, l = first + o.rays * k, w = 1.5 * k;
-            to.area(
-              [
-                [x + a * r - b * w, y + b * r + a * w],
-                [x + a * l, y + b * l],
-                [x + a * r + b * w, y + b * r - a * w]
-              ],
-              ink(fine)
-            );
-          }
-        o.stars.forEach((s, n) => { // sisters touch each other. A white dwarf is hollow
+        if (!o.ly) { // we are here
+          to.glow(x, y, first * 9, TINT.K(.8));
+          marked(to, x, y, Math.max(o.rim * k, first + 5), 1, OURS);
+          to.light(x, y, first * 5.4, TINT.K(1));
+          to.dot(x, y, first, TINT.G(1));
+          return;
+        }
+        // a circle round every star that has planets
+        if (o.planets && fine > .02) to.line(COIN.map(([a, b]) => [x + a * o.rim * k, y + b * o.rim * k]), 1.2, sky(fine));
+        to.glow(x, y, (first + 1.4) * 4.4, colour(.6));
+        if (o.rays && fine > .02) to.light(x, y, first * 1.6 + o.rays * k * 1.5, colour(fine));
+        o.stars.forEach((s, n) => { // sisters touch each other
           const r = o.r[n] * k, turn = n === 1 ? -.62 : 2.5, d = n ? first + r + .5 : 0;
           const X = x + Math.cos(turn) * d, Y = y + Math.sin(turn) * d;
-          if (s.hollow) circle(X, Y, Math.max(1.6, r - .4), 1.1, colour);
-          else to.dot(X, Y, r, colour);
+          to.dot(X, Y, r, TINT[s.type[0]](1));
+          to.dot(X, Y, r * .5, ink(.8));
         });
       }
     }
@@ -961,14 +984,14 @@ const REST = 20, FIRST = 8, ALONE = 7, ALL = 14;
 const THREADS = [.3, .38, .46, .54, -.3, -.38, -.46, -.54];
 
 export function signs({ colours, step }) {
-  const ink = tones(colours.ink), us = tones(colours.red), sky = tones(colours.blue);
+  const ink = shades(colours.ink), us = shades(colours.ours), sky = shades(colours.blue), lit = shades(colours.gold), OURS = rgb(colours.ours);
   const names = seating(), tick = ticker();
-  // six circles through the poles, the seams of the twelve strips of paper that such a globe is glued together from
+  // six circles through the poles, as on every globe of the sky
   const SEAMS = [0, 1, 2, 3, 4, 5].map(i => {
     const a = i * 30 * D;
     return ZERO.map((n, j) => n * Math.cos(a) + QUARTER[j] * Math.sin(a));
   });
-  /* Copies, because the stars are moved about here. Of a figure: middle, glow: how blue it is, open: how far it has
+  /* Copies, because the stars are moved about here. Of a figure: middle, glow: how much it is lit, open: how far it has
      come apart, leave: whether its stars are to leave the globe */
   const list = figures.map(f => {
     const stars = f.stars.map(s => ({ ...s })), its = s => stars[f.stars.indexOf(s)];
@@ -1000,16 +1023,16 @@ export function signs({ colours, step }) {
         R = L.r,
         ring = L.ring(ZERO, QUARTER),
         here = v.rest > .9,
-        unit = v.px / step.ly,                                       // one light year in pixels
+        unit = v.px / step.ly,                                       // one light-year in pixels
         // the globe comes down to the ring from outside, and later it shrinks together with it
         large = v.S > 1 ? R * (1 + 1.4 * smooth(3.5, 12, v.S)) : v.px,
-        shell = large / unit,                                        // the same in light years
+        shell = large / unit,                                        // the same in light-years
         k = L.unit * clamp(v.S, .1, 1) ** .6,                        // how large the signs are
         fine = smooth(.25, .8, v.S);                                 // when the picture gets small the fine lines go
       const out = p => length(L.o, p),
         pen = (p, z = p[2]) => z > 0 && out(p) < R * 1.02 ? c.front : c.back,
         // what lies on our side of the globe is strong, the other side is pale
-        tone = z => mix(.26, .92, smooth(-.2, .3, z / large));
+        tone = z => mix(.36, 1, smooth(-.2, .3, z / large));
       const inside = ([x, y]) => x > 16
         && x < v.w - 16
         && y > 14
@@ -1023,7 +1046,7 @@ export function signs({ colours, step }) {
         const near = ([l, t, r, b]) => Math.hypot(Math.max(l - p[0], p[0] - r, 0), Math.max(t - p[1], p[1] - b, 0));
         return mix(.2, 1, Math.min(1, ...said.map(b => smooth(0, 70, near(b)))));
       };
-      // the four points of the brightest star of a figure: how far they reach
+      // the brightest star of a figure is a light: how far its points reach
       const points = s => s.r * 4 + 4 * k;
 
       /* Where the stars are. g: where we see it on the globe, q: where it is now, t: how far it has come on its way
@@ -1041,13 +1064,13 @@ export function signs({ colours, step }) {
         whose = names.at(mouse),
         atSun = whose ? whose === 'Sun' : !!mouse && length(mouse, L.o) < (v.short ? 22 : 13),
         hot = atSun ? null : touched(),
-        shown = live();                                              // the blue figure
+        shown = live();                                              // the figure that is lit
       move();
       const torn = smooth(0, 1, open) * smooth(.5, .9, v.rest),      // how far all the stars are on their way
         whole = torn < .03,
-        // while one figure is blue the others step back
-        lit = Math.max(...list.map(f => f.glow)) * (1 - torn),
-        calm = f => 1 - .36 * lit * (1 - f.glow),
+        // while one figure is lit the others step back
+        one = Math.max(...list.map(f => f.glow)) * (1 - torn),
+        calm = f => 1 - .36 * one * (1 - f.glow),
         mark = torn > .5 && engraved('500 ly', L.o, ring, 500, Math.max(v.least || 0, 12 * L.unit)),
         clear = v.rest > .02 ? write() : [];
       globe();
@@ -1055,8 +1078,10 @@ export function signs({ colours, step }) {
       for (const f of list) lines(f);
       for (const s of [...stars].sort((a, b) => a.q[2] - b.q[2])) star(s);
       drop = follow(drop, clear.length ? hung * R : 0, dt);
-      if (Math.abs(drop) > 6 * k) stroke(c.front, [X, Y], [X, Y + drop], .9, us(1), clear);
-      c.front.dot(X, Y, 5 * k, us(1));
+      if (Math.abs(drop) > 6 * k) stroke(c.front, [X, Y], [X, Y + drop], 1.3, us(1), clear);
+      c.front.glow(X, Y, 44 * k, TINT.K(.7));                        // we are here
+      marked(c.front, X, Y, 9.4 * k, 1, OURS);
+      c.front.dot(X, Y, 4.4 * k, TINT.G(1));
 
       // the star under the pointer. A figure that has come apart can still be held where we see it on the globe
       function touched() {
@@ -1073,19 +1098,19 @@ export function signs({ colours, step }) {
         return best;
       }
 
-      // what happens by itself. While the pointer holds something, time stands still. Gives the figure that is blue
+      // what happens by itself. While the pointer holds something, time stands still. Gives the figure that is lit
       function live() {
         if (!here) {
           clock = REST - FIRST;
           guest = null;
-        } else if (!hot && !atSun) clock += dt;
+        } else if (!hot && !atSun && !v.apart) clock += dt;
         if (clock > REST + ALONE + ALL) {
           clock = 0;
           guest = null;
         }
         if (clock > REST && !guest) guest = next();
         const one = hot?.f || guest;
-        leave = here && (atSun || clock > REST + ALONE);
+        leave = here && (v.apart || atSun || clock > REST + ALONE);
         open = slide(open, leave, dt, here ? 3.6 : .5);
         for (const f of list) {
           f.glow = follow(f.glow, f === one || f.open > .02 ? 1 : 0, dt, 5);
@@ -1144,7 +1169,7 @@ export function signs({ colours, step }) {
                 rank: 4,
                 places: [{ id: 0, at: w => w.at(s.d, s.ly), ...air(s) }]
               }));
-        // how far away the two ends of the blue figure are
+        // how far away the two ends of the lit figure are
         if (shown && Math.max(shown.open, open) > .96)
           for (const s of [shown.near, shown.far])
             if (inside(s.q))
@@ -1167,7 +1192,6 @@ export function signs({ colours, step }) {
           ],
           lines: w => w === L ? list.flatMap(weights) : [],
           taken: [...v.avoid || [], ...mark ? [mark.box] : []],
-          ring: flat(L, ring, step.ly),
           dt
         });
         hung = sun.seat || 0;
@@ -1175,21 +1199,21 @@ export function signs({ colours, step }) {
 
         // the name of a figure stands in its middle, or beside one of its stars and away from the middle
         function figure(f) {
-          const m = L.at(f.middle, shell), blue = f === shown;
-          if (!blue && m[2] < .06 * large) return [];
-          const at = (d, l) => w => blue || w.at(f.middle, 1)[2] > .02 * unit ? w.at(d, l) : null;
+          const m = L.at(f.middle, shell), bright = f === shown;
+          if (!bright && m[2] < .06 * large) return [];
+          const at = (d, l) => w => bright || w.at(f.middle, 1)[2] > .02 * unit ? w.at(d, l) : null;
           const outer = s => {
             const dx = s.g[0] - m[0], dy = s.g[1] - m[1], l = Math.hypot(dx, dy) || 1;
             return SIDES.filter(([a, b]) => a * dx / l + b * dy / l > .55);
           };
           return [
             label(f.han, f.name, {
-              strong: blue,
+              strong: bright,
               hot: f === hot?.f,
-              rank: blue ? 1 : 2 + f.known,
+              rank: bright ? 1 : 2 + f.known,
               places: [
-                { id: 'm', at: at(f.middle, shell), sides: [[0, 0]] },
-                ...f.stars.map((s, i) => ({ id: i, at: at(s.d, shell), sides: outer(s), ...air(s) }))
+                { id: 'm', at: at(f.middle, shell), sides: [[0, 0]], inside: true },
+                ...f.stars.flatMap((s, i) => s.shared ? [] : { id: i, at: at(s.d, shell), sides: outer(s), ...air(s) })
               ]
             })
           ];
@@ -1208,17 +1232,18 @@ export function signs({ colours, step }) {
           }
           return all;
         }
-        function weights(f) { // the lines of the blue figure count more, and its lines of sight as well
-          const blue = f === shown;
-          if (!blue && L.at(f.middle, 1)[2] <= 0) return [];
-          const all = f.lines.map(([a, b]) => [f.stars[a].g, f.stars[b].g, blue ? 3 : 1]);
-          return blue ? [...all, ...f.stars.map(s => [L.o, s.g, 1])] : all;
+        function weights(f) { // the lines of the lit figure count more, and its lines of sight as well
+          const bright = f === shown;
+          if (!bright && L.at(f.middle, 1)[2] <= 0) return [];
+          const all = f.lines.map(([a, b]) => [f.stars[a].g, f.stars[b].g, bright ? 3 : 1]);
+          return bright ? [...all, ...f.stars.map(s => [L.o, s.g, 1])] : all;
         }
         function sentence() {
-          const say = (more, brief) => wordsAt(v, L, v.short ? brief : more);
-          if (atSun) return say('Sun: seen from here the figures are whole', 'From here they are whole');
-          if (shown?.glow > .5) return say(shown.more, shown.brief);
-          return torn > .5 ? say('Every star at its real distance', 'At their real distances') : null;
+          const say = (name, ...words) => { v.tell?.(name, words); return v.short ? null : wordsAt(v, L, words[0]); };
+          if (atSun) return say('Sun', 'Sun: seen from here the figures are whole', 'From here they are whole');
+          if (hot && shown?.glow > .5) return say(shown.name, shown.more, shown.brief);
+          if (shown?.glow > .5 && !v.short) return wordsAt(v, L, shown.more);        // a figure that shows itself
+          return torn > .5 ? say('', 'Every star at its real distance', 'At their real distances') : null;
         }
       }
 
@@ -1227,24 +1252,24 @@ export function signs({ colours, step }) {
         const over = large > R * 1.02 ? c.back : c.front, loud = 1 - torn;
         const great = (P, Q, wide, near, far) => {
           const way = L.ring(P, Q);
-          half(c.back, L.o, way, shell, -1, wide, ink(far * fine), clear);
-          half(over, L.o, way, shell, 1, wide, ink(near * fine), clear);
+          half(c.back, L.o, way, shell, -1, wide, sky(far * fine), clear);
+          half(over, L.o, way, shell, 1, wide, sky(near * fine), clear);
         };
         curve(
           c.back,
           LIMB.map(([a, b]) => [X + a * large, Y + b * large]),
-          .9,
-          ink(mix(.28, .6, loud) * fine),
+          1,
+          sky(mix(.3, .7, loud) * fine),
           clear
         );
-        for (const g of SEAMS) great(g, UP, .6, mix(.08, .22, loud), mix(.04, .10, loud));
-        great(ZERO, [0, 1, 0], .7, mix(.12, .38, loud), mix(.06, .16, loud));
+        for (const g of SEAMS) great(g, UP, .8, mix(.1, .3, loud), mix(.05, .12, loud));
+        great(ZERO, [0, 1, 0], .9, mix(.16, .55, loud), mix(.07, .2, loud));
         // at rest the page draws the ring
         if (Math.abs(v.S - 1) > .02) great(ZERO, QUARTER, 1, .7, .3);
         if (!mark) return;
         const t = smooth(.5, 1, torn) * fine;
-        half(c.back, L.o, ring, 500, -1, .8, ink(.2 * t), clear);
-        half(c.front, L.o, ring, 500, 1, .8, ink(.42 * t), clear, mark.clear);
+        half(c.back, L.o, ring, 500, -1, .8, sky(.34 * t), clear);
+        half(c.front, L.o, ring, 500, 1, 1, sky(.7 * t), clear, mark.clear);
         mark.draw(c.front, ink(.9 * t));
       }
 
@@ -1262,38 +1287,43 @@ export function signs({ colours, step }) {
         const rest = 1 - f.glow, loud = (f.known < 13 ? 1 : .8) * calm(f), t = f.stars[0].t;
         // the lines between the real places all run towards the Sun. There they are light. Outside the ring they end
         const end = m => hush(m) * smooth(1.35, .95, out(m) / R),
-          light = m => .34 * smooth(.02, .3, Math.hypot(m[0] - X, m[1] - Y, m[2]) / R) * end(m),
+          light = m => .5 * smooth(.02, .3, Math.hypot(m[0] - X, m[1] - Y, m[2]) / R) * end(m),
           strong = m => mix(tone(m[2]) * loud * hush(m), light(m), t);
         for (const [a, b] of f.lines) {
           const p = f.stars[a],
             q = f.stars[b],
-            wide = mix(.9, 1.15, clamp(.5 + p.q[2] / large, 0, 1)) * mix(1, .75, t);
-          if (rest > .03) thread(p, q, wide, s => ink(s * rest), strong);
-          if (f.glow > .03 && t > .03) thread(p, q, .8, s => sky(s * f.glow * .55), end);
+            wide = mix(.9, 1.4, clamp(.5 + p.q[2] / large, 0, 1)) * mix(1, .7, t);
+          if (rest > .03) thread(p, q, wide, s => sky(s * rest), strong);
+          if (f.glow > .03 && t > .03) thread(p, q, 1, s => lit(s * f.glow * .7), end);
         }
       }
 
       function ghost(f) { // the figure as we see it, and the lines of sight that lead from us to its stars
         for (const s of f.stars) {
           const far = out(s.q) / R;
-          stroke(c.back, ...part(L.o, s.g, 12 * k / length(L.o, s.g), 1), .6, sky(.42 * f.glow), clear);
+          stroke(c.back, ...part(L.o, s.g, 12 * k / length(L.o, s.g), 1), .8, lit(.5 * f.glow), clear);
           if (s.ly > shell && s.t > .02 && far < 1.5)
-            stroke(c.back, s.g, s.q, .6, sky(.3 * f.glow * smooth(1.5, 1.1, far)), clear);
+            stroke(c.back, s.g, s.q, .8, lit(.4 * f.glow * smooth(1.5, 1.1, far)), clear);
         }
-        for (const [a, b] of f.lines)
-          stroke(pen(f.stars[a].g), f.stars[a].g, f.stars[b].g, 1.6 * k, sky(f.glow), clear);
-        for (const s of f.stars) pen(s.g).dot(s.g[0], s.g[1], 1.9 * k, sky(f.glow));
+        for (const [a, b] of f.lines) {
+          const to = pen(f.stars[a].g);
+          to.ribbon([f.stars[a].g, f.stars[b].g], 26 * k, lit(.42 * f.glow), true);
+          stroke(to, f.stars[a].g, f.stars[b].g, 1.9 * k, lit(f.glow), clear);
+        }
+        for (const s of f.stars) {
+          const to = pen(s.g);
+          to.glow(s.g[0], s.g[1], 17 * k, lit(.8 * f.glow));
+          to.dot(s.g[0], s.g[1], 2.3 * k, lit(f.glow));
+        }
       }
 
       function star(s) {
-        const [x, y, z] = s.q, to = pen(s.q), glow = s.f.glow;
+        const [x, y, z] = s.q, to = pen(s.q), tint = TINT[s.type];
         if (x < -40 || x > v.w + 40 || y < -40 || y > v.h + 40) return;
         const t = hush(s.q) * mix(tone(z) * calm(s.f), .92 * smooth(3, 1.1, out(s.q) / R), s.t);
-        for (const [colour, strong] of [[ink, 1 - glow], [sky, glow]]) {
-          if (strong < .04) continue;
-          if (s === s.f.best) to.area(starPoints(x, y, points(s), points(s) * .3), colour(t * strong), points(s) > 9);
-          else to.dot(x, y, s.r, colour(t * strong));
-        }
+        to.glow(x, y, s.r * 5 + 2, tint(.62 * t));
+        if (s === s.f.best) to.light(x, y, points(s) * 1.35, tint(t));
+        to.dot(x, y, s.r, tint(t));
       }
     }
   };

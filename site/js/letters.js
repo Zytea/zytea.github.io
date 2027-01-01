@@ -4,10 +4,10 @@
 
      lettering('SCIENCE FICTION', 60)    -> { lines, w, h }     the points of every line, in units; 60: start a new
                                          row before a row gets wider than that
-     letterSvg('SCIENCE FICTION')        -> the same as an SVG, one path for each line
-   The browser and the build both use it. */
+   type.js makes solid letters of these lines. The browser and the build both use it. */
 const LETTERS = {
   A: [[[0, 4], [3, 0], [6, 4]], [[2.5, 2], [4, 4]]],
+  a: [[[0, 4], [3, 0], [6, 4]], [[2.15, 2.95], [3.85, 2.95]]],             // within a word of a longer title, where the A of the signature reads like an N
   B: [[[1.5, 2], [7, 2], [5.5, 4], [0, 4], [3, 0], [8.5, 0], [7, 2]]],
   C: [[[9, 0], [3, 0], [0, 4], [6, 4]]],
   D: [[[0, 4], [3, 0], [7, 0], [8.5, 2], [7, 4], [0, 4]]],
@@ -34,7 +34,7 @@ const LETTERS = {
   Y: [[[.6, 0], [3.27, 2], [4.77, 0]], [[3.27, 2], [3.27, 4]]],
   Z: [[[2, 0], [9, 0], [0, 4], [6.5, 4]]],
   0: [[[0, 4], [3, 0], [8, 0], [5, 4], [0, 4]]],
-  1: [[[1.1, 1.3], [3.6, 0], [.6, 4]]],
+  1: [[[1, 0], [3.6, 0], [.6, 4]]],
   2: [[[3, 0], [8, 0], [6.5, 2], [1.5, 2], [0, 4], [5, 4]]],
   3: [[[3, 0], [8, 0], [5, 4], [0, 4]], [[2.9, 2], [6.5, 2]]],
   4: [[[3, 0], [1.5, 2], [6.5, 2]], [[8, 0], [5, 4]]],
@@ -54,6 +54,8 @@ const LETTERS = {
 const ROWS = 17, APART = 1.95, LEAST = .95,
   // under the bar of a T these two would leave a hole. So they join it, like the Y in the name
   JOINED = new Set(['TY', 'TW', 'YT']);
+
+export const strokes = ch => LETTERS[ch];
 
 // how far a letter reaches to the left and to the right at each of a few heights
 const edges = new Map();
@@ -107,34 +109,30 @@ const plain = text => text.toUpperCase()
 // can all of it be written in this alphabet? A name in Han cannot; it is set in type instead
 export const writable = text => /[A-Z0-9]/.test(plain(text)) && !/[^A-Z0-9+\-.:/' ]/.test(plain(text));
 
-export function lettering(text, most = Infinity) {
-  const words = plain(text).replace(/[^A-Z0-9+\-.:/' ]/g, '').split(/\s+/).filter(Boolean).map(word => {
-    const lines = [];
-    let x = -edgesOf(word[0]).from, w = 0, before = '';
-    for (const ch of word) {
-      if (before) x += apart(before, ch);
+// a new row begins at a space, and also at a \u200b, which cannot be seen: in a long name there is one behind every hyphen, and between the
+// letters and the number of a course
+const NEAR = 2.2;
+export function lettering(text, most = Infinity, gap = 0) {
+  const parts = plain(text).replace(/[^A-Z0-9+\-.:/' \u200b]/g, '').split(/(?=\u200b)|[^\S\u200b]+/).filter(Boolean), words = parts.map(part => {
+    const lines = [], near = part[0] === '\u200b', word = near ? part.slice(1) : part, all = parts.length > 1 ? word.replace(/\BA/g, 'a') : word;
+    let x = -edgesOf(all[0]).from, w = 0, before = '';
+    for (const ch of all) {
+      if (before) x += apart(before, ch) + (JOINED.has(before + ch) ? 0 : gap.call ? gap(before.toUpperCase(), ch.toUpperCase()) : gap);
       lines.push(...LETTERS[ch].map(L => L.map(([a, b]) => [a + x, b])));
       w = Math.max(w, x + edgesOf(ch).to);
       before = ch;
     }
-    return { lines, w };
+    return { lines, w, near, first: all[0], last: before, at: x };
   });
   const lines = [];
   let x = 0, y = 0, w = 0;
   for (const [i, word] of words.entries()) {
-    if (i && x + 4 + word.w > most) { x = 0; y += 7; } else if (i) x += 4;
+    // behind a space a word begins 4 after the farthest point of the last one. Without one it follows like a letter, only NEAR later
+    const was = words[i - 1], space = !i ? 0 : word.near ? was.at - was.w + apart(was.last, word.first) + edgesOf(word.first).from + NEAR : 4;
+    if (i && x + space + word.w > most) { x = 0; y += 7; } else x += space;
     lines.push(...word.lines.map(L => L.map(([a, b]) => [a + x, b + y])));
     x += word.w;
     w = Math.max(w, x);
   }
   return { lines, w, h: words.length ? y + 4 : 0 };
-}
-const round = n => +n.toFixed(2);
-
-// each line of it writes itself when the class "is-drawn" arrives (see base.css)
-export function letterSvg(text, { most, name = 'letters' } = {}) {
-  const { lines, w, h } = lettering(text, most), W = round(w + 1.2), H = round(h + 1.2),
-    path = (L, i) => `<path d="M${L.map(p => p.map(round).join(' ')).join('L')}" pathLength="1" style="--i:${i}"/>`;
-  return `<svg class="${name}" viewBox="-.6 -.6 ${W} ${H}" style="--w:${W};--h:${H}" aria-hidden="true">`
-    + lines.map(path).join('') + '</svg>';
 }

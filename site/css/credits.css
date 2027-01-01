@@ -1,0 +1,321 @@
+/* The end titles (tools/credits.mjs): the day ends on the way down, from ivory to slate. The stem of the signature leans over to the
+   middle of the window and becomes the axis: what somebody did on its left, the name on its right. */
+main { position: relative; background: var(--night); }
+.last { white-space: nowrap; }
+.last .out { display: inline-block; width: .72em; height: .72em; margin-left: .3em; }
+
+/* ---------- the evening. The sky stays where it is while the opening and the names go by before it, and the sun goes down
+   in it (see the end of this file). Without scroll timelines it stands behind the opening alone, and its lower edge dissolves */
+.evening { position: relative; background: linear-gradient(#b3a2a2 100svh, #958691 190svh); }
+.sky { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 360px; overflow: clip; background: linear-gradient(#cdbfbb, #b3a2a2 84%); -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.clouds { filter: url(#evening); -webkit-mask-image: linear-gradient(#000 82%, transparent 99%); mask-image: linear-gradient(#000 82%, transparent 99%); }
+.dusk { position: absolute; inset: 0; background: linear-gradient(#b19fa0, #958691 54%, #7c7282); opacity: 0; }
+.west { position: absolute; inset: 0; -webkit-mask: var(--open) 0 0 / 100% 100%; mask: var(--open) 0 0 / 100% 100%; }
+.sun, .bloom { position: absolute; border-radius: 50%; }
+/* its lower half shines through the haze over the hills */
+.sun { left: calc(478 * var(--f)); top: calc(318 * var(--f)); width: calc(284 * var(--f)); height: calc(284 * var(--f)); background: radial-gradient(circle at 50% 36%, #fffefa 34%, #fdf5e6 62%, #f8e5c6 90%); box-shadow: 0 0 calc(46 * var(--f)) calc(8 * var(--f)) #fdf0d8; -webkit-mask: linear-gradient(#000 48%, #0008 82%, #0006) 0 0 / 100% 100% no-clip; mask: linear-gradient(#000 48%, #0008 82%, #0006) 0 0 / 100% 100% no-clip; }
+.bloom { left: calc(120 * var(--f)); top: calc(-40 * var(--f)); width: calc(1000 * var(--f)); height: calc(1000 * var(--f)); background: radial-gradient(closest-side, #fff6e6 20%, #f8e6cc99 44%, #ecd6bf44 68%, #ecd6bf00); }
+
+/* the sky changes its colour before the next part begins: from here on the menu wears the new one (site/js/wear.js) */
+.turns { position: absolute; top: 26svh; }
+.names .turns { top: -20svh; }
+
+/* ---------- the opening */
+.opens { position: relative; height: 100svh; min-height: 360px; overflow: clip; }
+.opens h1 { position: absolute; left: calc(var(--stem) + 34px); top: calc(66px + 50 * var(--u)); }
+.opens h1 .title { --k: calc((var(--win) - var(--stem) - 34px - var(--edge)) / var(--tw)); }
+.opens .frame { -webkit-mask-image: linear-gradient(#000 84%, transparent 99.5%); mask-image: linear-gradient(#000 84%, transparent 99.5%); }
+.opens .her { filter: drop-shadow(0 0 calc(2 * var(--f)) #fdf0d8); }
+.opens .says { position: absolute; left: calc(var(--stem) + 34px); bottom: calc(40 * var(--u)); width: min(calc(690 * var(--u)), 47vw); }
+.opens .says > p { text-wrap: balance; font-size: clamp(1.375rem, min(calc(38 * var(--u)), 6svh), 3.4rem); line-height: 1.22; font-weight: 600; letter-spacing: -.015em; }
+.opens .crumbs { margin-top: calc(18 * var(--u)); }
+.opens .crumbs a { text-decoration: none; padding-block: 4px; }
+
+/* ---------- the stem leans over to the middle, past one sentence. --v: a thousandth of the way down, more or less */
+.crosses { --tall: calc((var(--win) / 2 - var(--stem)) / .75); --v: calc(var(--tall) / 955); position: relative; z-index: 1; height: var(--tall); }
+.leans { position: absolute; left: calc(var(--stem) - 1.44px); top: 0; width: 2.88px; height: var(--tall); background: currentColor; transform: skewX(36.87deg); transform-origin: 0 0; }
+.crosses p { position: absolute; left: calc(var(--stem) + 330 * var(--v)); top: calc(296 * var(--v)); width: calc(520 * var(--v)); text-wrap: balance; font-size: clamp(1.125rem, calc(24 * var(--v)), 2rem); line-height: 1.4; font-weight: 500; }
+
+/* ---------- the names. The axis comes down between what somebody did and who it was. For a name that is as wide as the window it makes
+   way, and the signature takes it up and lets it go on as its own stem. --lit: where the light of a name stands */
+.names { --lead: calc(20 * var(--u)); position: relative; padding-top: var(--lead); color: #fff; overflow-x: clip; }
+.names::before { content: ""; position: absolute; inset: -46svh 0 0; background: linear-gradient(#7c7282 30svh, #625c72 90svh, #4c4a60); -webkit-mask-image: linear-gradient(transparent, #000 50svh); mask-image: linear-gradient(transparent, #000 50svh); }
+.names dl { position: relative; isolation: isolate; --above: radial-gradient(58% calc(190 * var(--u)) at 50% 100%, #e4dadd78, #e4dadd2b 50%, #e4dadd00); --under: radial-gradient(58% calc(190 * var(--u)) at 50% 0, #e4dadd78, #e4dadd2b 50%, #e4dadd00); }
+/* below the painter's name lies a bank of mist, with a light in its middle */
+.names dl > div:first-child { background: var(--above); }
+.names dl > div:nth-child(2) { background: var(--under); }
+.names dl > div:nth-child(2)::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(-108 * var(--u)); height: calc(216 * var(--u)); background: linear-gradient(90deg, #f2eae800, #f2eae8b0 22%, #fdf7f1 50%, #f2eae8b0 78%, #f2eae800); -webkit-mask: var(--bank) 0 0 / 100% 100%; mask: var(--bank) 0 0 / 100% 100%; opacity: .62; }
+.names dl > div { --in: calc(84 * var(--u)); --out: calc(120 * var(--u)); --role: clamp(1.25rem, calc(30 * var(--u)), 2.4rem); --lit: calc(var(--in) + .9 * var(--role)); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 68px; padding: var(--in) var(--edge) var(--out); }
+.names dl > div::before, .names .is-long dd::after { content: ""; position: absolute; left: calc(50% - 1.15px); top: 0; bottom: 0; width: 2.3px; background: #fff; }
+.names dl > div:first-child::before { top: calc(-1 * var(--lead)); background: linear-gradient(#262029, #fff calc(180 * var(--u))); }
+.names dt { text-align: right; font-size: var(--role); line-height: 1.2; font-weight: 550; padding-top: .3em; }
+.names dd { min-width: 0; }
+.names dd a { display: block; }
+.names dd .title { --k: min(calc(13.6 * var(--u)), calc((var(--win) / 2 - 34px - var(--edge)) / var(--tw))); display: block; }
+.names dd .title + .title { margin-top: calc(26 * var(--u)); }
+.names dd p { margin-top: calc(26 * var(--u)); font-size: clamp(1.125rem, calc(24 * var(--u)), 2rem); font-weight: 550; }
+.names .star { left: 50%; top: var(--lit); }
+.names .is-long { grid-template-columns: 1fr; gap: calc(54 * var(--u)); }
+.names .is-long::before { bottom: auto; height: calc(var(--in) + 1.5 * var(--role) + 30 * var(--u)); }
+.names dl > .is-long:first-child::before { height: calc(var(--in) + 1.5 * var(--role) + 30 * var(--u) + var(--lead)); }
+.names .is-long dt { width: calc(50% - 34px); }
+.names .is-long dd { position: relative; }
+.names .is-long dd::after { top: calc(100% + 26 * var(--u)); bottom: calc(-1 * var(--out)); }
+.names .is-long .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+.names .signs { --k: calc(16 * var(--u)); display: block; height: calc(41.4 * var(--k) - var(--lit)); padding-top: calc(3 * var(--k)); }
+.signs dt { width: calc(50% - 34px); }
+.names .signs::before { bottom: auto; height: calc(7.4 * var(--k)); }
+.signs .star { display: none; }
+.signs .sign { position: absolute; left: calc(50% - 9 * var(--k)); top: calc(7.4 * var(--k)); width: calc(36 * var(--k)); height: calc(18 * var(--k)); fill: currentColor; overflow: visible; }
+
+/* ---------- her paintings hang in one dark room, on the axis: it comes out of the dark edge of one and goes into that of the next. Nothing
+   but them gives light there: each dissolves above and below, and at the side that lies in the room. Where she was cut out, she stands before her painting and
+   dissolves with it.
+     --s --w --h      how wide its place is, how wide the painting, and how high
+     --rise --sink    over how much of that it comes out of the dark, and goes back into it
+     --low            where its lowest edge is
+     --drop --next    how far it is below the one before it, and above the next one */
+.hers, .others { position: relative; color: #fff; }
+.hers { isolation: isolate; background: linear-gradient(var(--room)); overflow-x: clip; }
+.begins::before, .shot::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 1.15px); width: 2.3px; background: linear-gradient(transparent, #fff 90px calc(100% - 90px), transparent); }
+.begins::before { top: 0; bottom: -70px; background: linear-gradient(#fff calc(100% - 90px), transparent); }
+.shot::after { top: calc(var(--h) * var(--cut) - .4 * var(--sink)); bottom: calc(-1 * var(--next) * var(--u) - .34 * var(--rise)); }
+.shot:last-child::after { bottom: calc(-150 * var(--u)); background: linear-gradient(transparent, #fff 90px); }
+.is-joined::after { content: none; }
+.begins { position: relative; padding: calc(60 * var(--u)) var(--edge) calc(130 * var(--u)) calc(50% + 34px); }
+.begins .title { --k: min(calc(11 * var(--u)), calc((var(--win) / 2 - 34px - var(--edge)) / var(--tw))); }
+.begins p { margin-top: calc(30 * var(--u)); max-width: 27em; font-size: clamp(1.125rem, calc(24 * var(--u)), 2rem); line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.hers ol { display: grid; grid-template-columns: 1fr 1fr; padding-bottom: calc(150 * var(--u)); }
+.shot { grid-column: 1 / -1; position: relative; --cut: 1; --rise: calc(170 * var(--u)); --sink: calc(240 * var(--u)); --s: calc(var(--place) * var(--win)); --h: max(calc(var(--s) * var(--broad) / var(--shape)), var(--least, 50svh)); --w: calc(var(--h) * var(--shape)); --far: calc(.3 * var(--win)); }
+.shot + .shot { margin-top: calc(var(--drop, 60) * var(--u)); }
+.shot.is-full { --least: 100svh; }
+.screen { position: relative; display: block; width: var(--s); height: calc(var(--h) * var(--cut)); overflow-x: clip; }
+.screen > span { --middle: calc(var(--s) / 2 - var(--her) * var(--w)); position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); translate: clamp(var(--s) - var(--w), var(--middle), 0px) 0; }
+.whole, .steps {
+  --low: calc(100% * var(--cut));
+  --out: #000 calc(var(--low) - var(--sink)), #000000f0 calc(var(--low) - .85 * var(--sink)), #000000c8 calc(var(--low) - .7 * var(--sink)), #00000080 calc(var(--low) - .5 * var(--sink)), #00000037 calc(var(--low) - .3 * var(--sink)), #0000000f calc(var(--low) - .15 * var(--sink)), transparent var(--low);
+  -webkit-mask-image: linear-gradient(var(--out)); mask-image: linear-gradient(var(--out));
+}
+.whole { width: 100%; height: 100%; background: var(--behind); }
+.shot:not(.is-figure) .whole { --in: transparent, #0000000f calc(.15 * var(--rise)), #00000037 calc(.3 * var(--rise)), #00000080 calc(.5 * var(--rise)), #000000c8 calc(.7 * var(--rise)), #000000f0 calc(.85 * var(--rise)), #000 var(--rise); -webkit-mask-image: linear-gradient(var(--in), var(--out)); mask-image: linear-gradient(var(--in), var(--out)); }
+.steps { --low: calc(100% * (var(--cut) - var(--top)) / var(--tall)); position: absolute; left: calc(var(--left) * 100%); top: calc(var(--top) * 100%); height: calc(var(--tall) * 100%); width: auto; }
+/* a light behind figures that are as dark as the room */
+.is-lit { --sink: calc(120 * var(--u)); }
+.is-lit::before { content: ""; position: absolute; z-index: -2; inset: calc(-.24 * var(--h)) -10% auto; height: calc(1.42 * var(--h)); background: radial-gradient(closest-side, #b3adbd, #9d97aa 26%, #7b768a 48%, #55536699 72%, #3a3a4c00); }
+/* two that stand beside each other, and the axis between them. Their own pictures end at the sides too, and there they go over into the dark */
+.shot.is-half { grid-column: auto; --h: min(86svh, calc(900 * var(--u)), calc(.66 * var(--win))); display: flex; flex-direction: column; align-items: flex-end; }
+.shot.is-half + .is-half { align-items: flex-start; }
+.is-half::after { left: calc(100% - 1.15px); top: 0; }
+.is-half + .is-half::after { content: none; }
+.is-half .screen { width: 100%; overflow: visible; }
+.is-half .screen > span { width: auto; translate: none; left: auto; right: calc(40 * var(--u)); }
+.is-half + .is-half .screen > span { left: calc(20 * var(--u)); right: auto; }
+.is-half .whole { width: auto; }
+.is-half.is-figure .whole { --sides: transparent, #0000000f 5%, #00000037 10%, #00000080 16%, #000000c8 22%, #000000f0 27%, #000 32% 74%, #000000f0 78%, #000000c8 82%, #00000080 87%, #00000037 92%, #0000000f 96%, transparent; -webkit-mask-image: linear-gradient(var(--out)), linear-gradient(90deg, var(--sides)); -webkit-mask-composite: source-in; mask-image: linear-gradient(var(--out)), linear-gradient(90deg, var(--sides)); mask-composite: intersect; }
+.is-half:not(.is-figure) .whole { -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 98%); mask-image: radial-gradient(closest-side, #000 60%, transparent 98%); }
+/* one alone */
+.shot.is-small { --h: min(calc(520 * var(--u)), 64svh); }
+.is-small .screen { width: var(--w); margin-inline: auto; overflow: visible; }
+.is-small .screen > span { translate: none; }
+.is-small.is-lit::before { inset: calc(-.34 * var(--h)) auto auto 50%; width: calc(1.9 * var(--w)); height: calc(1.6 * var(--h)); translate: -50% 0; }
+.tells h3 { font-size: clamp(1.25rem, calc(27 * var(--u)), 2.1rem); line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.tells p { font-size: 1.0625rem; line-height: 1.5; margin-top: 6px; }
+.tells .named { font-size: 1.1875rem; margin-top: 3px; }
+.shot .tells { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 68px; padding: 0 var(--edge); margin-top: calc(34 * var(--u)); }
+.shot .tells h3 { text-align: right; }
+.shot .tells p { max-width: 34em; }
+.tells .star { left: 50%; top: 17px; }
+.shot.is-half .tells { display: block; margin: 0; padding: calc(26 * var(--u)) 34px 0; max-width: 32em; text-align: right; }
+.shot.is-half + .is-half .tells { text-align: left; }
+.is-half .tells h3 { text-align: inherit; }
+.is-half .tells .star { display: none; }
+@media (min-width: 1101px) {
+  /* one that lies at an edge of the window dissolves towards the room before it comes to the axis, and there stand the words. It begins
+     and ends slowly, or one would see two lines */
+  .shot { --slowly: transparent, #0000000f 5%, #00000037 10%, #00000080 16%, #000000c8 22%, #000000f0 27%, #000 32%; }
+  .is-left .screen { -webkit-mask-image: linear-gradient(to left, var(--slowly)); mask-image: linear-gradient(to left, var(--slowly)); }
+  .is-right .screen { margin-left: auto; -webkit-mask-image: linear-gradient(to right, var(--slowly)); mask-image: linear-gradient(to right, var(--slowly)); }
+  .shot:is(.is-left, .is-right) .tells { display: block; position: absolute; top: calc(var(--h) / 2); translate: 0 -50%; width: calc(370 * var(--u)); margin: 0; padding: 0; }
+  .shot.is-left .tells { right: var(--edge); }
+  .shot.is-right .tells { left: var(--edge); text-align: right; }
+  .is-left .tells h3 { text-align: left; }
+  :is(.is-left, .is-right) .tells .star { display: none; }
+  /* where a painting is empty, the words stand in it */
+  .shot.is-told .tells { display: block; position: absolute; left: var(--edge); top: calc(.3 * var(--h)); width: calc(330 * var(--u)); margin: 0; padding: 0; }
+  .is-told .tells h3 { text-align: left; }
+  .is-told .tells .star { display: none; }
+}
+
+/* ---------- all other pictures. What is black in them becomes the evening */
+.others { background: var(--night); --gap: calc(26 * var(--u)); padding-bottom: calc(60 * var(--u)); }
+.others::before { content: ""; position: absolute; left: calc(50% - 1.15px); top: 0; height: calc(330 * var(--u)); width: 2.3px; background: linear-gradient(#fff 70%, transparent); }
+.others ol { display: flex; flex-wrap: wrap; gap: calc(54 * var(--u)) var(--gap); padding: 0 var(--edge); }
+.others li { width: calc((100% - var(--m) * var(--gap)) * var(--a) - .05px); }
+.others li img { width: 100%; height: auto; aspect-ratio: var(--shape); mix-blend-mode: lighten; }
+.others .tells { margin-top: 14px; }
+
+/* ---------- the rest of the text, in two columns on both sides of the axis */
+.rest { position: relative; columns: 2; column-gap: 88px; padding: calc(90 * var(--u)) var(--edge) calc(150 * var(--u)); background: var(--night); color: #fff; }
+.rest::before { content: ""; position: absolute; left: calc(50% - 1.15px); top: calc(90 * var(--u)); bottom: 0; width: 2.3px; background: linear-gradient(transparent, #fff 120px); }
+.rest > div { break-inside: avoid; padding-bottom: 46px; }
+.rest h2 { font-size: clamp(1.6rem, calc(30 * var(--u)), 2.4rem); line-height: 1.2; margin-bottom: 12px; }
+.rest p + p { margin-top: 14px; }
+
+/* ---------- the last picture. The axis comes down between the two words and ends in the first star, and she stands before them */
+.closes { position: relative; height: 100svh; min-height: 360px; overflow: clip; color: #fff; background: var(--night); }
+.closes .far { --slowly: transparent, #0000000f 6%, #00000037 12%, #00000080 20%, #000000c8 28%, #000000f0 34%, #000 40% 62%, #000000f0 68%, #000000c8 75%, #00000080 83%, #00000037 90%, #0000000f 95%, transparent; -webkit-mask-image: linear-gradient(var(--slowly)); mask-image: linear-gradient(var(--slowly)); }
+.closes h2 { position: absolute; left: var(--edge); top: calc(66px + 50 * var(--u)); }
+.closes h2 .title { --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+.closes h2 .title + .title { display: none; }
+.closes .is-front .view { -webkit-mask: var(--her) 0 0 / 100% 100%; mask: var(--her) 0 0 / 100% 100%; }
+.down { position: absolute; left: calc(50% - 1.15px); top: 0; width: 2.3px; height: calc(66px + 50 * var(--u)); background: #fff; }
+.closes > .star { left: 50%; top: calc(66px + 50 * var(--u)); }
+.closes .tells { position: absolute; left: var(--edge); bottom: 60px; width: 460px; }
+.closes .tells .star { display: none; }
+
+/* ---------- where the window is higher than wide, she stands at the bottom, and the words above her */
+@media (max-aspect-ratio: 1/1) {
+  .sky .frame { --cx: 700; }
+  .opens .frame { --f: min(calc(var(--win) / 640), calc((100svh - 290px) / 760)); --cx: 960; top: auto; bottom: 0; }
+  .opens .says { top: calc(66px + 50 * var(--u) + 4 * (var(--win) - var(--stem) - 34px - var(--edge)) / 54.3 + 24px + 26 * var(--u)); bottom: auto; width: auto; right: var(--edge); }
+  .closes .frame { --f: min(calc(var(--win) / 540), calc(100svh / 860)); --cx: 830; top: auto; bottom: 0; }
+}
+@media (max-width: 699px) and (max-height: 760px) { .opens .crumbs { display: none; } }
+/* a telephone that is held level: she stands lower, or she would hide half of the title */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .opens h1, .closes h2 { top: 74px; }
+  .opens .frame { --cx: 740; top: 40px; }
+  .opens .says { bottom: 12px; width: 45vw; }
+  .closes .frame { top: 20px; }
+  .closes .frame:first-child { -webkit-mask-image: linear-gradient(#000 calc(100svh - 150px), transparent calc(100svh - 24px)); mask-image: linear-gradient(#000 calc(100svh - 150px), transparent calc(100svh - 24px)); }
+  .down { height: 74px; }
+  .closes > .star { top: 74px; }
+  .closes .tells { bottom: 14px; }
+}
+@media (max-width: 1100px) {
+  .opens .crumbs { max-width: 370px; }
+  .shot:is(.is-left, .is-right) { --place: 1 !important; }
+  .shot + .shot { margin-top: calc(max(0, var(--drop, 60)) * var(--u) + 40px); }
+  .others li { width: calc((100% - var(--n) * var(--gap)) * var(--b) - .05px); }
+}
+/* on a narrow window everything stands in the middle, one below the other, and the axis goes from one to the next */
+@media (max-width: 859px) {
+  .names dl > div { --in: 84px; --lit: var(--in); display: block; padding: calc(var(--in) + 30px) var(--edge) 26px; text-align: center; }
+  .names dl > div::before, .names dl > .is-long:first-child::before { bottom: auto; height: var(--in); }
+  .names dl > .is-long:first-child::before { top: calc(-1 * var(--lead)); height: calc(var(--in) + var(--lead)); }
+  .names .is-long dd::after { content: none; }
+  .names dt, .names .is-long dt, .names .signs dt { width: auto; padding: 0; text-align: center; }
+  .names dd .title { --k: min(15px, calc((var(--win) - 2 * var(--edge)) / var(--tw))); margin: 20px auto 0; }
+  .names dd p { margin-top: 18px; }
+  .names .signs { --k: calc((var(--win) / 2 - var(--edge)) / 27); height: auto; padding-block: calc(var(--in) + 30px) max(0px, calc(16 * var(--k) - var(--in))); }
+  .names .signs::before { height: var(--in); }
+  .signs .star { display: block; }
+  .signs .sign { position: relative; left: 0; top: 0; margin: 24px 0 0 calc(50% - 9 * var(--k)); }
+  .others::before, .rest::before { content: none; }
+  .begins { padding: 130px var(--edge) 120px; text-align: center; }
+  .begins::before, .shot:not(:last-child)::after { content: ""; left: calc(50% - 1.15px); top: 0; bottom: auto; height: 96px; background: #fff; }
+  .shot:last-child::after { content: none; }
+  .begins .title { --k: min(12px, calc((var(--win) - 2 * var(--edge)) / var(--tw))); margin: 0 auto; }
+  .begins p { margin: 24px auto 0; }
+  .shot { --rise: 90px; --sink: 130px; }
+  .shot.is-full { --least: 66svh; }
+  .shot + .shot { margin-top: 96px; }
+  .shot:not(:last-child)::after { top: calc(100% + 16px); height: 70px; }
+  .shot .tells, .shot.is-half .tells, .shot.is-half + .is-half .tells { display: block; margin-top: 20px; padding: 34px var(--edge) 0; max-width: none; text-align: center; }
+  .shot .tells h3 { text-align: center; }
+  .shot .tells p { margin-inline: auto; }
+  .shot .tells div + h3 { margin-top: 16px; }
+  .shot .tells .star { display: block; top: 6px; }
+  .shot.is-half, .shot.is-half + .is-half { grid-column: 1 / -1; --h: 66svh; align-items: center; }
+  .shot.is-half .screen > span, .shot.is-half + .is-half .screen > span { left: 50%; right: auto; translate: -50% 0; }
+  .shot.is-half .tells { margin-top: 10px; }
+  .rest { columns: 1; }
+}
+@media (min-width: 700px) and (max-width: 1000px) { .crosses p { left: calc(var(--stem) + 330 * var(--v) + 48px); } }
+@media (max-width: 699px) {
+  /* the stem stays at the side, and leans over when the sentence is said */
+  .crosses { height: auto; padding: 54px var(--edge) calc(var(--tall) + 20px) calc(var(--stem) + 24px); }
+  .crosses::before { content: ""; position: absolute; left: calc(var(--stem) - 1.15px); top: 0; bottom: var(--tall); width: 2.3px; background: currentColor; }
+  .leans { top: auto; bottom: 0; }
+  .crosses p { position: static; width: auto; }
+  .opens h1, .opens .says { left: calc(var(--stem) + 18px); }
+  .opens h1 .title { --k: calc((var(--win) - var(--stem) - 18px - var(--edge)) / var(--tw)); }
+  .others li { width: 100%; }
+  .closes h2 { top: 118px; }
+  .closes h2 .title { display: none; }
+  .closes h2 .title + .title { display: block; --k: calc((var(--win) - 2 * var(--edge)) / var(--tw)); }
+  .down { height: 84px; }
+  .closes > .star { top: 84px; }
+  .closes .tells { right: var(--edge); bottom: 36px; width: auto; }
+}
+
+/* ---------- with the scroll */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .sky { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; -webkit-mask-image: none; mask-image: none; }
+    .names::before { background: linear-gradient(#7c7282 30svh, #625c72e0 90svh, #4c4a60d4 calc(100% - 60svh), #4c4a60); }
+    .sky .dusk, .sky .sun, .sky .bloom, .opens h1 { animation: linear both; animation-timeline: scroll(root); }
+    .sky .dusk { animation-name: reddens; animation-range: 10svh 270svh; }
+    .sky .sun { animation-name: sets; animation-range: 0px 92svh; }
+    .sky .bloom { animation-name: sets-too; animation-range: 0px 110svh; }
+    .opens h1 { animation-name: sinks; animation-range: 0px 90svh; }
+    @keyframes reddens { 37%, 62% { opacity: .86; } to { opacity: .3; } }
+    @keyframes sets { 8% { opacity: 1; } 42% { opacity: 0; } to { translate: 0 calc(330 * var(--f)); opacity: 0; } }
+    @keyframes sets-too { to { translate: 0 calc(240 * var(--f)); opacity: 0; } }
+    @keyframes sinks { to { translate: 0 calc(120 * var(--u)); } }
+
+    /* a name is written from the axis, a role comes up beside it, and its light is brightest in the middle of the window */
+    .names .title, .names .sign, .names dt, .names dd p, .begins p, .tells > :not(.star), .names .star, .tells .star { animation: linear both; animation-timeline: view(); }
+    .names .title, .names .sign { animation-name: writes; animation-range: entry 0% cover 42%; }
+    .names .is-long .title { animation-name: writes-both; }
+    .names .sign { animation-name: signs; }
+    .names dt, .names dd p, .begins p, .tells > :not(.star) { animation-name: comes; animation-range: entry 0% cover 20%; }
+    .names .star, .tells .star { animation-name: lights; }
+    /* the edge of what is written already has the slope of the letters */
+    @keyframes writes {
+      from { clip-path: polygon(-3% -40%, 0% -40%, calc(0% - 5.4 * var(--k)) 140%, -3% 140%); }
+      75% { clip-path: polygon(-3% -40%, calc(100% + 5.4 * var(--k)) -40%, 100% 140%, -3% 140%); }
+      to { clip-path: polygon(-3% -40%, 300vw -40%, 300vw 140%, -3% 140%); }
+    }
+    @keyframes writes-both {
+      from { clip-path: polygon(50% -40%, 50% -40%, calc(50% - 5.4 * var(--k)) 140%, calc(50% - 5.4 * var(--k)) 140%); }
+      75% { clip-path: polygon(0% -40%, calc(100% + 5.4 * var(--k)) -40%, 100% 140%, calc(0% - 6 * var(--k)) 140%); }
+      to { clip-path: polygon(0% -40%, 300vw -40%, 300vw 140%, calc(0% - 6 * var(--k)) 140%); }
+    }
+    @keyframes signs {
+      from { clip-path: polygon(-200vw -10%, -60vw -10%, calc(-60vw - 55 * var(--k)) 400%, -200vw 400%); }
+      75% { clip-path: polygon(-200vw -10%, calc(46 * var(--k)) -10%, calc(-9 * var(--k)) 400%, -200vw 400%); }
+      to { clip-path: polygon(-200vw -10%, 300vw -10%, 200vw 400%, -200vw 400%); }
+    }
+    @keyframes comes { from { opacity: 0; translate: 0 26px; } }
+    @keyframes lights { from { scale: 0; } 34% { scale: 0; } 50% { scale: 1.35; } 62%, to { scale: .8; } }
+
+    /* a painting passes behind its place while that goes through the window, and it is lit where one looks, in the middle */
+    .shot { view-timeline: --shot block; }
+    .shot:not(.is-lit) .screen { animation: brightens linear both; animation-timeline: --shot; }
+    @keyframes brightens { from { opacity: .36; } 38%, 70% { opacity: 1; } to { opacity: .3; } }
+    .shot:not(.is-half, .is-small) .screen > span { animation: passes linear both; animation-timeline: --shot; }
+    @keyframes passes {
+      from { translate: clamp(var(--s) - var(--w), calc(var(--middle) - var(--way) * var(--far)), 0px) 0; }
+      to { translate: clamp(var(--s) - var(--w), calc(var(--middle) + var(--way) * var(--far)), 0px) 0; }
+    }
+
+    /* at the end the letters come up behind her, and the star at the end of the axis lights up. When she fills the window, all of it
+       is there, also the lines at the bottom */
+    .closes { view-timeline: --closes block; }
+    .closes .tells > :not(.star) { animation-timeline: --closes; animation-range: entry 60% entry 94%; }
+    .closes .frame, .closes h2, .closes > .star { animation: linear both; animation-timeline: --closes; }
+    .closes .frame { animation-name: settles; animation-range: entry 0% contain 0%; }
+    .closes h2 { animation-name: rises-behind; animation-range: entry 40% contain 0%; }
+    .closes > .star { animation-name: lit; animation-range: entry 70% contain 0%; }
+    @keyframes settles { from { scale: 1.08; } }
+    @keyframes rises-behind { from { translate: 0 calc(150 * var(--u)); opacity: 0; } 45% { opacity: 1; } }
+    @keyframes lit { from { scale: 0; } 70% { scale: 1.5; } }
+  }
+}
+/* in a contrast theme the sky stays behind the opening and lets most of the system's own ground through: the titles on it have the system's ink */
+@media (forced-colors: active) {
+  .sky { position: absolute; height: 100svh; margin: 0; opacity: .3; }
+  .is-lit::before { forced-color-adjust: none; }
+}
+@media print { html { background: #fff; } .closes { break-before: page; } }

@@ -1,9 +1,11 @@
-// Markdown, formulas and code: what goes in, what must come out
+// Markdown, formulas and code: what goes in, what must come out. And the skies that the texts wear
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { SKIES } from '../tools/evenings.mjs';
 import { highlight } from '../tools/code.mjs';
 import { markdown } from '../tools/markdown.mjs';
 import { maths } from '../tools/maths.mjs';
+import { skiesOf } from '../tools/writing.mjs';
 
 const html = (text, more) => markdown(text, { warn: w => assert.fail(w), ...more }).html,
   has = (text, ...parts) => {
@@ -31,6 +33,8 @@ test('paragraphs, emphasis, links', () => {
     /d\.e\/f<\/a>\./
   );
   has('中文和**强调。**也没有问题', '<strong>强调。</strong>也');
+  has('*着重*和 *leaning*', '<em class="dots">着重</em>', '<em>leaning</em>');
+  has('*a **重** b* and *c*', '<em class="dots">a <strong>重</strong> b</em>', '<em>c</em>');
   has('a_b_c and \\*no\\*', 'a_b_c', '*no*');
   has('2 < 3 & 4', '2 &lt; 3 &amp; 4');
 });
@@ -96,4 +100,33 @@ test('code', () => {
   const out = highlight('def f(x):  # note\n    return "a" + 1', 'python');
   for (const p of ['class="k"', 'class="c"', 'class="s"', 'class="n"']) assert.ok(out.includes(p), p);
   assert.equal(highlight('<b>&', 'none'), '&lt;b&gt;&amp;');
+});
+
+test('every text has a sky, and keeps it', () => {
+  const names = Object.keys(SKIES), texts = n => Array.from({ length: n }, () => ({}));
+  // the newest stands first, and the oldest gets the first sky
+  assert.deepEqual(skiesOf(texts(3)), names.slice(0, 3).reverse());
+  assert.deepEqual(skiesOf(texts(12)).slice(1), skiesOf(texts(11)), 'a new text changes nothing for the others');
+  const some = texts(12);
+  some[4].sky = some[7].sky = 'aurora';
+  some[9].sky = 'a word that nobody knows';
+  const given = skiesOf(some);
+  assert.ok(given[4] === 'aurora' && given[7] === 'aurora', 'a text gets the sky that it asks for');
+  given.forEach((sky, i) => assert.ok(SKIES[sky] && sky !== given[i + 1], `text ${i} and its neighbour`));
+});
+test('the words of every sky can be read', () => {
+  const light = hex => {
+      const h = hex.length === 4 ? hex.replace(/\w/g, '$&$&') : hex,
+        [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      return .2126 * r + .7152 * g + .0722 * b;
+    },
+    apart = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  for (const [name, s] of Object.entries(SKIES)) {
+    assert.equal(s.globe.length, 6, name);
+    for (const [words, ground, least] of [
+      ['ink', 'ground', 4.5], ['deep', 'paper', 7], ['deep', 'card', 7], ['quiet', 'paper', 4.5], ['mark', 'paper', 4.5], ['mark', 'card', 4.5]
+    ]) assert.ok(apart(s[words], s[ground]) >= least, `${name}: ${words} on ${ground}`);
+    // the title of a warning, and what is coloured in a piece of code
+    assert.ok(apart(s.plate[1], s.card) >= 4.5 && apart(s.globe[2], s.deep) >= 4.5, name);
+  }
 });

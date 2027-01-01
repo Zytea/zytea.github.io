@@ -1,0 +1,391 @@
+/* The page /sky/: one window stays (site/js/outward.js), the words and the photographs go past it, and the ruler lies over
+   all of it. tools/sky.mjs has the HTML.
+
+     --rule    how far the ruler stands from the right edge
+     --lines   how long a line of the texts is
+     --big     how large a unit of the first title is
+     --night   the dark of a step. It lies under its words and round its names
+     --gone    how far the page has moved up, as long as the title is there */
+.is-outward { --rule: max(150px, calc(var(--side) + 150 * var(--u))); --lines: max(330px, calc(500 * var(--u))); --big: calc(29.5 * var(--u)); --head: calc(88px + 6 * var(--u)); --ours: #ff8060; }
+.way { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; color: #fff; }
+.way > * { grid-area: 1 / 1; min-width: 0; }
+.window, .stage, .along { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.window { height: 100lvh; }
+.stage { z-index: 1; }
+.along { z-index: 5; pointer-events: none; }
+.flow { pointer-events: none; }
+html:not(.js) :is(.airs, .stage, .hand) { display: none; }       /* then all the colours lie one below the other */
+html:not(.js) .way { background: var(--spectrum); }
+
+/* ---------- the window: its colours, and the picture */
+.airs, .airs i, #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.airs i { visibility: hidden; will-change: opacity; background: radial-gradient(86% 64% at 58% 112%, var(--shine), var(--mist) 48%, var(--none)), linear-gradient(var(--top), var(--low)); }
+.airs i:first-child { visibility: visible; }
+.stage .airs { display: none; }
+#sky { touch-action: pan-y pinch-zoom; cursor: grab; }
+#sky:focus-visible { outline-offset: -6px; }
+.stage.is-held #sky { cursor: grabbing; }
+
+/* the names in the sky, with an edge of the dark they stand on. How wide their letters are is known in deep.js, and --type, how
+   much larger than there they are in this window, comes from outward.js */
+.tags { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
+.tags span { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: calc(16px * var(--type)); font-size: calc(12.5px * var(--type)); font-weight: 500; text-shadow: 0 0 2px var(--night), 0 0 3px var(--night), 0 0 5px var(--night), 0 0 9px var(--night); }
+.tags b { font: 500 1em/1 "Noto Sans SC", "Microsoft YaHei", sans-serif; margin-right: calc(5px * var(--type)); }
+.tags u { text-decoration: none; }
+.tags i { font-style: normal; margin-left: calc(7.5px * var(--type)); }
+.tags .is-strong { font-size: calc(13.4px * var(--type)); font-weight: 600; }
+.tags .is-ours { color: var(--ours); }
+
+/* ---------- the ruler: a fine line with a stroke for every ten times as far, and a light where one is */
+.ruler { --from: max(108px, calc(var(--head) + 7.6 * var(--big) - var(--gone, 0px))); position: absolute; right: 0; top: var(--from); bottom: 46px; width: var(--rule); font-size: 1rem; line-height: 20px; }
+.ruler::before { content: ""; position: absolute; left: 0; bottom: 0; top: calc(max(43.6px, var(--head) + var(--foot, 7) * var(--big) - var(--gone, 0px)) - var(--from)); border-left: 2px solid #fff; }
+.ruler > * { position: absolute; top: var(--at); left: 0; }
+.ruler i { height: 13px; border-left: 2px solid #fff; transform-origin: 0 0; transform: skewX(-36.87deg); opacity: .8; }
+.ruler :is(a, .mark) { translate: 0 -50%; padding: 12px 0 12px 19px; white-space: nowrap; font-weight: 500; text-shadow: 0 0 6px var(--night), 0 0 14px var(--night); }
+.ruler a { pointer-events: auto; }
+.ruler a::before { content: ""; position: absolute; left: 0; top: calc(50% - 1px); width: 12px; border-top: 2px solid #fff; }
+.ruler b { font-weight: inherit; }
+.ruler a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ruler [aria-current] { font-weight: 700; }
+.ruler .mark { font-size: .9375rem; font-weight: 400; transition: opacity .4s; }
+/* in the opening the ruler is short: there a low window has no room for both of these names */
+@media (max-height: 760px) { .ruler.is-first .mark + .mark { opacity: 0; } }
+.ruler .hand { top: var(--hand, 0); left: 1px; width: 92px; height: 92px; margin: -46px; background: url(light.svg) center / contain no-repeat; }
+.ruler .far { top: var(--hand, 0); left: auto; right: calc(100% + 26px); translate: 0 -50%; font-weight: 600; font-size: clamp(1.125rem, calc(22 * var(--u)), 1.7rem); line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; opacity: 0; transition: opacity .4s; text-shadow: 0 0 8px var(--night), 0 0 22px var(--night), 0 0 40px var(--night); }
+.ruler.is-moving:not(.is-quiet, .is-last) .far { opacity: 1; }
+.ruler :is(.near, .tell) { display: none; }
+/* the dark that it stands on belongs to the picture behind it, and so it never lies on the title */
+:is(.stage, .hold, .thing .pane)::after { content: ""; position: absolute; inset: 0 0 0 auto; width: calc(var(--rule) + 170 * var(--u)); background: linear-gradient(270deg, var(--night), transparent); opacity: .56; pointer-events: none; }
+.thing .pane::after { -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+
+/* ---------- the observatory. The sky of tonight stands in the opening of its dome */
+.hello { position: relative; height: 100lvh; --night: #0d1420; }
+.hello .hold { position: relative; z-index: 3; height: 100lvh; overflow: clip; -webkit-mask-image: linear-gradient(#000 76%, transparent); mask-image: linear-gradient(#000 76%, transparent); }
+.dome { position: absolute; inset: 0; --high: 100lvh; --f: max(calc(var(--win) / 1600), calc(var(--high) / 860)); }
+.hello .words { position: absolute; z-index: 4; inset: 0 0 auto; height: 100svh; }
+.hello .words::before { content: ""; position: absolute; right: 0; top: 0; width: calc(var(--rule) + 900 * var(--u)); height: calc(var(--head) + 17 * var(--big)); background: radial-gradient(closest-side, #0d1420c4, #0d142000); }
+.hello h1 { position: absolute; top: var(--head); left: calc(100% - var(--rule) - var(--stalk) * var(--big)); line-height: 0; }
+.hello .title { --k: var(--big); }
+.hello h1:focus-visible { outline: 0; }                          /* the way back leads there, but it is nothing to press */
+.hello p { position: absolute; right: calc(var(--rule) + 54 * var(--u)); top: calc(var(--head) + 6.1 * var(--big)); width: max(330px, min(26em, calc(500 * var(--u)))); font-size: clamp(1.125rem, calc(20.5 * var(--u)), 1.7rem); line-height: 1.5; pointer-events: auto; text-shadow: 0 0 18px #0d1420, 0 0 5px #0d1420; }
+
+/* ---------- a step: its name in the letters of the signature, how far it is, and the words. They stand on the night */
+:is(.step, .between) { position: relative; z-index: 2; margin-top: 46svh; padding: 0 0 14svh var(--edge); }
+:is(.step, .between)::before { content: ""; position: absolute; z-index: -1; inset: -26svh auto -8svh 0; width: calc(var(--edge) + var(--lines) + 360 * var(--u)); background: linear-gradient(90deg, var(--night) 34%, transparent); opacity: .84; -webkit-mask-image: linear-gradient(transparent, #000 27svh, #000 calc(100% - 22svh), transparent); mask-image: linear-gradient(transparent, #000 27svh, #000 calc(100% - 22svh), transparent); }
+#all::before { background: linear-gradient(90deg, var(--night) 55%, transparent); opacity: .88; }        /* the oldest light is a bright ring that passes behind the ends of the lines */
+:is(.step, .between) > :not(h2) { max-width: var(--lines); pointer-events: auto; }
+.step .title { --k: min(calc(17.5 * var(--u)), calc(880 * var(--u) / var(--tw))); }
+:is(.step, .between) :is(p, li, td, th, summary) { font-size: clamp(1.125rem, calc(18.5 * var(--u)), 1.5rem); line-height: 1.62; }
+:is(.step, .between) p { margin-bottom: 1em; text-wrap: pretty; }
+.step .away { margin: calc(26 * var(--u)) 0 calc(20 * var(--u)); font-size: clamp(1.75rem, calc(47 * var(--u)), 4.2rem); line-height: 1.06; font-weight: 600; letter-spacing: -.028em; }
+.step .short { margin-bottom: calc(22 * var(--u)); font-size: clamp(1.25rem, calc(25 * var(--u)), 2.1rem); line-height: 1.34; font-weight: 500; letter-spacing: -.008em; text-wrap: pretty; }
+.step .rim { display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
+.rim svg { width: 34px; fill: none; stroke: #fff; stroke-width: 1.8; margin-top: 4px; }
+.step h3 { margin: 1.8em 0 .6em; font-size: clamp(1.3rem, calc(26 * var(--u)), 2rem); line-height: 1.25; letter-spacing: -.012em; }
+.step table { width: 100%; border-collapse: collapse; margin: 28px 0 30px; }
+.step :is(td, th) { padding: 8px 0; border-bottom: 1.5px solid #ffffff52; text-align: left; line-height: 1.4; }
+.step :is(td + td, th + th) { padding-left: 14px; }
+.step :is(td, th)[style*=right], .step :is(td, th)[align=right] { text-align: right; }
+.step th { font-weight: 500; }
+.step td:first-child { font-weight: 600; }
+.text .rest { max-width: max(var(--lines), min(34em, calc(600 * var(--u)))); }
+.text .rest[open] summary { margin-bottom: 10px; }
+.step .sources li { font-size: 1.0625rem; line-height: 1.5; }
+.step .apart { margin: 0 0 26px; --on: var(--night); }
+.apart g path { stroke-width: 4.4; stroke-linecap: round; transition: translate .7s var(--ease); }
+.apart svg > path { transition: opacity .5s; }
+.apart[aria-pressed=true] svg > path { opacity: 0; }
+.apart[aria-pressed=true] g :nth-child(1) { translate: 3px 3px; }
+.apart[aria-pressed=true] g :nth-child(2) { translate: -5px 3px; }
+.apart[aria-pressed=true] g :nth-child(3) { translate: 1px -6px; }
+.apart[aria-pressed=true] g :nth-child(4) { translate: -4px 1px; }
+.apart[aria-pressed=true] g :nth-child(5) { translate: 1px 8px; }
+
+/* and what lies between two steps: a few words, and a long way */
+.between { min-height: 92svh; }
+.between h3 { margin-bottom: .6em; font-size: clamp(1.75rem, calc(47 * var(--u)), 4.2rem); line-height: 1.06; letter-spacing: -.028em; text-wrap: balance; }
+.between [lang] { margin-left: .2em; font-size: .56em; letter-spacing: 0; white-space: nowrap; }
+
+/* the day of the planets: a light on a line */
+.step .day { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin: 0 0 14px; font-size: 1.0625rem; }
+.day output { font-weight: 600; min-width: 9.4em; text-align: right; }
+.day input { appearance: none; background: none; color: inherit; height: 48px; margin: 0; width: 100%; min-width: 0; cursor: grab; }
+.day input::-webkit-slider-runnable-track { height: 2px; background: #fff; }
+.day input::-moz-range-track { height: 2px; background: #fff; }
+.day input::-webkit-slider-thumb { appearance: none; width: 56px; height: 56px; margin-top: -27px; border: 0; background: url(light.svg) center / contain no-repeat; }
+.day input::-moz-range-thumb { width: 56px; height: 56px; border: 0; background: url(light.svg) center / contain no-repeat; }
+
+/* ---------- what one passes on the way: large, in its own light, and every one of them stands differently.
+     --x, --y            where its middle is, from the middle of the window     --w   how wide it is; all of them in --one
+     --dx, --dy, --turn  how it moves on the way through the window     --from, --to   how large it is at first and at last
+     --pool              how dark it gets under its words */
+.thing { position: relative; z-index: 2; height: 135svh; --one: var(--u); }
+.pane { position: sticky; top: 0; height: 100svh; overflow-x: clip; }
+/* where nothing moves they stand one below the other, and each melts into the night before the next words begin */
+.thing .pane { overflow: clip; --melts: linear-gradient(transparent, #000 18%, #000 92%, transparent); -webkit-mask-image: var(--melts); mask-image: var(--melts); }
+.thing :is(img, .hunter, .probe) { position: absolute; left: calc(var(--win) / 2 + (var(--x) - var(--w) / 2) * var(--one)); top: calc(var(--middle, 50svh) + (var(--y) - var(--w) * var(--tall) / 2) * var(--one)); width: calc(var(--w) * var(--one)); height: auto; }
+.thing figcaption { position: absolute; z-index: 1; width: max(330px, min(25em, calc(440 * var(--u)))); color: #fff; pointer-events: auto; }
+.thing figcaption::before { content: ""; position: absolute; z-index: -1; inset: -120px -190px; background: radial-gradient(closest-side, var(--night), transparent); opacity: var(--pool, .8); }
+.thing b { display: block; font-size: clamp(2.1rem, calc(58 * var(--u)), 5rem); line-height: 1.02; letter-spacing: -.034em; text-wrap: balance; }
+.thing span { display: block; margin: 14px 0 12px; font-size: clamp(1.2rem, calc(24 * var(--u)), 1.9rem); line-height: 1.25; font-weight: 500; }
+.thing p { font-size: clamp(1.125rem, calc(18.5 * var(--u)), 1.5rem); line-height: 1.58; margin-bottom: 10px; text-wrap: pretty; }
+.thing small { display: block; font-size: 1rem; text-wrap: balance; }
+.of-saturn { --pool: 0; --x: 340; --y: -146; --w: 1620; --turn: 7deg; --dx: 170; --dy: -40; --from: .8; --to: 1.14; }
+.of-saturn figcaption { left: var(--edge); bottom: 13svh; }
+.of-voyager { --pool: 0; --x: 0; --y: 0; --w: 1600; --turn: 3deg; --dx: 84; --dy: -18; --from: .9; --to: 1.07; }
+.of-voyager figcaption { left: calc(var(--side) + 736 * var(--u)); top: 33svh; }
+.probe { overflow: visible; transform-origin: 18% 51%; }
+.probe text { font-size: 20px; font-weight: 500; fill: #fff; }
+.of-pair { --x: 10; --y: -70; --w: 1900; --dx: 90; --from: .9; --to: 1.12; }
+.of-pair figcaption { right: calc(var(--rule) + 40 * var(--u)); bottom: 9svh; }
+.of-orion { --pool: 0; --x: 265; --y: -3; --w: 610; --from: .92; --to: 1.06; }
+.of-orion figcaption { left: calc(var(--side) + 190 * var(--u)); top: 34svh; }
+.of-milky-way { --x: 120; --y: 0; --w: 1920; --turn: 44deg; --from: .94; --to: 1.08; }
+.of-milky-way figcaption { left: var(--edge); bottom: 9svh; }
+/* it tips back into the plane of the drawn galaxy (outward.js) */
+.of-milky-way.is-tipping .pane { overflow: visible; -webkit-mask-image: none; mask-image: none; animation: none; opacity: 1; }
+.of-milky-way.is-tipping img { animation: none; rotate: none; scale: none; translate: none; opacity: var(--seen); will-change: transform; }
+.of-milky-way.is-tipping figcaption { animation: none; opacity: var(--told); }
+.of-milky-way.is-tipping .pane::after { opacity: calc(.56 * var(--seen)); }
+.of-andromeda { --x: -20; --y: 120; --w: 1800; --turn: -8deg; --dx: -120; --from: .94; --to: 1.08; }
+.of-andromeda figcaption { right: calc(var(--rule) + 40 * var(--u)); bottom: 9svh; }
+.of-disc-hubble { --pool: 0; --x: -630; --y: 10; --w: 1380; --turn: -46deg; --dx: 60; }
+.of-disc-hubble figcaption { right: calc(var(--rule) + 80 * var(--u)); top: 34svh; }
+.of-abell { --x: 70; --y: -63; --w: 1500; --from: .9; --to: 1.16; }
+.of-abell figcaption { left: var(--edge); bottom: 10svh; }
+.of-oldest-light { --x: -30; --y: 490; --w: 2200; --dy: -170; --from: .84; --to: 1.04; }
+.of-oldest-light figcaption { left: var(--edge); top: 12svh; }
+/* the hunter: his stars are lights, and the lines between them end there */
+.hunter { overflow: visible; }
+.hunter .dust { stroke: #e2e6ee; stroke-linecap: round; }
+@media screen { .is-away :is(.hunter, .probe) { content-visibility: hidden; aspect-ratio: 1 / var(--tall); } }          /* see outward.js */
+.hunter text { font-size: 20px; font-weight: 500; fill: #fff; }
+
+/* ---------- the end: the oldest light on her face, and the couplet beside her */
+.return { position: relative; z-index: 2; height: 175svh; }
+.return .pane > * { position: absolute; pointer-events: auto; }
+/* the oldest light is only round its ring and on her. Below, the night rises, and her coat sinks into it */
+.return .pane::before { content: ""; position: absolute; inset: 40% 0 -1px; background: linear-gradient(transparent, color-mix(in srgb, var(--night) 58%, transparent) 42%, color-mix(in srgb, var(--night) 90%, transparent) 72%, var(--night) 96%); }
+.return .gazer { left: calc(var(--side) - 20 * var(--u)); bottom: 0; height: min(93svh, calc(810 * var(--u))); aspect-ratio: var(--ratio); pointer-events: none; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.gazer > *, .behind i { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gazer :is(.behind i, .warm) { -webkit-mask: var(--her) 0 0 / 100% 100% no-repeat; mask: var(--her) 0 0 / 100% 100% no-repeat; }
+/* the light comes from the ring that she looks at: it lies on her brow, her lips, the fur and the hand, and her back stays dark. The box is larger than
+   she is, so that the light may spread beyond her */
+.gazer .behind { --more: calc(50 * var(--u)); --lit: radial-gradient(farthest-side at 100% 34%, #000 56%, transparent 94%); inset: calc(-1 * var(--more)); width: auto; height: auto; filter: blur(calc(8 * var(--u))); translate: calc(5 * var(--u)) calc(-3 * var(--u)); -webkit-mask-image: var(--lit); mask-image: var(--lit); }
+.gazer .behind i { inset: var(--more); width: calc(100% - 2 * var(--more)); height: calc(100% - 2 * var(--more)); background: #f2dfb8; }
+.gazer .warm { background: radial-gradient(70% 75% at 84% 8%, #f0d6a6, #d2ac7e80 46%, transparent), linear-gradient(#b48a6444, #3a2a2066); mix-blend-mode: soft-light; }
+.gazer .star { inset: auto; left: 94.1%; top: 85.2%; width: 24%; height: auto; aspect-ratio: 1; margin: 0; translate: -50% -50%; }          /* the light in her hand */
+@media (min-width: 1001px), (max-height: 500px) {
+  /* a wide window sees her from near by, as she sees the ring: little more than her face, and the collar of her coat */
+  .return .gazer { left: calc(var(--side) - 300 * var(--u)); bottom: calc(-490 * var(--u)); height: calc(1300 * var(--u)); --fades: linear-gradient(#000 50%, transparent 62%); -webkit-mask-image: var(--fades); mask-image: var(--fades); }
+  .gazer .behind { --lit: radial-gradient(34% 46% at 62% 30%, #000 40%, transparent); }
+  .gazer .star { display: none; }
+}
+/* the couplet takes the room that its translation leaves: a line of it is 13.2 letters high */
+.return .said { z-index: 1; right: calc(var(--rule) + 62 * var(--u)); top: 11svh; bottom: 4.5svh; width: max(330px, min(28.5rem, calc(410 * var(--u)))); display: flex; flex-direction: column; gap: 22px; }
+.return .room { flex: 1; min-height: 0; position: relative; z-index: 1; container-type: size; }
+.return blockquote { position: absolute; right: 0; top: 0; writing-mode: vertical-rl; font-size: min(calc(43 * var(--u)), calc(100cqh / 13.3)); line-height: 1.62; letter-spacing: .1em; text-shadow: 0 0 26px var(--night), 0 0 8px var(--night); }
+.return .told { position: relative; z-index: 1; font-size: clamp(1.125rem, calc(19 * var(--u)), 1.5rem); line-height: 1.52; }
+.return .told::before { content: ""; position: absolute; z-index: -1; inset: -110px -170px; background: radial-gradient(closest-side, var(--night), transparent); opacity: .8; }
+.return .told p { margin-bottom: 20px; }
+.return .told span { display: block; margin-top: 8px; font-weight: 600; }
+.return .go { --on: var(--night); }
+
+/* ---------- small windows: the picture is above, and glows where it ends; the words come up from the dark below it, and sink
+   into it again. The ruler lies flat between them */
+@media (max-width: 1000px) and (min-height: 501px) {
+  html.is-outward { --stage: max(48svh, min(56svh, .84 * var(--win) + 96px)); --lines: 34em; scroll-padding-top: calc(var(--stage) - 6px); }
+  .airs { bottom: auto; height: 100lvh; }
+  .airs i { --glows: calc(var(--stage) - 102px); background: radial-gradient(86% 150px at 50% var(--glows), var(--shine), var(--mist) 46%, var(--none)), linear-gradient(var(--top), var(--low) var(--glows), var(--night) calc(var(--stage) + 78px)); }
+  /* the words are gone before they come to the line of the ruler */
+  .stage { z-index: 3; height: var(--stage); -webkit-mask-image: linear-gradient(#000 calc(100% - 38px), transparent); mask-image: linear-gradient(#000 calc(100% - 38px), transparent); }
+  .stage .airs { display: block; }
+  :is(.stage, .hold, .thing .pane)::after, :is(.step, .between)::before, .thing figcaption::before { display: none; }
+  html:not(.js) :is(.step, .between)::before { display: block; width: auto; right: 0; background: var(--night); }
+  html:not(.js) .along { display: none; }
+
+  .along { height: var(--stage); }
+  /* the picture and the ruler stand where no text may stop, and for that alone the page must not move when the Tab key finds them */
+  #sky { scroll-margin-top: calc(6px - var(--stage)); }
+  .ruler a { scroll-margin: -72px 0 60px; }
+  .ruler { top: auto; bottom: 30px; left: var(--edge); right: var(--edge); width: auto; height: 46px; transition: opacity .4s; }
+  .ruler:is(.is-first, .is-quiet, .is-last):not(:focus-within) { opacity: 0; }
+  .ruler::before { inset: 22px 0 auto; border: 0; border-top: 2px solid #fff; }
+  .ruler > * { left: var(--flat); top: 0; }
+  .ruler :is(.mark, .is-near) { display: none; }
+  .ruler :is(a, .mark) { width: 44px; height: 46px; padding: 0; translate: -50% 0; }
+  .ruler i { top: 22px; height: 9px; }
+  .ruler a::before { left: calc(50% - 1px); top: 12px; width: 0; height: 22px; border: 0; border-left: 2px solid #fff; }
+  .ruler a b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ruler .hand { left: var(--flat); top: 23px; width: 76px; height: 76px; margin: -38px; }
+  .ruler :is(.near, .far) { display: block; top: -22px; left: 0; right: auto; translate: none; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; white-space: nowrap; opacity: 1; transition: opacity .3s; text-shadow: 0 0 5px var(--night), 0 0 12px var(--night); }
+  .ruler .far { left: auto; right: 0; }
+  /* what the finger is at tells something: there is no room for it in the picture */
+  .is-told :is(.near, .far) { visibility: hidden; }
+  .is-told .tell { display: block; left: 0; right: 0; top: -21px; margin: 0; overflow: hidden; font-size: .9375rem; line-height: 1.4; white-space: nowrap; text-shadow: 0 0 5px var(--night), 0 0 12px var(--night); }
+  .tell b { margin-right: .5em; font-weight: 600; }
+  .tell b:empty { margin: 0; }
+  .tell small { font-size: 1em; }
+
+  .hello .hold { z-index: 4; }
+  .dome { --cx: 742; }
+  .dome::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 42%, #0d1420d9 74%); }
+  .hello .words { z-index: 5; animation-range: contain 4% contain 17%; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--edge) 34px; }
+  .hello .words::before, .hello .stem { display: none; }
+  .hello :is(h1, p) { position: static; }
+  .hello .title { --k: min(calc((var(--win) - 2 * var(--edge)) / var(--tw)), 27px); }
+  .hello p { width: auto; max-width: 31em; margin-top: 20px; font-size: 1.125rem; }
+
+  /* the words have the lower part of the window, 41svh. The next ones come before the last ones have left it, or it would be empty in between */
+  :is(.step, .between) { margin-top: 27svh; padding: 14px var(--edge) 12svh; }
+  .thing + :is(.step, .between) { margin-top: 14svh; }
+  .between { min-height: 0; }
+  .step .title { --k: min(calc((var(--win) - 2 * var(--edge)) / var(--tw)), 13px); }
+  .step .away { margin: 22px 0 14px; }
+  .step .short { margin-bottom: 18px; }
+
+  .thing { z-index: 4; height: 140svh; margin-top: -26svh; --one: calc(var(--win) / 1000); --middle: 30svh; }
+  .thing figcaption { inset: auto var(--edge) 7svh; width: auto; max-width: 32em; }
+  .hello + .thing { margin-top: -46svh; }                                              /* it rises while the dome is still going away, or the lower half would be empty */
+  /* the words stand on the night of their picture, which comes up round them from the corner */
+  .thing figcaption::before { display: block; inset: -220px auto -20svh calc(-1 * var(--edge)); width: max(100vw, 900px); background: radial-gradient(farthest-side at 0 100%, var(--night) 58%, color-mix(in srgb, var(--night) 88%, transparent) 70%, color-mix(in srgb, var(--night) 44%, transparent) 86%, transparent); opacity: 1; }
+  .of-saturn { --x: 190; --y: 0; --w: 1500; }
+  .of-voyager { --x: 790; --y: 0; --w: 2600; --dx: 120; }
+  @media (min-width: 700px) { .of-voyager { --x: 640; --y: 64; --w: 2100; } }
+  .probe.is-far { display: none; }
+  .of-pair { --x: 0; --y: 0; --w: 1700; }
+  .of-orion { --x: 60; --y: 20; --w: 700; }
+  .hunter text { font-size: 37px; }
+  .of-milky-way { --x: 30; --y: 0; --w: 1750; }
+  .of-milky-way figcaption::before { --night: #15121e; }
+  .of-andromeda { --x: -20; --y: 60; --w: 1650; }
+  .of-disc-hubble { --x: -220; --y: 0; --w: 1400; }
+  .of-abell { --x: 40; --y: 0; --w: 1420; }
+  .of-oldest-light { --x: 0; --y: 210; --w: 2100; --dy: -120; }
+  /* these two reach down to their words, and no star may shine behind those */
+  :is(.of-orion, .of-abell) figcaption::before { inset: -70px -100vw -20svh; width: auto; background: linear-gradient(transparent, var(--night) 90px); }
+
+  .return { z-index: 4; height: auto; padding-top: 12svh; }
+  .return .pane { position: relative; height: auto; }
+  .return .pane::before { display: none; }
+  .return .pane > * { position: relative; inset: auto; }
+  .return :is(.said, .room) { display: contents; }
+  .return .gazer { width: min(108vw, 780px); height: auto; margin-left: -4vw; }
+  .return blockquote { position: relative; writing-mode: horizontal-tb; margin: 0 var(--edge) 18px; font-size: clamp(1.35rem, 6.2vw, 2.4rem); line-height: 1.6; letter-spacing: .02em; }
+  .return .told { max-width: 32em; margin: 10px var(--edge) 0; padding-bottom: 60px; }
+  .return .told::before { inset: -40px -100vw 0; background: linear-gradient(transparent, var(--night) 40px); opacity: 1; }
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .step .day { grid-template-columns: auto 1fr; row-gap: 0; }
+  .day output { grid-column: 1 / -1; text-align: left; }
+}
+@media (max-width: 699px) {
+  .dome { --cx: 640; }
+  .step .day { grid-template-columns: 1fr auto; gap: 0 16px; }
+  .day output { grid-area: 1 / 2; }
+  .day input { grid-column: 1 / -1; }
+}
+/* a phone on its side is a large window made small, with longer lines */
+@media (max-width: 1000px) and (max-height: 500px) {
+  html.is-outward { --u: min(calc(var(--win) / 1600), calc((100svh + 40px) / 832)); --rule: 138px; --lines: 44vw; --head: 76px; --big: calc(26 * var(--u)); scroll-padding-top: 66px; }
+  .dome { --cx: 950; }
+  .hello p { width: 36vw; font-size: 1.0625rem; line-height: 1.42; }
+  .ruler { bottom: 20px; font-size: .9375rem; }
+  .ruler .mark { display: none; }
+  .ruler i { height: 7px; }
+  .ruler .hand { width: 64px; height: 64px; margin: -32px; }
+  /* the couplet and her first, and its translation when one goes on */
+  .return { height: auto; padding-top: 60svh; }
+  .return .pane { position: relative; height: calc(100svh + 250px); }
+  .return .gazer { top: calc(7svh - 20 * var(--u)); bottom: auto; }
+  .return :is(.said, .room) { display: contents; }
+  .return blockquote { right: calc(var(--rule) + 40px); top: 11svh; font-size: 1.3rem; }
+  .return .told { position: absolute; right: calc(var(--rule) + 40px); top: 102svh; width: 46vw; }
+  .thing figcaption { width: 44vw; }
+  .of-voyager figcaption { left: auto; right: calc(var(--rule) + 26px); top: 22svh; width: 38vw; }
+  @media (max-height: 340px) { .of-voyager figcaption { top: 60px; } .of-voyager figcaption > * + * { margin-top: 4px; } .of-voyager figcaption p { font-size: 1rem; line-height: 1.35; } }
+  .step .day { grid-template-columns: auto 1fr; gap: 0 14px; }
+  .day output { grid-column: 1 / -1; text-align: left; }
+}
+
+/* ---------- with a page that moves along: out through the opening of the dome, and everything passes. All of it in opacity and
+   transform; without it the pictures simply stand one below the other */
+/* a picture on the way has faded before its words would pass over the chart. That is no movement, so everybody gets it */
+@media screen {
+  @supports (animation-timeline: view()) {
+    .thing { view-timeline: --thing 0px; }
+    .thing .pane { overflow-y: visible; -webkit-mask-image: none; mask-image: none; animation: is-seen linear both; animation-timeline: --thing; }
+    @keyframes is-seen { from { opacity: 0; } to { opacity: 0; } entry 38% { opacity: 0; } entry 92% { opacity: 1; } exit 8% { opacity: 1; } exit 58% { opacity: 0; } }
+    .thing figcaption { animation: is-told linear both; animation-timeline: --thing; }
+    @keyframes is-told { exit 3% { opacity: 1; visibility: visible; } exit 28% { opacity: 0; visibility: hidden; } to { opacity: 0; visibility: hidden; } }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lit { animation: glint-in 7s ease-in-out infinite; animation-delay: var(--at); transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes glint-in { 0%, 55%, 100% { scale: .62; } 70%, 80% { scale: 1; } }
+  @supports (animation-timeline: view()) {
+    /* without an inset of its own a timeline takes over the room that is kept free for the menu (scroll-padding) */
+    .hello, .return { view-timeline-inset: 0px; }
+    .hello { height: 270lvh; view-timeline-name: --out; }
+    .hello .hold { position: sticky; top: 0; -webkit-mask-image: none; mask-image: none; }
+    .dome, .hello .hold::after { animation: is-passed linear both; animation-timeline: --out; animation-range: contain 32% contain 50%; }
+    @keyframes is-passed { to { opacity: 0; visibility: hidden; } }
+    .dome::after { animation: is-passed linear both; animation-timeline: --out; animation-range: contain 0% contain 20%; }
+    .hello .words { animation: is-passed linear both; animation-timeline: --out; animation-range: contain 12% contain 26%; }
+    /* every step of the way it gets larger by the same factor, round the middle of the opening, which comes to the middle of
+       the window: --in and --by are how far that is */
+    .dome .view { transform-origin: 21.5% 22%; will-change: transform; animation: goes-out linear both; animation-timeline: --out; animation-range: contain 4% contain 110%; --in: calc((var(--cx, 800) - 181) * var(--f)); --by: calc(230 * var(--f)); }
+    @keyframes goes-out {
+      10% { transform: translate(calc(var(--in) * .278), calc(var(--by) * .278)) scale(1.385); }
+      20% { transform: translate(calc(var(--in) * .479), calc(var(--by) * .479)) scale(1.92); }
+      30% { transform: translate(calc(var(--in) * .624), calc(var(--by) * .624)) scale(2.66); }
+      40% { transform: translate(calc(var(--in) * .728), calc(var(--by) * .728)) scale(3.68); }
+      50% { transform: translate(calc(var(--in) * .804), calc(var(--by) * .804)) scale(5.1); }
+      60% { transform: translate(calc(var(--in) * .858), calc(var(--by) * .858)) scale(7.06); }
+      70% { transform: translate(calc(var(--in) * .898), calc(var(--by) * .898)) scale(9.78); }
+      80% { transform: translate(calc(var(--in) * .926), calc(var(--by) * .926)) scale(13.55); }
+      90% { transform: translate(calc(var(--in) * .947), calc(var(--by) * .947)) scale(18.77); }
+      100% { transform: translate(calc(var(--in) * .962), calc(var(--by) * .962)) scale(26); }
+    }
+    .return { view-timeline-name: --thing; }
+    .thing :is(img, .hunter, .probe) { animation: passes linear both; animation-timeline: --thing; }
+    /* the still sky round him is painted once and then only moved: painted anew for every picture it takes six times as long */
+    .hunter:first-of-type, .probe { will-change: transform; }
+    .thing .is-far { animation: none; }
+    @keyframes passes {
+      from { translate: calc(var(--dx, 0) * -.5 * var(--one)) calc(var(--dy, 0) * -.5 * var(--one)); rotate: calc(var(--turn, 0deg) * -.5); scale: var(--from, 1); }
+      to { translate: calc(var(--dx, 0) * .5 * var(--one)) calc(var(--dy, 0) * .5 * var(--one)); rotate: calc(var(--turn, 0deg) * .5); scale: var(--to, 1); }
+    }
+    @media (min-width: 1001px), (max-height: 500px) {
+      .return .pane { animation: comes linear both; animation-timeline: --thing; animation-range: entry 40% entry 100%; }
+      @keyframes comes { from { opacity: 0; translate: 0 9svh; } }
+    }
+  }
+}
+
+/* ---------- on paper: the words and the photographs. The picture that travels stays behind */
+@media print {
+  :root { --ground: #fff !important; --ink: #1a2230 !important; --soft: #444d60 !important; }
+  .way { display: block; color: #1a2230; }
+  .way * { text-shadow: none !important; }
+  .window, .stage, .along, .hello .hold, :is(.step, .between)::before, .thing figcaption::before, .step .day, .step .apart, .return .gazer, .return .told::before { display: none; }
+  .hello, .hello .words, .thing, .return, .thing .pane, .return .pane { display: block; height: auto; min-height: 0; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; opacity: 1; animation: none; }
+  .hello .words, .hello :is(h1, p), .thing .pane, .return .pane, .thing :is(img, .hunter, .probe), .thing figcaption, .return .pane > * { position: static; }
+  .step, .between, .thing, .hello + .thing, .return { margin-top: 40px; padding: 0; }
+  .thing { break-inside: avoid; }
+  .thing .pane::after, .return .pane::before { display: none; }
+  .thing :is(img, .hunter, .probe) { width: 100%; max-width: 118mm; background: #0d1420; opacity: 1; rotate: none; scale: none; translate: none; transform: none !important; animation: none; }
+  .thing figcaption { width: auto; max-width: 118mm; color: #000; margin-top: 12px; }
+  /* the names reach beyond the drawing, so the night under it is wider */
+  .of-orion .pane { display: grid; justify-items: start; width: 118mm; padding-left: 24mm; overflow: hidden; background: linear-gradient(#0d1420 0 0) top / 100% 134mm no-repeat; }
+  .of-orion .hunter { grid-area: 1 / 1; max-width: 88mm; background: none; } .of-orion figcaption { margin-left: -24mm; }
+  .flow :is(h2, summary) { break-after: avoid; }
+  .hunter text { fill: #fff; font-size: 26px; }
+  .end { --to: #fff !important; --ink: #1a2230 !important; --soft: #444d60 !important; padding-inline: 0; }
+  .return blockquote { writing-mode: horizontal-tb; }
+}
+@media (forced-colors: active) {
+  .airs, :is(.step, .between)::before, .thing figcaption::before, .return .told::before { display: none; }
+  /* it stands on the painting, in the theme it would be dark on dark */
+  .hello .title { forced-color-adjust: none; color: #fff; }
+}

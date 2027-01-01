@@ -1,0 +1,376 @@
+/* The page of one repo (tools/repos.mjs). */
+
+/* ---------- the page of a repo is a record. First the front of its cover, as large as the window; the Sun goes down on its foot */
+.record { position: relative; }
+/* it is as high as the window, but never much higher than its picture: under that the next part looks in */
+.opening { position: relative; min-height: clamp(860 * var(--s), 100svh, 1010 * var(--s)); display: grid; align-items: start; padding: calc(74px + 56 * var(--u)) var(--edge) calc(150 * var(--s)); overflow: clip; }
+.opening .dusk { position: absolute; inset: auto 0 -1px; height: max(38%, calc(100% - 560 * var(--s))); -webkit-mask-image: linear-gradient(transparent, #0008 34%, #000 66%); mask-image: linear-gradient(transparent, #0008 34%, #000 66%); }
+.dusk i { position: absolute; }
+/* in a large window the picture stays until shortly before its lower edge */
+@media (min-width: 1241px) { .opening .dusk { -webkit-mask-image: linear-gradient(transparent, #0008 38%, #000 86%); mask-image: linear-gradient(transparent, #0008 38%, #000 86%); } }
+/* the words reach farther down in a smaller window */
+@media (max-width: 1240px) { .opening .dusk { height: max(38%, calc(100% - 660 * var(--s))); } }
+.opening::before { content: ""; position: absolute; z-index: 1; left: calc(var(--stem) - 1.15px); top: 0; bottom: 0; width: 2.3px; background: linear-gradient(var(--ink) 52%, #fff 76%); }
+/* a repo that one has read on into (onward.js): its ground comes slowly out of the one in which the page before has ended */
+.onward { padding-top: calc(120 * var(--u)); background: linear-gradient(var(--ground), var(--ground)) top / 100% calc(121 * var(--u)) no-repeat; }
+.onward .world::before { content: ""; position: absolute; inset: 0 0 auto; height: 40%; background: linear-gradient(var(--ground), color-mix(in srgb, var(--ground) 62%, transparent) 26%, color-mix(in srgb, var(--ground) 20%, transparent) 62%, color-mix(in srgb, var(--ground) 0%, transparent)); }
+.onward .world::after { background: var(--ground); }
+.onward .opening::before { -webkit-mask-image: linear-gradient(transparent, #000 calc(130 * var(--u))); mask-image: linear-gradient(transparent, #000 calc(130 * var(--u))); }
+.says { position: relative; z-index: 1; width: calc(640 * var(--u)); margin-left: 68px; display: grid; gap: calc(24 * var(--u)); justify-items: start; }
+.says .crumbs { position: relative; }
+.says .crumbs::before { content: ""; position: absolute; left: -47px; bottom: 50%; width: 28.5px; height: 38px; border-left: 2.3px solid; border-bottom: 0; transform: skewX(36.87deg); transform-origin: 0 0; margin-left: -1.15px; }
+.says .title { --k: calc(var(--fit) * var(--u)); color: var(--no, #fff); max-width: 100%; }
+.says > p { font-size: clamp(1.1875rem, calc(27 * var(--u)), 2.1rem); line-height: 1.38; font-weight: 550; letter-spacing: -.01em; text-wrap: balance; }
+.says .links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; font-weight: 500; }
+.says .go { --on: var(--ground); }
+
+/* what every chapter has: a large heading and its text. --s: one unit of a drawing that is as wide as the window */
+.record { --s: calc(var(--win) / 1600); --h: clamp(2rem, calc(60 * var(--u)), 4.7rem); }
+.tells h2 { position: relative; font-size: var(--h); line-height: 1.03; font-weight: 720; letter-spacing: -.035em; text-wrap: balance; margin-bottom: .52em; }
+.tells :is(p, li) { font-size: clamp(1.125rem, calc(21 * var(--u)), 1.7rem); line-height: 1.6; max-width: 34em; text-wrap: pretty; }
+.tells p + p { margin-top: .9em; }
+.tells h3 { font-size: 1.35em; margin: 1.4em 0 .4em; }
+.tells .here { display: none; }
+.tells a:not(.go) { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+/* the thread in the margin: it comes down to every heading that stands there, and turns into it. --top: how far down that is */
+.hangs::before, .take::before { content: ""; position: absolute; left: calc(var(--stem) - 1.15px); top: 0; width: 2.3px; height: calc(var(--top) + .55 * var(--h) - 37px); background: currentColor; }
+.hangs .tells h2::before, .take > .go::before { content: ""; position: absolute; left: -47px; top: calc(.55em - 38px); width: 28.5px; height: 38px; border-left: 2.3px solid; transform: skewX(36.87deg); transform-origin: 0 0; margin-left: -1.15px; }
+.goes-on::before { height: 100%; }
+/* before the light changes it ends in a small light, and out of such a one it comes again */
+.starts::after, .take::after { content: ""; position: absolute; left: calc(var(--stem) - 27px); top: -27px; width: 54px; height: 54px; background: var(--light) center / contain no-repeat; }
+
+/* ---------- the back of the record: the topics hang on one large thing (tools/backs.mjs). It is drawn at night: the lines are light, and what
+   the light falls on glows. The sheet lies behind the words and reaches beyond this part, up into the dusk and down into the dawn */
+.back { --ink: color-mix(in srgb, #fff 91%, var(--first)); --soft: color-mix(in srgb, #fff 76%, var(--first)); --lit: color-mix(in oklab, var(--ground) 72%, #fff); --shine: color-mix(in oklab, var(--first) 60%, #fff); --row: color-mix(in srgb, var(--first) 30%, transparent); --top: calc(var(--y) * var(--s)); position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); color: var(--ink); background: linear-gradient(var(--day, var(--ground), var(--ground))) top / 100% calc(300 * var(--u)) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 calc(300 * var(--u) - 1px) / 100% 100% no-repeat; margin-top: -2px; }
+.thing { position: relative; z-index: -1; pointer-events: none; }
+.thing svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tracks h3 { font-size: 1.0625rem; font-weight: 500; color: var(--soft); }
+.tracks li { font-size: clamp(1.125rem, calc(25 * var(--s)), 2.2rem); line-height: 1.16; font-weight: 620; letter-spacing: -.015em; }
+.tracks li > * { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; gap: .9em; color: inherit; transition: color .2s; }
+.tracks span { text-wrap: balance; text-shadow: 0 0 3px var(--ground), 0 0 6px var(--ground), 0 0 10px var(--ground); }
+.tracks svg:not(.out) { height: .62em; fill: var(--soft); transition: fill .2s; }
+.tracks li .out { width: .6em; height: .6em; opacity: .5; transition: opacity .2s, translate .3s var(--ease); }
+.tracks li a:is(:hover, :focus-visible) { color: #fff; }
+.tracks li a:is(:hover, :focus-visible) svg:not(.out) { fill: var(--b); }
+.tracks li a:is(:hover, :focus-visible) .out { opacity: 1; translate: 3px -3px; }
+@media (min-width: 1241px) {
+  .back { min-height: calc(var(--tall) * var(--s)); }
+  .back:not(.dawns) { min-height: calc((var(--tall) + var(--down)) * var(--s)); }          /* the next part of the night would hide what reaches beyond */
+  .back > :not(.dawn) { grid-area: 1 / 1; }
+  .thing { position: absolute; inset: calc(-1 * var(--up) * var(--s)) 0 auto; }
+  /* where it gets light, the thing goes with the night: nothing of it is left where the next part begins */
+  .dawns .thing { bottom: 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 190 * var(--s)), transparent); mask-image: linear-gradient(#000 calc(100% - 190 * var(--s)), transparent); }
+  .back .tells h2 { font-size: calc(.9 * var(--h)); }
+  /* the words begin at the margin like those of every chapter, unless the thing is there (--in), and end where the thing leaves off */
+  .back .tells { --from: var(--in, calc(var(--edge) + 68px)); align-self: start; margin: var(--top) 0 0 var(--from); width: calc(var(--to) * var(--s) - var(--from)); }
+  .has-flank .tells section::before { content: ""; float: right; width: 100%; height: calc((var(--tall) - var(--y)) * var(--s)); shape-outside: var(--flank); }
+  /* a row is a line that comes out of the thing. --from: where its words begin, --lead: how long that line is */
+  .is-hung .tracks { position: relative; padding-top: calc(var(--ly) * var(--s)); pointer-events: none; }
+  .is-hung .tracks h3 { position: absolute; margin: -2em 0 0 calc(var(--from) * var(--s) + .75em); }
+  .is-hung.is-before .tracks h3 { right: calc(var(--from) * var(--s) + .75em); margin-left: 0; }
+  .is-hung li { height: calc(var(--pitch) * var(--s)); }
+  .is-hung li > * { width: max-content; height: 100%; margin-left: calc(var(--from) * var(--s)); padding-inline: .5em; white-space: nowrap; pointer-events: auto; }
+  .is-hung li > *::before { content: ""; position: absolute; top: 50%; right: 100%; width: calc(var(--lead) * var(--s)); height: 1.4px; background: linear-gradient(270deg, var(--soft), var(--ink)); }
+  .is-hung li > *::after { content: ""; position: absolute; top: 50%; right: calc(100% + var(--lead) * var(--s)); width: 34px; height: 34px; translate: 50% -50%; background: var(--light) center / contain no-repeat; transition: scale .3s var(--ease); scale: .5; }
+  .is-hung li a:is(:hover, :focus-visible)::before { background: var(--b); }
+  .is-hung li a:is(:hover, :focus-visible)::after { scale: 1.7; }
+  /* to the left of the thing the number stands next to it, and the arrow in front */
+  .is-hung.is-before li > * { grid-template-columns: auto minmax(0, 1fr) max-content; margin: 0 calc(var(--from) * var(--s)) 0 auto; }
+  .is-hung.is-before li svg:not(.out) { order: 3; }
+  .is-hung.is-before li .out { order: 1; }
+  .is-hung.is-before li span { order: 2; }
+  .is-hung.is-before li > *::before { right: auto; left: 100%; transform: scaleX(-1); }
+  .is-hung.is-before li > *::after { right: auto; left: calc(100% + var(--lead) * var(--s)); translate: -50% -50%; }
+  .is-listed .tracks { margin: calc(var(--ly) * var(--s)) 0 0 calc(var(--lx) * var(--s)); width: calc(var(--lw) * var(--s)); align-self: start; }
+  .is-listed .tracks h3 { padding-bottom: 12px; }
+  .is-listed ol { display: grid; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: calc(38 * var(--s)); }
+  .is-listed li { border-top: 1.4px solid var(--row); font-size: clamp(1.125rem, calc(20.5 * var(--s)), 1.9rem); }
+  .is-listed li > * { min-height: calc(var(--pitch) * var(--s)); padding: 5px 0; }
+}
+
+/* where there is no room for that, one sees a part of the thing, beside the text or between it and the list. --vx to --vh: which part */
+@media (max-width: 1240px) {
+  .back { --top: calc(104 * var(--u)); grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); column-gap: 44px; padding: var(--top) var(--edge) 72px calc(var(--edge) + 68px); }
+  .back .tells { grid-area: 1 / 1; }
+  .thing { grid-area: 1 / 2; align-self: center; margin-right: calc(-1 * var(--edge)); aspect-ratio: var(--vw) / var(--vh); overflow: clip; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  /* one that is seen whole only comes out of the dark above */
+  .has-flank .thing { -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
+  .back .thing svg { position: absolute; inset: calc(-100% * var(--vy) / var(--vh)) auto auto calc(-100% * var(--vx) / var(--vw)); width: calc(100% * 1600 / var(--vw)); height: auto; }
+  .tracks { grid-area: 2 / 1 / auto / span 2; margin-top: 44px; }
+  .tracks h3 { padding-bottom: 10px; }
+  .tracks ol { columns: 2; column-gap: 38px; }
+  .tracks li { break-inside: avoid; border-top: 1.4px solid var(--row); }
+  .tracks li > * { min-height: 52px; padding: 8px 0; }
+}
+
+/* ---------- one chapter, one ground. What is white in a drawing (--lit) is paper in the light of that chapter; only the small lights are whiter */
+.scene { --ink: var(--deep); --said: color-mix(in oklab, var(--b) 52%, #1a1220); --soft: var(--quiet); --paper: var(--ground); --lit: color-mix(in oklab, var(--ground) 18%, #fffdfb); --top: calc(104 * var(--u)); position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); color: var(--ink); background: linear-gradient(var(--day, var(--ground), var(--ground))) top / 100% calc(300 * var(--u)) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 calc(300 * var(--u) - 1px) / 100% 100% no-repeat; margin-top: -2px; view-timeline: --scene; }
+/* a chapter of the night: words and lines are light, and what was white before is a pane of mist */
+.scene.is-dark { --ink: #f1f3f6; --said: color-mix(in oklab, var(--b) 56%, #fff); --soft: color-mix(in oklab, var(--ink) 80%, var(--ground)); --lit: color-mix(in oklab, var(--ground) 72%, #fff); }
+.has-live { padding: var(--top) var(--edge) calc(96 * var(--u)) calc(var(--edge) + 68px); }
+.has-live { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: calc(44 * var(--u)) calc(90 * var(--u)); }
+.has-live .live { display: contents; }
+.has-live canvas { grid-area: 1 / 2 / 3; align-self: center; width: calc(100% + 24 * var(--u)); }
+.has-live figcaption { grid-area: 2 / 1; align-self: end; margin: 0; font-size: 1.0625rem; line-height: 1.5; padding-left: 20px; border-left: 2.3px solid; }
+/* the same with the engraving on the left */
+.has-live.is-left { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); padding-left: var(--edge); }
+.has-live.is-left > .tells { grid-column: 2; }
+.has-live.is-left canvas { grid-column: 1; }
+.has-live.is-left figcaption { grid-column: 2; }
+.has-live .tap { display: none; }
+/* the last chapter also has the way to the notes, under its caption */
+.has-go { grid-template-rows: auto auto 1fr; }
+.has-go canvas { grid-row-end: 4; }
+.has-go figcaption { align-self: start; }
+.has-go > .go { grid-area: 3 / 1; place-self: start; }
+.has-go.is-left > .go { grid-column: 2; }
+.is-across .tells { padding: var(--top) var(--edge) calc(40 * var(--u)) calc(var(--edge) + 68px); }
+.is-across .tells section { display: grid; grid-template-columns: var(--cols, 6fr 7fr); column-gap: calc(90 * var(--u)); align-items: start; }
+.is-across .tells section > * { grid-column: 2; }
+.is-across .tells section > h2 { grid-column: 1; grid-row: 1 / span 9; margin: 0; }
+/* words that stand on the drawing: if they need more room than it leaves them, it lies lower */
+@media (min-width: 1241px) {
+  .is-over { --top: calc(var(--y) * var(--s)); }
+  .is-over > * { grid-area: 1 / 1; }
+  .is-over .sketch { align-self: end; }
+  .is-over .tells { z-index: 1; align-self: start; padding-bottom: calc(var(--foot) * var(--s)); }
+  .is-over:not(.is-two) .tells { padding: 0 0 calc(var(--foot) * var(--s)); margin: var(--top) 0 0 calc(var(--edge) + 68px); width: calc(var(--wide) * var(--s)); }
+  .is-two .tells { max-width: calc(var(--wide, 1600) * var(--s) + var(--edge) + 68px); }
+  .is-over:not(.is-two) .tells section { display: block; }
+  .is-over:not(.is-two) .tells section > h2 { margin-bottom: .52em; }
+  .is-over:not(.hangs) .tells { margin-left: calc(var(--x) * var(--s)); }
+}
+/* in a smaller window they stand above it, and what the sheet left free for them is cut off */
+@media (max-width: 1240px) {
+  .is-across .sketch { overflow-x: clip; }
+  .is-across .sheet { --all: calc(100% * var(--w) / (var(--w) - var(--left))); width: var(--all); margin: calc(-1 * var(--all) * var(--above) / var(--w)) 0 0 calc(-1 * var(--all) * var(--left) / var(--w)); }
+}
+/* the same drawing again, composed anew for a phone. All its lines are as heavy as those of the others, whatever its units are */
+.sheet.is-tall { --pen: calc(var(--w) / 520); display: none; }
+@media (max-width: 699px) {
+  .has-tall .sheet { display: none; }
+  .has-tall .sheet.is-tall { display: block; }
+}
+/* a drawing on one side is never higher than the window: the words get what it leaves. --shape: how broad it is, if its height is 1 */
+.is-aside { --broad: min(62.5%, calc((100svh - 84px) * var(--shape))); grid-template-columns: var(--broad) minmax(0, 1fr); }
+.is-aside .tells { grid-area: 1 / 2; align-self: center; padding: calc(80 * var(--u)) var(--edge) calc(80 * var(--u)) calc(60 * var(--u)); }
+.is-aside .sketch { grid-area: 1 / 1; }
+.is-aside.is-right { grid-template-columns: minmax(0, 1fr) var(--broad); overflow-x: clip; }
+.is-aside.is-right .tells { grid-column: 1; padding: calc(80 * var(--u)) calc(60 * var(--u)) calc(80 * var(--u)) calc(var(--edge) + 68px); }
+.is-aside.is-right .sketch { grid-column: 2; }
+.is-aside .go { margin-top: calc(40 * var(--u)); }
+/* a drawing that is much higher than the window: the words stay beside it while it passes */
+@media (min-width: 1001px) {
+  .is-aside.is-high { --broad: 56.25%; }
+  .is-aside.is-high .tells { position: sticky; top: max(74px, calc(50svh - 300 * var(--u))); align-self: start; }
+}
+/* the engraving in the middle, large, under its heading, and the words in two columns below it */
+@media (min-width: 1001px) {
+  .has-live.is-middle { grid-template: auto auto / minmax(0, 2fr) minmax(0, 1fr); gap: calc(44 * var(--u)) calc(80 * var(--u)); padding-top: calc(var(--top) + 1.2 * var(--h)); }
+  .is-middle .tells { grid-area: 2 / 1; columns: 2; column-gap: calc(60 * var(--u)); }
+  .is-middle .tells h2 { position: absolute; top: var(--top); }
+  .is-middle canvas { grid-area: 1 / 1 / auto / span 2; justify-self: center; width: min(calc(1120 * var(--u)), 100%); }
+  .is-middle figcaption { grid-area: 2 / 2; align-self: start; }
+  .has-live.is-middle.has-go { grid-template-rows: auto auto 1fr; }
+  .is-middle.has-go .tells { grid-row-end: 4; }
+  .is-middle.has-go > .go { grid-area: 3 / 2; }
+}
+
+/* where the night ends: the ground gets light below the drawing, and what is drawn in light lines goes with the dark, as stars do */
+.dawns { --way: calc(300 * var(--u)); padding-bottom: calc(230 * var(--u)) !important; background: linear-gradient(var(--dawn)) bottom / 100% var(--way) no-repeat, linear-gradient(var(--day, var(--ground), var(--ground))) top / 100% calc(300 * var(--u)) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 calc(300 * var(--u) - 1px) / 100% 100% no-repeat; }
+.dawn { position: absolute; inset: auto 0 0; height: var(--way); pointer-events: none; }
+.dawn i { position: absolute; }
+
+/* behind the text of a live drawing lies squared paper, as in a notebook, and behind the drawing, far away in the haze, the picture of the
+   cover. Light comes from there */
+.haze { --cell: calc(43 * var(--u)); --begin: 0; --up: color-mix(in oklab, var(--ground) 46%, #fff); --down: color-mix(in oklab, var(--ground) 93.5%, var(--deep)); --rule: color-mix(in oklab, var(--ground) 34%, #fff); position: absolute; z-index: -1; inset: 0; overflow: clip; pointer-events: none; --ends: linear-gradient(transparent calc(var(--begin) * var(--u)), #000 calc((var(--begin) + 260) * var(--u)), #000 calc(100% - 260 * var(--u)), transparent); -webkit-mask-image: var(--ends); mask-image: var(--ends); }
+.haze::before, .haze::after { content: ""; position: absolute; inset: 0; }
+.haze::before { background: radial-gradient(calc(760 * var(--u)) calc(560 * var(--u)) at 92% 34%, #ffffffb0, transparent); }
+.haze::after { background: linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / var(--cell) var(--cell), linear-gradient(90deg, var(--rule) 1px, transparent 1px) calc(var(--stem) - 1px) 0 / var(--cell) var(--cell); -webkit-mask-image: linear-gradient(90deg, #000 10%, #0003 64%, #000a); mask-image: linear-gradient(90deg, #000 10%, #0003 64%, #000a); }
+.haze svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; -webkit-mask-image: linear-gradient(90deg, transparent 44%, #000 74%); mask-image: linear-gradient(90deg, transparent 44%, #000 74%); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .haze svg { inset: -9% 0; height: 118%; animation: lags linear both; animation-timeline: --scene; }
+    @keyframes lags { from { transform: translateY(-7%); } to { transform: translateY(7%); } }
+  }
+}
+
+/* ---------- the drawings (tools/sketches.mjs) */
+.sketch { view-timeline: --sketch; }
+.sheet { --left: 0; --above: 0; position: relative; }
+.sketch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sketch .over { position: absolute; inset: 0; height: 100%; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* what is loud in a drawing is drawn last, from the left to the right. It has a layer of its own: so the browser draws only this again
+       for every step, and not the thousands of lines below it */
+    .sketch .over { animation: comes linear both; animation-timeline: --sketch; animation-range: entry 45% cover 44%; will-change: transform; }
+    @keyframes comes { from { clip-path: inset(-20% 100% -20% -20%); } to { clip-path: inset(-20%); } }
+  }
+}
+/* the pen (tools/pen.mjs). --pen: how heavy it is, more on a phone, where a drawing is small. What it draws is not looked for inside of a
+   sketch here: a browser takes parts that are used again on the upright sheet (<use>) out of their place and matches them alone */
+.sketch { --pen: 1; --here: var(--ink); --white: var(--lit); }
+g.far { --ink: color-mix(in oklab, var(--here) var(--much), var(--ground)); --lit: color-mix(in oklab, var(--white) var(--much), var(--ground)); }
+.sketch, g.far { --tone: color-mix(in oklab, var(--ground) 86%, var(--ink)); --shade: color-mix(in oklab, var(--ground) 64%, var(--ink)); }
+path:is(.hair, .fine, .line, .edge, .ball) { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+path.hair { stroke-width: calc(.75px * var(--pen)); }
+path.fine { stroke-width: calc(1.05px * var(--pen)); }
+path.line { stroke-width: calc(1.5px * var(--pen)); }
+path.edge { stroke-width: calc(2.4px * var(--pen)); }
+path.ball.lit { stroke: var(--lit); } path.ball.shade { stroke: var(--shade); }
+path.mist { stroke: color-mix(in oklab, var(--ink) 42%, var(--ground)); }
+path.snow { stroke: var(--lit); }
+path.loud { stroke: var(--b); }
+path.night { stroke: var(--ground); }
+path.lit:not(.ball) { fill: var(--lit); } path.tone:not(.ball) { fill: var(--tone); } path.body:not(.ball) { fill: var(--ground); } path.shade:not(.ball) { fill: var(--shade); } path.dark:not(.ball) { fill: var(--ink); } path.glow:not(.ball) { fill: var(--b); }
+/* what glows at night: panes of light, one over the other */
+path.pane { fill: var(--shine); fill-opacity: .16; } path.pane.thin { fill-opacity: .08; } path.pane.full { fill-opacity: .34; }
+/* a floor of machines, all in one line of dashes, and those of it that are switched off */
+circle.cells { fill: none; stroke: color-mix(in oklab, var(--shine) var(--much), var(--ground)); } circle.cells.is-off { stroke: var(--ground); stroke-opacity: .72; }
+/* rings of iron, each a marker on the line of its row (bits in tools/backs.mjs) */
+ellipse.iron { fill: none; stroke: var(--ink); stroke-width: .035px; } ellipse.iron.is-one { stroke-width: .13px; }
+path.hill { stroke: url(#side); stroke-width: 1.1px; }
+/* a ground that would run on is lost in the haze: below the drawing, or also before it gets under the text beside it */
+.sketch :is(.fades-below, .fades-aside) > svg:not(.over) { --below: linear-gradient(#000 80%, transparent 99%); -webkit-mask: var(--below) repeat-x; mask: var(--below) repeat-x; }
+/* what goes on beside its sheet is not cut off there */
+.sketch .fades-below > svg:not(.over) { mask-clip: no-clip; }
+.sketch .fades-aside > svg:not(.over) { -webkit-mask-image: var(--below), linear-gradient(90deg, #000 90%, transparent); mask-image: var(--below), linear-gradient(90deg, #000 90%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.is-right .fades-aside > svg:not(.over) { -webkit-mask-image: var(--below), linear-gradient(270deg, #000 90%, transparent); mask-image: var(--below), linear-gradient(270deg, #000 90%, transparent); }
+/* its words are HTML, so they keep their size while the drawing gets smaller */
+.words > * { position: absolute; left: calc(var(--x) / var(--w) * 100%); top: calc(var(--y) / var(--h) * 100%); translate: var(--tx, -50%) var(--ty, -50%); text-align: center; white-space: nowrap; font-size: clamp(.875rem, calc(16.5 * var(--u)), 1.4rem); line-height: 1.25; font-weight: 560; text-shadow: 0 0 3px var(--ground), 0 0 5px var(--ground), 0 0 8px var(--ground); }
+.words .left { --tx: 0; text-align: left; } .words .right { --tx: -100%; text-align: right; } .words .up { --ty: -100%; } .words .down { --ty: 0; }
+.words .on { text-shadow: none; color: var(--ground); font-weight: 680; font-size: clamp(.8125rem, calc(15.5 * var(--u)), 1.3rem); }
+.words .clear { text-shadow: none; } .words .on.dark { color: var(--deep); }
+@media (max-width: 1240px) { .words .large { display: none; } }
+/* a drawing on one side is small in a low window, and in a narrow one */
+@media (max-height: 700px), (min-width: 1001px) and (max-width: 1240px) { .is-aside .words .faint { display: none; } }
+.words .soft { color: var(--soft); font-weight: 500; } .words .loud { color: var(--said); }
+.words .strong { font-size: clamp(1.25rem, calc(27 * var(--u)), 2.2rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+.words .told { --ty: -.55em; } .words .centre { --ty: -50%; } .words .told.up { --ty: -100%; }
+.words i { display: block; margin-top: .12em; font-style: normal; font-size: clamp(.875rem, calc(16.5 * var(--u)), 1.4rem); font-weight: 500; line-height: 1.25; letter-spacing: 0; color: var(--soft); }
+
+/* ---------- and the way out: to the notes themselves, and to all the other records */
+.take { --ink: var(--deep); position: relative; isolation: isolate; margin-top: -2px; background: var(--ground); color: var(--deep); padding-top: calc(100 * var(--u)); }
+.take > .go { position: relative; margin-left: calc(var(--edge) + 68px); }
+.take::before { top: calc(30 * var(--u)); height: calc(70 * var(--u) - 5px); }
+.take::after { top: calc(30 * var(--u) - 27px); }
+.take > .go::before { top: auto; bottom: 50%; }
+.take.is-short { padding-top: 0; }
+.take.is-short::before, .take.is-short::after { display: none; }
+.others { overflow: clip; }
+.others ol { --broad: max(132px, calc(182 * var(--u))); display: flex; gap: calc(24 * var(--u)); padding: 70px var(--edge) 30px; overflow-x: auto; scrollbar-width: none; }
+.others ol::-webkit-scrollbar { display: none; }
+.others li { flex: none; transition: translate .35s var(--ease); }
+.others li:hover { translate: 0 -10px; }
+/* the row begins where one is */
+.others .is-here { translate: 0 -26px; scroll-snap-align: center; scroll-initial-target: nearest; }
+/* where the window cuts a cover its name moves aside, and can still be read. So it is no broader than its longest word. (The edge of the
+   row counts in what is sticky, so it is taken off again) */
+.others .cover { display: grid; align-items: end; }
+.others .cover b { position: sticky; left: calc(10px - var(--edge)); right: auto; bottom: auto; justify-self: start; width: min-content; margin: 0 4px calc(26 * var(--k)) calc(26 * var(--k)); }
+
+/* ---------- small windows */
+@media (max-width: 1000px) {
+  .scene, .is-over { --top: 84px; padding: var(--top) var(--edge) 64px calc(var(--edge) + 68px); }
+  .scene .sketch { --pen: 1.5; }
+  .scene .go { justify-self: start; align-self: start; margin-top: 30px; }
+  /* there is no side without words here, so nothing stands behind them */
+  .haze svg { display: none; }
+}
+/* an upright one: the cover above, the words below it, and in every chapter first the heading, then the picture, then the text */
+@media (max-width: 1000px) and (max-aspect-ratio: 13/10) {
+  /* a short window would leave too little room for the picture. So there the opening is higher, by no more than the night below its words */
+  .opening { --high: 120vw; min-height: clamp(100svh, var(--high), 100svh + 76px); align-items: end; padding-bottom: max(84px, 11svh); }
+  /* the words stand on it here, so night falls earlier */
+  .opening .dusk { height: 54%; background-size: 100% 58% !important; background-repeat: no-repeat !important; background-color: var(--deep) !important; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+  .says { --ink: #fff; width: min(100%, 560px); color: #fff; }
+  /* it is dark where the words begin, whatever the picture has there */
+  .says::before { content: ""; position: absolute; z-index: -1; inset: -104px -100vw -50vh; background: linear-gradient(transparent, color-mix(in srgb, var(--deep) 34%, transparent) 46px, color-mix(in srgb, var(--deep) 86%, transparent) 104px); pointer-events: none; }
+  /* the thread leaves the signature, passes unseen behind the picture and comes back beside the words */
+  .opening::before { z-index: 2; -webkit-mask-image: linear-gradient(#000, transparent 96px, transparent 48%, #000 62%); mask-image: linear-gradient(#000, transparent 96px, transparent 48%, #000 62%); }
+  /* --stood: the room of the thread beside the words. A phone has none */
+  .says .title { --k: calc(min(100vw - 2 * var(--edge) - var(--stood, 76px), 440px) / var(--tw)); color: #fff; }
+}
+@media (max-width: 1000px) and (max-aspect-ratio: 13/10) {
+  .back { --top: 84px; grid-template-columns: minmax(0, 1fr); padding-bottom: 56px; }
+  .thing { --pen: 1.5; grid-area: auto; justify-self: stretch; margin: 10px calc(-1 * var(--edge)) 0 calc(-1 * var(--edge) - 68px); }
+  .tracks { grid-area: auto; margin-top: 10px; }
+}
+@media (max-width: 1000px) {
+  .scene { display: flex; flex-direction: column; }
+  .scene .tells, .scene .tells section { display: contents; }
+  .scene .tells section > *, .scene .tells > .go { order: 3; }
+  .scene .tells h2 { order: 1; margin-bottom: 28px; }
+  .scene .sketch { order: 2; margin: 0 calc(-1 * var(--edge)) 32px calc(-1 * var(--edge) - 68px); }
+  .has-live .tap { order: 2; display: block; margin-bottom: 14px; font-size: 1.0625rem; line-height: 1.4; }
+  .has-live .live canvas { order: 2; width: 100%; margin-bottom: 32px; }
+  .has-live figcaption { order: 4; margin-top: 26px; }
+  .has-live figcaption b { display: none; }
+  .has-go > .go { order: 5; align-self: flex-start; margin-top: 30px; }
+}
+/* one that lies: picture and text beside each other, and the picture stays while one reads */
+@media (max-width: 1000px) and (min-aspect-ratio: 13/10) {
+  .record { --h: 2.1rem; }
+  /* night falls below the words */
+  .opening { padding-top: 78px; padding-bottom: 110px; }
+  .opening .dusk { height: 120px; }
+  .says { width: 41vw; margin-left: 34px; gap: 14px; }
+  .says .title { --k: calc(39vw / var(--tw)); }
+  .says > p { font-size: 1.125rem; }
+  .says .links { gap: 6px 20px; }
+  .is-aside, .has-live { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 34px; }
+  .is-aside :is(.tells, section), .has-live :is(.tells, section) { display: block; }
+  .is-aside .tells { grid-area: 1 / 2 / 3; align-self: start; padding: 0; }
+  .is-aside .sketch, .has-live .live canvas { position: sticky; top: 54px; align-self: start; margin: 0; }
+  .has-live .tap { display: none; }
+  .has-live figcaption b { display: block; }
+  .has-go { grid-template-rows: auto auto 1fr; }
+  .is-aside .sketch { margin-left: calc(-1 * var(--edge) - 68px); }
+  .is-aside.is-right { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .is-aside.is-right .tells { padding: 0; }
+  .is-aside.is-right .sketch { margin: 0 calc(-1 * var(--edge)) 0 0; }
+  .is-aside.is-right .sheet:is(.fades-below, .fades-aside) { margin-left: auto; }
+  .is-aside.is-high .sheet { margin: 0 auto; }
+  .is-aside .sheet { max-width: calc((100svh - 84px) * var(--w) / var(--h)); }
+  .is-aside .words :is(.fine, .close) { display: none; }
+}
+@media (max-width: 699px) {
+  .opening { --high: 200vw; --stood: 0px; }
+  .says { margin-left: 0; }
+  .says .crumbs::before, .opening::before, .back::before, .back::after, .scene::before, .scene::after, .take::before, .take::after, .take > .go::before, .tells h2::before { display: none; }
+  .back, .scene, .is-over { padding-left: var(--edge); }
+  .back .tells, .back .thing { grid-column: 1; }
+  .thing, .scene .sketch { margin-left: calc(-1 * var(--edge)); }
+  .tracks ol { columns: auto; }
+  .take > .go { margin-left: var(--edge); }
+  /* so broad that the names on both sides are whole */
+  .others ol { --broad: clamp(118px, 34vw, 150px); }
+  .words .fine { display: none; }
+}
+/* somebody's own colours: a drawing in dark ink keeps a light plate */
+@media (forced-colors: active) {
+  .haze { display: none; }
+  .back { background: Canvas; }
+  .scene:not(.is-dark) :is(.sketch, canvas) { forced-color-adjust: none; background: #dfe2e9; }
+  .says .title { color: CanvasText; }
+  .tracks svg:not(.out) { fill: CanvasText; }
+}
+/* on paper every chapter keeps to one sheet, so its drawing is smaller */
+@media print {
+  html { background: #fff; }
+  .back, .scene, .take { break-inside: avoid; }
+  .scene { overflow: clip; }
+  .starts::after, .take::after, .has-live :is(figcaption b, .tap), .has-go > .go { display: none; }
+  .back { padding-block: 52px 40px; }
+  .thing { width: 62%; margin: 0 calc(-1 * var(--edge)) 0 auto; }
+  .tracks { margin-top: 4px; }
+  .tracks li > * { min-height: 34px; padding: 3px 0; }
+  .scene, .is-over { padding-block: 52px 40px; }
+  .scene .tells h2 { margin-bottom: 20px; }
+  .scene .sheet { max-width: calc(46vh * var(--w) / var(--h)); }
+  .is-across .sheet { max-width: none; }
+  .has-live .live canvas { align-self: center; width: min(100%, 44vh * var(--ratio)); }
+  .dawns { --way: 110px; padding-bottom: 84px !important; }
+  .haze { display: none; }
+}

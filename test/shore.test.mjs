@@ -13,7 +13,7 @@ const angle = (a, b) => Math.acos(Math.min(1, dot(a, b) / long(a) / long(b))) / 
 const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} should be ${b}`);
 const called = name => FACES.find(g => g.name === name) || assert.fail(`${name} is missing`);
 
-/* name | right ascension | declination | million light years | how far off it may be, in parts of the distance. From
+/* name | right ascension | declination | million light-years | how far off it may be, in parts of the distance. From
    the articles on Wikipedia, so that a slip of the pen in shore.js shows; the distances of Maffei 1 and of M51 from
    the papers that are named there. Everybody measures a little differently */
 const PLACES = [
@@ -64,8 +64,8 @@ test('twelve of them stand in a ring round us', () => {
   close(COUNCIL.r / 3.2616, 3.75, .01, 'how large the ring is');
   for (const g of twelve) {
     const p = less(place(g), middle), far = g.name.startsWith('Maffei');
-    close(long(across(p)), far ? 19.7 : COUNCIL.r, 2.3, `million light years from ${g.name} to the axle of the ring`);
-    close(dot(p, axle), 0, 1.3, `million light years from ${g.name} to the plane of the ring`);
+    close(long(across(p)), far ? 19.7 : COUNCIL.r, 2.3, `million light-years from ${g.name} to the axle of the ring`);
+    close(dot(p, axle), 0, 1.3, `million light-years from ${g.name} to the plane of the ring`);
   }
   // we stand inside, and so does Andromeda. The two old round ones look at each other from both sides
   for (const p of [[0, 0, 0], equatorial(10.685, 41.269, 2.5)]) assert.ok(long(less(p, middle)) < COUNCIL.r / 2);
@@ -119,6 +119,16 @@ function counter() {
     quads: 0,
     dot: round,
     glow: round,
+    area(P, colour) {
+      sound(P);
+      tint(colour);
+      pen.quads += P.length * 1.5 - 1;
+    },
+    line(P, thick, colour) {
+      sound(P, thick);
+      tint(colour);
+      pen.quads += P.length - 2;
+    },
     ribbon(P, thick, colour) {
       P.forEach((p, i) => {
         sound(p, typeof thick === 'function' ? thick(i) : thick);
@@ -165,7 +175,7 @@ function draw(page, z, time, mouse = null) {
     taken.push(box);
     names.push({ key, ...n });
   });
-  assert.ok(back.quads > 500 && back.quads < 2700, `${back.quads} quads ${when}`);
+  assert.ok(back.quads > 500 && back.quads < 6000, `${back.quads} quads ${when}`);       // half of what pen.js takes at once
   assert.ok(names.length <= (page.short ? 8 : 16), `${names.length} names ${when}`);
   return { at, names };
 }

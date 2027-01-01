@@ -3,7 +3,7 @@
    Near us they lie on all sides, but for the gap where our own galaxy stands in the way. Farther out we know them
    only where the telescope on Apache Point has mapped the sky, and so the map has the shape of two fans.
 
-   Measured   The superclusters and the clusters of galaxies in them: up to 2 billion light years Chow-Martinez et al.
+   Measured   The superclusters and the clusters of galaxies in them: up to 2 billion light-years Chow-Martinez et al.
               2014 (MNRAS 445, 4073), farther out and for the Sloan Great Wall Sankhyayan et al. 2023 (ApJ 958, 62).
               The BOSS Great Wall: its eight dense places, all at its mean distance (Einasto et al. 2022, A&A 666,
               A52). The Huge Large Quasar Group: Clowes et al. 2013 (MNRAS 429, 2910). The quasars: SDSS DR16Q (Lyke
@@ -13,29 +13,30 @@
    Distances  as they are today. For a flat universe with H0 = 67.7 and 31 percent matter, as in deep.js
 
    All places are counted from us along the axes of the supergalactic plane, see deep.js */
-import { chance, clamp, mix, smooth, starPoints } from './draw.js';
+import { chance, clamp, mix, smooth } from './draw.js';
 import {
-  CREAM, drawWeb, flat, grow, join, knot, later, lens, less, long, names, plus, ringed, shades, sheet, spin, super3
+  CREAM, drawWeb, flat, grow, join, knot, later, lens, less, long, names, plus, ringed, sheet, spin, super3
 } from './deep.js';
+import { shades } from './star.js';
 
 // ---------- the lists
 /* What has a name: Han name | name | its line in the list below | rank | what it says. Small ranks choose their seat
    first. Add a name by adding a line */
 const NAMES = [
-  '沙普利超星系团|Shapley Supercluster|389|1|650 million light years. Nothing near us is heavier',
-  '武仙座超星系团|Hercules Superclusters|H|3|500 million light years, with a chain of galaxies between the two',
-  '时钟座超星系团|Horologium Supercluster|117|2|900 million light years. About 5,000 groups of galaxies',
-  '北冕座超星系团|Corona Borealis Supercluster|463|2|1 billion light years. Its middle is falling together',
-  '牧夫座超星系团|Boötes Supercluster|414|4|1 billion light years. 24 great clusters',
-  '大熊座超星系团|Ursa Major Supercluster|310|4|900 million light years. 21 great clusters',
-  '宝瓶座超星系团|Aquarius Supercluster|574|4|1.7 billion light years. No other has so many great clusters',
-  '斯隆长城|Sloan Great Wall|W|1|1.4 billion light years from end to end',
-  '|Einasto Supercluster|S1|3|3.4 billion light years. Named for one of the first who saw the web',
-  '萨拉斯瓦蒂超星系团|Saraswati Supercluster|S4|2|3.7 billion light years. Named after the Indian goddess of learning',
-  'BOSS长城|BOSS Great Wall|B|1|6 billion light years away, and more than a billion long',
-  '巨型超大类星体群|Huge Large Quasar Group|Q|2|73 quasars over 4 billion light years, if they belong together at all'
+  '沙普利超星系团|Shapley Supercluster|389|1|650 million light-years. Nothing near us is heavier',
+  '武仙座超星系团|Hercules Superclusters|H|3|500 million light-years, with a chain of galaxies between the two',
+  '时钟座超星系团|Horologium Supercluster|117|2|900 million light-years. About 5,000 groups of galaxies',
+  '北冕座超星系团|Corona Borealis Supercluster|463|2|1 billion light-years. Its middle is falling together',
+  '牧夫座超星系团|Boötes Supercluster|414|4|1 billion light-years. 24 great clusters',
+  '大熊座超星系团|Ursa Major Supercluster|310|4|900 million light-years. 21 great clusters',
+  '宝瓶座超星系团|Aquarius Supercluster|574|4|1.7 billion light-years. No other has so many great clusters',
+  '斯隆长城|Sloan Great Wall|W|1|1.4 billion light-years from end to end',
+  '|Einasto Supercluster|S1|3|3.4 billion light-years. Named for one of the first who saw the web',
+  '萨拉斯瓦蒂超星系团|Saraswati Supercluster|S4|2|3.7 billion light-years. Named after the Indian goddess of learning',
+  'BOSS长城|BOSS Great Wall|B|1|6 billion light-years away, and more than a billion long',
+  '巨型超大类星体群|Huge Large Quasar Group|Q|2|73 quasars over 4 billion light-years, if they belong together at all'
 ];
-/* Quasars with a name: name | right ascension | declination | billion light years | rank | what it says */
+/* Quasars with a name: name | right ascension | declination | billion light-years | rank | what it says */
 const LAMPS = [
   '3C 273|187.278|2.052|2.2|1|The first quasar that anybody understood, in 1963. A good amateur telescope shows it',
   'OJ 287|133.704|20.109|4.09|4|Two black holes circle each other in it, once in twelve years',
@@ -47,7 +48,7 @@ const LAMPS = [
   'J1504+6252|226.218|62.873|29.94|1|The farthest quasar known, found in November 2026'
 ];
 /* The superclusters, each with its number in the catalogue (S: in the second one), then its clusters of galaxies:
-   x,y,z in tens of millions of light years, the richest or heaviest first. Taken are those with six great clusters or
+   x,y,z in tens of millions of light-years, the richest or heaviest first. Taken are those with six great clusters or
    more, and of the second catalogue those with twenty or more, but of each only the fourteen heaviest. H: the two in
    Hercules, W: the Sloan Great Wall, B: the BOSS Great Wall, Q: the Huge Large Quasar Group */
 const CROWDS = `
@@ -308,7 +309,7 @@ const CROWDS = `
   -210,1159,-435 9,1221,-474 34,1224,-480 -33,1240,-588 -124,1222,-563 -46,1218,-550 -191,1165,-512 -17,1238,-488
   -78,1215,-563 -73,1227,-569 -49,1269,-537 -54,1180,-505 -120,1175,-560 -22,1175,-573`;
 /* Every quasar whose light went through fibre number 500 of the telescope: 1,038 of the 750,000 that it has measured,
-   and so a fair sample. x,y,z in hundreds of millions of light years, the nearest first */
+   and so a fair sample. x,y,z in hundreds of millions of light-years, the nearest first */
 const QUASARS = `
   7,21,16 4,-19,20 22,20,-10 10,25,18 4,31,15 21,32,2 12,-32,17 25,32,10 10,43,2 23,-41,3 -12,44,-13 11,45,12
   16,-41,24 25,-28,-33 -18,28,39 6,48,17 42,33,-13 6,36,42 39,40,-17 7,-53,28 33,-49,-19 13,-44,43 -11,45,43 16,34,52
@@ -430,7 +431,7 @@ const OWN = 14, MOST = 60, EDGE = 4650;
 
 function layer({ colours, equatorial, galactic }) {
   const [X, Y, UP] = super3(galactic), place = ([x, y, z]) => plus(plus(grow(X, x), Y, y), UP, z);
-  const INK = shades(colours.ink), COLD = shades('#b4ceff');
+  const INK = shades(colours.ink), COLD = shades(colours.blue);
   const page = sheet(), called = names({ most: 6, few: 3, crowd: 60, alone: [0, 0] });
 
   const clouds = Object.entries(crowds).map(([key, list]) => {
@@ -473,7 +474,7 @@ function layer({ colours, equatorial, galactic }) {
   }
 
   /* A supercluster: a dot for every cluster in it, and light round the richest of them. k: how many px are ten
-     million light years */
+     million light-years */
   function cloud(g, { L, r, k, fine, deep }) {
     const [x, y, z] = L.to(g.at), s = g.wide * k, seen = smooth(.02, .1, g.far * k / r), { P, Q } = g.dots;
     if (!seen || page.out(x, y, s + 30)) return;
@@ -499,8 +500,7 @@ function layer({ colours, equatorial, galactic }) {
       const [x, y] = L.to(at), rings = far * 100 * k / r, R = 9 * fine * page.f;
       const seen = smooth(.12, .3, rings) * smooth(2.6, 1.7, rings) * page.calm(x, y);
       if (seen < .01 || page.out(x, y, 20)) continue;
-      page.back.glow(x, y, R * 2.4, COLD(.6 * seen));
-      page.back.area(starPoints(x, y, R, R * .67, .1), INK(seen));
+      page.back.light(x, y, R * 3.4, COLD(seen));
       if (rings > .25 && rings < 1.6) say(name, { name, more, x, y, round: 5, rank: rank + 1 + late });
     }
     for (const { han, name, key, rank, more } of named) {

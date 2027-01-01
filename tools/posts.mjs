@@ -10,20 +10,21 @@
      date: 2026-12-27
      kind: Essay            what it is, in a word or two          (may be left out)
      summary: One line.     otherwise the first sentences are used (may be left out)
-     cover: gaitian         a live drawing from site/js/plates, or a picture (may be left out)
+     cover: record          a live drawing from site/js/plates, or a picture (may be left out)
+     sky: aurora            which of the skies in content/skies.mjs its cover has (may be left out)
      draft: true            not on the site, only in the preview   (may be left out)
      lang: zh               when it is not in English              (may be left out)
      ---
 
-   What lies in private/drafts is a draft in any case, and the only kind that nobody else can read: this repo is
-   public. */
+   What lies in drafts/ is a draft in any case, and it stays on this computer. */
 import fs from 'node:fs';
 import path from 'node:path';
+import SKIES from '../content/skies.mjs';
 import { readText } from './content.mjs';
 import { markdown } from './markdown.mjs';
 import { pictureSize } from './pictures.mjs';
 
-const KEYS = new Set(['title', 'date', 'kind', 'summary', 'cover', 'draft', 'lang', 'updated']),
+const KEYS = new Set(['title', 'date', 'kind', 'summary', 'cover', 'sky', 'draft', 'lang', 'updated']),
   PICTURE = /\.(jpe?g|png|webp|avif|gif|svg)$/i;
 const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
 // Windows does not mind capital letters in the name of a file, GitHub does
@@ -76,7 +77,7 @@ export function readPosts(folders, { preview, macros, today, covers }) {
     if (posts.some(p => p.slug === slug)) bad(`there are two posts called ${slug}`);
 
     const marked = 'draft' in about && !/^(false|no)$/i.test(about.draft),
-      draft = marked || folder.startsWith('private'),
+      draft = marked || folder === 'drafts',
       early = about.date > today;
     if (early && !draft) say(`it waits for ${about.date}`);
     if (early && marked) say(`it says "draft", so it will not come out on ${about.date} by itself`);
@@ -105,6 +106,7 @@ export function readPosts(folders, { preview, macros, today, covers }) {
     };
     const { html, headings, lead } = markdown(body, { image, link, macros, warn: say });
 
+    if (about.sky && !SKIES[about.sky]) say(`there is no sky "${about.sky}"; there are ${Object.keys(SKIES).join(', ')}`);
     let cover = about.cover || '';
     if (PICTURE.test(cover)) cover = image(cover);
     else if (cover && !covers.includes(cover)) {
@@ -122,6 +124,7 @@ export function readPosts(folders, { preview, macros, today, covers }) {
       lang: about.lang || '',
       summary: about.summary || brief(lead),
       cover,
+      sky: SKIES[about.sky] ? about.sky : '',
       draft: draft || early,
       waits: early && !draft,                                     // comes out by itself on its day
       html,

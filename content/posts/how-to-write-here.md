@@ -6,17 +6,17 @@ summary: Everything a post can do, once. Only the preview shows it.
 draft: true
 ---
 
-A post is one Markdown file. The name of the file becomes its address. It begins in `private/drafts`, which only this computer has. Move it to `content/posts`, push, and it is online a minute later. A post with a date in the future waits for that day by itself, but whoever looks into the repo on GitHub can read it before. The same goes for a post that says `draft: true`, like this one: it is kept off the site, not out of the repo.
+A post is one Markdown file. The name of the file becomes its address. It begins in `drafts`, a folder that only this computer has. Move it to `content/posts`, push, and it is online a minute later. A post with a date in the future waits for that day by itself, but whoever looks into the repo on GitHub can read it before. The same goes for a post that says `draft: true`, like this one: it is kept off the site, not out of the repo.
 
 ## Words
 
-Words can be **strong**, *leaning*, ==marked==, ~~taken back~~ or `code`. A [link](https://github.com/Zytea) looks like this, a bare address becomes one too: https://diverse.jp/. A note goes to the bottom of the page.[^1] 中文和**强调。**也没有问题。 A whole post in Chinese wants `lang: zh` in its first lines.
+Words can be **strong**, *leaning*, ==marked==, ~~taken back~~ or `code`. A [link](https://github.com/Zytea) looks like this, a bare address becomes one too: https://diverse.jp/. A note stands in the margin, and at the end of the page where there is no room for a margin.[^1] 中文里，**强调**和*着重*都没有问题。 A whole post in Chinese wants `lang: zh` in its first lines.
 
-[^1]: Like this one. The arrow leads back.
+[^1]: Like this one. At the end of the page an arrow leads back.
 
 > A quotation is set large, so keep it short.
 
-Three dashes make a star:
+Three dashes make a light on a line:
 
 ---
 
@@ -77,13 +77,17 @@ A photo straight from a phone says where it was taken, and what has been pushed 
 
 Every drawing on this site can be used in a post as well. One in the middle of the text is written like a picture:
 
-![](plate:kepler "Five solids between six planets. Turn them.")
+![](plate:paths "Light looks for the quickest way to every star. Start it from another one.")
 
 The word after `plate:` is the name of a file in `site/js/plates`. `kit.js` in the same folder explains how to make a new one.
 
 ## Covers
 
-`cover: gaitian` in the first lines puts a live drawing beside the text, and it also shows up in the list of posts. `cover: photo.jpg` takes a picture from the folder of the post. Without a cover the text stands alone.
+The cover of a text makes itself. It shows Jupiter and its four large moons as they stand at nine in the evening of the day in `date`, and the same lights mark the text in the list. The sky behind them comes from `content/skies.mjs`, and the whole page wears its colours.
+
+There are eight skies, and the texts take them in turn. `sky: aurora` in the first lines asks for a certain one: `first-light`, `night`, `gold`, `aurora`, `noon`, `dusk`, `storm` or `violet`.
+
+`cover: moons` puts a live drawing beside the beginning of the text as well, and `cover: photo.jpg` a picture from the folder of the post.
 
 ## The first post
 

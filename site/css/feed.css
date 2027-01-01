@@ -1,0 +1,41 @@
+/* The feed, for somebody who opens it without a reader. The feed is itself the page then: its lines are elements like any
+   others. tools/site.mjs puts the typefaces in front of this and stores it as /feed.css. It is the winter night of the page
+   Writing, and below it every text has the sky of its cover, with a small Jupiter in it. */
+feed {
+  --edge: clamp(24px, 3.5vw, 120px); display: block; box-sizing: border-box; min-height: 100vh; color: #fff;
+  background: radial-gradient(ellipse 70% 46vh at 76% 74vh, #8296ad, #8296ad00), linear-gradient(#131822, #232d3c 46vh, #465469 90vh, #28323f);
+  font: 500 20px/1.45 'Mona Sans', 'Noto Sans SC', sans-serif; font-synthesis: none; -webkit-text-size-adjust: 100%;
+}
+feed > :not(header, entry), entry > :not(div) { display: none; }
+svg { display: block; height: auto; overflow: visible; fill: currentColor; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+header { box-sizing: border-box; min-height: 92vh; display: flex; flex-direction: column; padding: 15px var(--edge) 150px; }
+.mark { align-self: flex-start; }
+.mark svg { width: 84px; }
+h1 { margin: auto 0 5vh; }
+h1 svg { width: min(100%, 72vw); fill: #ffe3ae; filter: drop-shadow(0 0 8px #e6edf680) drop-shadow(0 0 34px #9db4d280); }
+.says { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 26px 60px; font-size: clamp(22px, 2.1vw, 40px); line-height: 1.3; font-weight: 600; letter-spacing: -.014em; }
+.says p { margin: 0; max-width: 21em; }
+code { display: block; font: inherit; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; padding: .72em 1.7em; background: #ffe3ae; color: #131822; clip-path: polygon(1.1em 0, 100% 0, calc(100% - 1.1em) 100%, 0 100%); }
+
+/* every sky fades in over the one above it */
+entry { display: block; position: relative; margin-top: -110px; -webkit-mask-image: linear-gradient(transparent, #000 110px); mask-image: linear-gradient(transparent, #000 110px); }
+entry div { --size: clamp(240px, 34vw, 820px); position: relative; overflow: hidden; padding: clamp(120px, 21vh, 260px) var(--edge) clamp(130px, 22vh, 270px); background: var(--sky); color: var(--words); }
+/* the belts are parts of large circles, so it looks round */
+entry div::before { content: ""; position: absolute; right: 6vw; top: 50%; width: var(--size); height: var(--size); translate: 0 -50%; rotate: -8deg; border-radius: 50%; background: radial-gradient(circle at 74% 78%, #fff9, #fff0 36%), radial-gradient(circle at 62% 66%, transparent 48%, var(--j6) 98%), radial-gradient(circle calc(2.2 * var(--size)) at 50% calc(-1.2 * var(--size)), var(--j5) 58%, var(--j3) 59% 62%, var(--j5) 63% 64.4%, var(--j1) 65% 68.4%, var(--j3) 69% 70.4%, var(--j1) 71% 74%, var(--j6) 75% 77.6%, var(--j2) 78.4% 80.8%, var(--j1) 81.6% 85.2%, var(--j4) 86% 87.2%, var(--j2) 88% 90.8%, var(--j5) 91.6% 93.4%, var(--j3) 94.2%); --mask: linear-gradient(116deg, transparent 14%, #000 60%); -webkit-mask-image: var(--mask); mask-image: var(--mask); }
+entry:nth-of-type(even) div::before { --size: 25vw; right: 15vw; top: 58%; }
+h2 { position: relative; margin: 0; max-width: 12em; font-size: clamp(38px, 5.6vw, 128px); line-height: .98; font-weight: 700; letter-spacing: -.042em; text-wrap: balance; }
+h2:lang(zh) { line-height: 1.14; letter-spacing: -.02em; }
+h2 a::after { content: ""; position: absolute; inset: -30vh -100vw; }
+h2:hover { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .1em; }
+entry p { position: relative; margin: 18px 0 0; font-weight: 600; }
+@media (max-width: 800px) {
+  header { padding-bottom: 140px; }
+  h1 svg { width: 100%; }
+  code { padding: .8em 1.5em; font-size: 18px; }
+  /* there Jupiter rises below the words */
+  entry div { padding-bottom: calc(48vw + 60px); }
+  entry div::before, entry:nth-of-type(even) div::before { --size: 88vw; right: -16vw; top: auto; bottom: -34vw; translate: 0; --mask: linear-gradient(196deg, transparent 4%, #000 30%); }
+}

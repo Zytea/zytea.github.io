@@ -1,22 +1,23 @@
-/* The central limit theorem, falling like starlight. The cloud at the top is the chance of one throw: a crooked shape
-   that a hand can bend. Every star is thrown eight times with exactly these chances and falls to the average of its
-   throws; on its way down it is, at every ridge, the average of the throws it has had so far. The ridges are the
-   exact chances of the average of two, three, four … throws, each folded from the one behind it. The brass bell in
-   front is computed from nothing but the mean and the variance of the cloud, and the heap of stars fills it whatever
-   the cloud looks like.
+/* The central limit theorem, falling like starlight, as a stage of paper in front of one blue disc. The cloud at the
+   top is the chance of one throw: a crooked shape that a hand can bend. Every star is thrown eight times with exactly
+   these chances and falls to the average of its throws; on its way down it is, at every hill, the average of the
+   throws it has had so far. The hills are the exact chances of the average of two, three, four … throws, each folded
+   from the one behind it. The bell in front is computed from nothing but the mean and the variance of the cloud, and
+   the heap of stars fills it whatever the cloud looks like: both the cloud and the heap are black, so that one shape
+   can be seen to turn into the other.
 
-     brass marks on the ground   steps of one standard deviation, to both sides of the mean
-     the number under them       how many of a hundred stars in the heap really lie less than one step from the mean;
-                                 for a perfect bell it is 68
-     red star                    one star whose throws can be seen: red marks under the cloud for the throws, red dots
-                                 where their average crosses a ridge
+     fields on the ground      steps of one standard deviation, to both sides of the mean
+     the number under them     how many of a hundred stars in the heap really lie less than one step from the mean;
+                               for a perfect bell it is 68
+     red                       one star whose throws can be seen: marks under the cloud for the throws, dots where
+                               their average crosses a hill
 
    To change it: cloud() is the shape at the start, THROWS how many throws a star has, MANY how many stars the heap
    holds, FULL how full it is when the visitor arrives, RATE how many land in a second, FALL how many seconds a star
-   falls, LIFT how high the ridges stand over the ground (the first is the cloud, the last the ground), RIDGE how high
+   falls, LIFT how high the hills stand over the ground (the first is the cloud, the last the ground), RIDGE how high
    they are. */
-import { INK, SOFT, BRASS, RED, PAPER, TAU, clamp, mix } from './kit.js';
-import { fourStar } from '../draw.js';
+import { INK, SOFT, LIGHT, HERS, AIR, RED, TAU, bow, FACE, clamp, mix } from './kit.js';
+import { glint } from '../draw.js';
 
 const THROWS = 8,
   CELLS = 72,
@@ -29,14 +30,10 @@ const THROWS = 8,
   BINS = 160,
   NEXT = 11,
   LIFT = [0, 470, 396, 350, 308, 268, 230, 194, 0],
-  RIDGE = 58,
+  RIDGE = 50,
   BELL = 168,
   WORLD = 1120,
   RARE = [.7, .955];
-const METAL = [
-  [0, '#c49e5e'], [.18, '#ecd9b0'], [.34, '#fffcf3'], [.47, '#dcc18c'], [.62, '#b48d50'], [.78, '#efdfba'],
-  [1, '#c49e5e']
-];
 const chance = seed => () => {
   seed = seed + 0x6D2B79F5 | 0;
   let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -101,7 +98,7 @@ function work(s) {
 
 export default {
   ratio: 1.22,
-  label: 'A crooked cloud of stars over a range of mountains. Stars fall from it, each to the average of eight '
+  label: 'A crooked cloud of stars over a range of hills. Stars fall from it, each to the average of eight '
     + 'throws, and heap up in front in the shape of a bell, whatever the cloud looks like.',
   hint: 'Bend the cloud, and the bell follows',
   start() {
@@ -130,7 +127,8 @@ export default {
       Y = o.h / 2 + 262 * u + G,
       ARC = 796 / (WORLD + LIFT[1]),
       many = Math.round(clamp(MANY * u, 420, 1230)),
-      size = o.small ? 12 : 13,
+      size = o.small ? 13 : 14,
+      fat = o.small ? .72 : 1,
       band = Math.max(40, 27 / u);
     const at = (x, lift) => {
         const a = (x - .5) * ARC, r = G + lift * u;
@@ -166,17 +164,7 @@ export default {
 
     const high = scale(),
       wide = s.wide / Math.sqrt(THROWS),
-      bell = x => BELL * Math.exp(-(((x - s.mean) / wide) ** 2) / 2),
-      sky = (low, top, list) => {
-        const g = c.createRadialGradient(X, Y, G + low * u, X, Y, G + top * u);
-        for (const [t, v] of list) g.addColorStop(t, v);
-        return g;
-      };
-    const fade = v => {
-      const g = c.createLinearGradient(X - 420 * u, 0, X + 420 * u, 0);
-      for (const [t, a] of [[0, 0], [.14, v], [.86, v], [1, 0]]) g.addColorStop(t, `rgba(20,26,51,${a})`);
-      return g;
-    };
+      bell = x => BELL * Math.exp(-(((x - s.mean) / wide) ** 2) / 2);
     const run = (f, from = -.03, to = 1.03, n = 130) => Array.from(
         { length: n + 1 },
         (_, i) => { const x = mix(from, to, i / n); return at(x, f(x)); }
@@ -184,8 +172,11 @@ export default {
       trace = P => {
         const path = new Path2D(), n = P.length - 1;
         path.moveTo(...P[0]);
-        for (let i = 1; i < n; i++)
-          path.quadraticCurveTo(...P[i], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2);
+        for (let i = 1, [a, b] = P[0]; i < n; i++) {
+          const [x, y] = P[i], [u, v] = [(x + P[i + 1][0]) / 2, (y + P[i + 1][1]) / 2];
+          path.lineTo(a / 4 + x / 2 + u / 4, b / 4 + y / 2 + v / 4);
+          path.lineTo(a = u, b = v);
+        }
         path.lineTo(...P[n]);
         return path;
       };
@@ -205,27 +196,29 @@ export default {
           kind = (v > RARE[0]) + (v > RARE[1]),
           r = [.55, .95][kind] * small;
         if (!kind) list[0].rect(x - r, y - r, r * 2, r * 2);
-        else if (kind < 2) { list[1].moveTo(x + r, y); list[1].arc(x, y, r, 0, TAU); } else {
+        else if (kind < 2) { list[1].moveTo(x + r, y); bow(list[1], x, y, r, 0, TAU); } else {
           const h = (3 + 60 * (v - RARE[1])) * small;
-          fourStar(list[2], x, y, h, h * .36);
+          glint(list[2], x, y, h * 1.12);
         }
       }
       return list;
     };
 
-    // the ground, and the ridges with their shade on the side away from the light, stay as long as nothing changes
+    // the ground, and the hills with their shade on the side away from the light, stay as long as nothing changes
     const place = [o.w, o.h].join(), shape = [place, s.shape].join(), rows = o.small ? [2, 4, 6] : [2, 3, 4, 5, 6, 7];
     if (s.size !== place) {
       s.size = place;
-      s.ground = trace(run(() => 0, -.2, 1.2));
-      s.world = trace([...run(() => 0, -.2, 1.2), ...run(() => -140, 1.2, -.2, 40)]);
-      s.deep = Array.from(
-        { length: 11 },
-        (_, i) => {
-          const w = .66 * (1 - i / 14);
-          return trace(run(() => -band - i ** 1.3 * 2.6, .5 - w, .5 + w, 40));
-        }
-      );
+      // the world: a slice of a planet, flat below, and ruled the darker the deeper
+      const low = o.h - 3, half = Math.acos(clamp((Y - low) / G, -1, 1)) / ARC;
+      s.world = trace(run(() => 0, .5 - half, .5 + half));
+      s.world.closePath();
+      s.deep = Array.from({ length: 12 }, (_, i) => {
+        const r = G - (17 + i * 4.6) * (o.small ? .62 : 1),
+          a = Math.acos(clamp((Y - low) / r, -1, 1)),
+          path = new Path2D();
+        path.arc(X, Y, r, -TAU / 4 - a, -TAU / 4 + a);
+        return path;
+      });
     }
     if (s.drawn !== shape) {
       s.drawn = shape;
@@ -236,75 +229,52 @@ export default {
           N = 150,
           rise = Array.from({ length: N + 1 }, (_, i) => read(row, i / N) * tall),
           hatch = new Path2D(),
-          P = rise.map((l, i) => at(i / N, base + l));
+          P = rise.map((l, i) => at(i / N, base + l + .5));
         for (let i = 1; i < N; i++) {
           const l = rise[i], long = l * clamp(.34 + (rise[i - 1] - rise[i + 1]) * .075, .1, 1);
           if (l > 1.5) { hatch.moveTo(...P[i]); hatch.lineTo(...at(i / N + .024 * long / RIDGE, base + l - long)); }
         }
         P.unshift(at(-.03, base));
         P.push(at(1.03, base));
-        return { m, hatch, line: trace(P), body: trace([...P, ...run(() => base - 34, .93, .07, 12)]) };
+        return { m, hatch, line: trace(P), foot: run(() => base), body: trace([...P, ...run(() => base, 1, 0, 40)]) };
       });
     }
-    fill(s.world, sky(-120, 0, [[0, 'rgba(43,79,198,0)'], [1, 'rgba(43,79,198,.16)']]));
-    s.deep.forEach((path, i) => ink(path, .7, `rgba(20,26,51,${.42 - i * .036})`));
-    c.save();
-    c.globalCompositeOperation = 'destination-out';
-    c.translate(...at(.5, -10));
-    c.scale(1, .27);
-    const veil = c.createRadialGradient(0, 0, 170 * u, 0, 0, 390 * u);
-    veil.addColorStop(0, 'rgba(0,0,0,0)');
-    veil.addColorStop(1, '#000');
-    c.fillStyle = veil;
-    c.fillRect(-X, -200 * u, o.w, 700 * u);
-    c.restore();  // the world fades away to all sides
+    // the blue disc behind everything
+    const D = o.h / 2 - (o.small ? 3 : 5);
+    k.disc(X, o.h / 2, D, HERS, 2.4 * fat);
     // the cloud
     const top = x => LIFT[1] + (x < 0 || x > 1 ? 0 : read(s.f, x) * high),
       some = Math.round(clamp(820 * u, 300, 1000)),
       P = run(top),
       crown = trace(P),
       hang = i => {
-        const x = land(s, (i * .7548777 + o.time * .003) % 1);
-        return at(x, LIFT[1] + (.5 + i * .5698403) % 1 * (top(x) - LIFT[1]));
+        const x = land(s, (s.u[i * NEXT + 7] + o.time * .003) % 1);
+        return at(x, LIFT[1] + s.u[i * NEXT + 8] * (top(x) - LIFT[1]));
       };
-    fill(
-      trace([...P, ...run(() => LIFT[1], 1.03, -.03, 40)]),
-      sky(LIFT[1], LIFT[1] + 130, [[0, 'rgba(43,79,198,.03)'], [1, 'rgba(43,79,198,.2)']])
-    );
-    for (const path of dust(some, hang, i => i)) fill(path, INK);
-    k.line(run(() => LIFT[1]), .7, fade(.45));
-    ink(crown, 1.1, fade(.7));
+    const stem = trace([...P, ...run(() => LIFT[1], 1.03, -.03, 40)]);
+    ink(stem, 4.5 * fat, LIGHT);
+    fill(stem, INK);
+    for (const path of dust(some, hang, i => i)) fill(path, LIGHT);
+    ink(crown, 2 * fat, INK);
+    ink(trace(run(() => LIFT[1])), 2.4 * fat, INK);
     if (o.pointer && up(o.pointer) > LIFT[1] - 20) {
       const x = back(o.pointer);
       if (x > 0 && x < 1) {
-        k.dot(...at(x, top(x)), 4.4, PAPER);
-        k.ring(...at(x, top(x)), 4.4, { width: 1.4, colour: BRASS });
+        k.disc(...at(x, top(x)), 6, LIGHT, 2.4);
+        k.dot(...at(x, top(x)), 1.6);
       }
     }
 
-    // the ridges, the farthest first: each hides what is behind it and fades into mist
-    for (const { m, line, body, hatch } of s.ridges) {
-      const n = (m - 2) / 5, low = LIFT[m] - 34, peak = LIFT[m] + RIDGE * 1.25;
-      fill(
-        body,
-        sky(low, peak, [
-          [0, 'rgba(240,244,250,0)'],
-          [.3, 'rgba(240,244,250,.85)'],
-          [1, `rgba(${[228, 235, 247].map((v, i) => Math.round(mix(v, [203, 214, 238][i], n)))},.96)`]
-        ])
-      );
-      ink(
-        hatch,
-        .6,
-        sky(LIFT[m], peak, [
-          [0, 'rgba(20,26,51,0)'],
-          [.25, `rgba(20,26,51,${.12 + .1 * n})`],
-          [1, `rgba(20,26,51,${.4 + .2 * n})`]
-        ])
-      );
-      ink(line, .8 + .3 * n, fade(.5 + .3 * n));
+    // the hills, the farthest first: white paper on a wire, and each hides what is behind it
+    for (const { line, foot, body, hatch } of s.ridges) {
+      fill(body, LIGHT);
+      ink(hatch, .9 * fat, INK);
+      k.line(foot, 1.2 * fat);
+      ink(line, 1.8 * fat, INK);
+      for (const q of [foot[0], foot.at(-1)]) k.dot(...q, 2.4 * fat);
     }
-    ink(s.ground, 1.2, fade(.75));
+    // the world in front
+    fill(s.world, LIGHT);
 
     // the heap: how many have landed where, smoothed a little; every star has its own place between the ground and
     // the top of the heap, and sinks to it when it has landed
@@ -336,61 +306,50 @@ export default {
           for (let j = Math.max(0, i - reach); j <= Math.min(BINS - 1, i + reach); j++)
             s.heap[j] += count[i] * near[Math.abs(i - j)];
       const P = run(tip, 0, 1);
-      s.brow = trace(P);
       s.body = trace([...P, ...run(() => 0, 1, 0, 30)]);
       s.asleep = dust(calm - from, i => rest(from + i), i => (from + i) % STARS);
     }
-    fill(s.body, sky(0, BELL, [[0, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,.8)']]));
-    for (const path of [...s.asleep, ...dust(landed - calm, i => rest(calm + i), i => (calm + i) % STARS)])
-      fill(path, INK);
-    ink(s.brow, .8, 'rgba(20,26,51,.45)');
-    for (let i = landed - 1; i > landed - RATE * 2; i--)
-      k.glow(...rest(i), 5 + 9 * u, '255,206,120', .7 * Math.max(0, 1 - age(i) / 2));
-
-    // the bell, from the mean and the variance alone: a brass rule on edge, with the steps marked on the ground
-    const metal = c.createLinearGradient(...at(s.mean - 2.6 * wide, 0), ...at(s.mean + 2.6 * wide, 0));
-    for (const [t, v] of METAL) metal.addColorStop(t, v);
+    // the bell stands empty and white, and the heap grows in it, black and full of stars
     const ends = [Math.max(-.02, s.mean - 3.7 * wide), Math.min(1.02, s.mean + 3.7 * wide)],
-      rule = trace(run(bell, ...ends, 110));
-    k.line([at(s.mean, LIFT[1] - 8), at(s.mean, BELL + 4)], .8, BRASS, [2, 5]);
-    ink(rule, 4.2 * u + 1.2, '#8a6a30');
-    ink(rule, 4.2 * u - .4, metal);
-    for (const x of ends) {
-      k.dot(...at(x, bell(x)), 3.4 * u + 1.6, '#8a6a30');
-      k.dot(...at(x, bell(x)), 3.4 * u + .7, '#ecd9b0');
-      k.dot(...at(x, bell(x)), 1.2, '#8a6a30');
+      P1 = run(bell, ...ends, 110),
+      rule = trace(P1);
+    fill(trace([...P1, ...run(() => 0, ends[1], ends[0], 30)]), LIGHT);
+    fill(s.body, INK);
+    for (const path of [...s.asleep, ...dust(landed - calm, i => rest(calm + i), i => (calm + i) % STARS)])
+      fill(path, LIGHT);
+    const fresh = new Path2D();
+    for (let i = landed - 1; i > landed - RATE * 1.5; i--) {
+      const l = (5 + 5 * u) * Math.max(0, 1 - age(i) / 1.5);
+      if (l > 1) glint(fresh, ...rest(i), l * 1.12);
     }
-    k.star(...at(s.mean, LIFT[1]), 8 * u + 2, BRASS);
+    fill(fresh, LIGHT);
+
+    // the bell, from the mean and the variance alone: a rule of white metal. The ground under it has a field for every
+    // step, white, black and white to both sides of the mean
+    k.line([at(s.mean, LIFT[1] - 8), at(s.mean, BELL + 8)], 1.6 * fat, INK, [2, 5.5]);
+    ink(rule, 5.6 * fat, INK);
+    ink(rule, 2.2 * fat, LIGHT);
+    const tall = 9 * fat / u,
+      along = (y, a, b) => run(() => y, s.mean + a * wide, s.mean + b * wide, 12),
+      field = (a, b) => trace([...along(0, a, b), ...along(-tall, b, a)]);
+    s.deep.forEach((path, i) => ink(path, (.7 + i * .13) * fat, INK));
+    fill(field(-3, 3), LIGHT);
+    for (const v of [-1, 1]) fill(field(v, 2 * v), INK);
+    ink(trace(run(() => -tall, s.mean - 3 * wide, s.mean + 3 * wide, 40)), 1.3 * fat, INK);
+    ink(s.world, 2.4 * fat, INK);
     const share = Math.round(s.within / (landed - from) * 100) + '%',
       span = 2 * wide * G * ARC,
-      big = clamp(span / 3.4, size, 27),
-      room = span > big * 3.2;
-    for (let i = -3; i <= 3; i++)
-      k.line(
-        [
-          at(s.mean + i * wide, 0),
-          at(s.mean + i * wide, Math.abs(i) === 1 && room ? -band : i ? -band * .3 : -band * .16)
-        ],
-        1.1,
-        BRASS
-      );
-    if (room)
-      for (const v of [-1, 1])
-        k.line(
-          run(() => -band * .56, s.mean + v * wide, s.mean + v * Math.min(big * 1.6 / (G * ARC), wide * .9), 10),
-          .9,
-          BRASS
-        );
-    k.text(share, ...at(s.mean, -band * (room ? .56 : .7)), {
-      size: big,
-      weight: 300,
-      align: 'center',
-      colour: '#86642a',
-      halo: false
-    });
+      big = clamp(span / 3.2, size + 2, 27);
+    for (const i of [-3, -1, 0, 1, 3])
+      k.line([at(s.mean + i * wide, 0), at(s.mean + i * wide, i ? -tall : -tall * .6)], 1.6 * fat);
+    k.star(...at(s.mean, LIFT[1]), 11 * u + 3, LIGHT);
+    c.lineWidth = 1.3 * fat;
+    c.strokeStyle = INK;
+    c.stroke();
+    k.text(share, ...at(s.mean, -tall * 1.25 - big * .62 / u), { size: big, face: FACE, align: 'center', halo: LIGHT });
 
     // stars on their way
-    const heads = new Path2D(), tails = Array.from({ length: 8 }, () => new Path2D()), halo = new Path2D();
+    const heads = new Path2D(), tails = Array.from({ length: 4 }, () => new Path2D());
     let red;
     for (let i = landed; i < landed + RATE * FALL; i++) {
       const id = (i % STARS) * NEXT, q = 1 - ((i + 1 - first) / RATE - o.time) / FALL;
@@ -417,41 +376,51 @@ export default {
       const here = way(q);
       if (i % 45 === 20) {
         const l = fall(q);
+        const P = trace(Array.from({ length: 90 }, (_, j) => way(q * j / 89)));
         red = here;
-        ink(trace(Array.from({ length: 90 }, (_, j) => way(q * j / 89))), 1.1, 'rgba(200,36,43,.75)');
+        ink(P, 5 * fat, LIGHT);
+        ink(P, 2.2 * fat, RED);
         for (let m = 1; m <= THROWS; m++) {
           const x = land(s, s.u[id + m - 1]);
           if (m === 1 || l < (m < THROWS ? LIFT[m] : end + 6)) {
-            k.line([at(x, LIFT[1] - 3), at(x, LIFT[1] - 12)], 1.3, RED);
-            if (m === 1 || rows.includes(m)) k.dot(...at(had[m], LIFT[m]), 1.9, RED);
+            for (const [b, colour] of [[5.4, LIGHT], [2.6, RED]])
+              k.line([at(x, LIFT[1] - 7), at(x, LIFT[1] - 18)], b * fat, colour);
+            if (m === 1 || rows.includes(m)) k.disc(...at(had[m], LIFT[m]), 3.4 * fat + .6, RED, 1.6, LIGHT);
           }
         }
       } else {
-        fourStar(heads, ...here, 3 + 3 * u, 1.1 + 1.1 * u);
-        halo.moveTo(...here);
-        halo.lineTo(here[0] + .01, here[1]);
+        glint(heads, ...here, 4 + 5 * u);
         let a = here;
         tails.forEach((tail, j) => {
-          const b = way(q - .008 * (j + 1));
           tail.moveTo(...a);
-          tail.lineTo(...b);
-          a = b;
+          for (const n of [1, 2, 3]) tail.lineTo(...a = way(q - .016 * (j + n / 3)));
         });
       }
     }
-    for (const [r, a] of [[14, .08], [9, .12], [5, .16]]) ink(halo, r * u + 4, `rgba(255,190,96,${a})`);
-    tails.forEach((tail, j) => ink(tail, 1.5 - j * .15, `rgba(160,116,44,${.9 - j * .11})`));
+    tails.forEach((tail, j) => ink(tail, (1.7 - j * .36) * fat, INK));
+    ink(heads, 2.4 * fat, LIGHT);
     fill(heads, INK);
-    if (red) { k.glow(...red, 26 * u + 6, '255,196,110', .8); k.star(...red, 6 + 5 * u, RED); }
+    if (red) {
+      k.star(...red, 9 + 6 * u, RED);
+      c.lineWidth = 1.8;
+      c.strokeStyle = LIGHT;
+      c.stroke();
+    }
 
-    const say = (word, x, lift, align) => k.text(word, ...at(x, lift), {
-      size,
-      colour: SOFT,
-      align,
-      turn: (x - .5) * ARC
-    });
+    const say = (word, x, lift, align) => { // on the blue, the space round a word is blue
+      const write = halo => k.text(word, ...at(x, lift), { size, colour: SOFT, align, halo, turn: (x - .5) * ARC });
+      write(AIR);
+      c.save();
+      c.beginPath();
+      c.arc(X, o.h / 2, D - 1, 0, TAU);
+      c.clip();
+      write(HERS);
+      c.restore();
+    };
     for (const m of rows) say(String(m), 1.045, LIFT[m], 'center');
-    say('1 throw', 1.02, LIFT[1] - 14 / u, 'right');
-    say(THROWS + ' throws', 1.13, 12 / u, 'right');
+    // on a phone neither has room beside the round: the one goes above its hill, the other farther out
+    if (o.small) k.text('1 throw', o.w - 3, at(.94, LIFT[1] + 125)[1], { size, colour: SOFT, align: 'right', halo: false });
+    else say('1 throw', 1.02, LIFT[1] - 18 - 9 / u, 'right');
+    say(THROWS + ' throws', o.small ? 1.24 : 1.13, 12 / u, 'right');
   }
 };

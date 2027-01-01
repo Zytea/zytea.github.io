@@ -3,8 +3,8 @@ dist/
 .preview/
 .cache/
 
-# only on this computer: drafts and pictures that must not be public (yet)
-private/
+# texts that are not ready yet
+drafts/
 
 # the design drafts
 design-system/

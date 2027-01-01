@@ -15,7 +15,7 @@ import { maths } from './maths.mjs';
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plainText = html => html.replace(/<math[^]*?<\/math>/g, inOneLine)
-  .replace(/<sup class="fn">[^]*?<\/sup>/g, '')
+  .replace(/\u2060?<sup class="fn">[^]*?<\/sup>/g, '')
   .replace(/<[^>]*>/g, '')
   .replace(/&lt;/g, '<')
   .replace(/&gt;/g, '>')
@@ -517,7 +517,8 @@ export function markdown(text, { image = src => ({ src }), link = href => href, 
           if (!n) n = used.push({ key, times: 0 });
           const t = ++used[n - 1].times;
           flush();
-          put(`<sup class="fn"><a href="#fn-${n}" id="fnref-${n}${t > 1 ? '-' + t : ''}" aria-label="Footnote ${n}">${n}</a></sup>`);
+          // the sign in front of it (a word joiner) keeps the number from beginning a line of its own
+          put(`\u2060<sup class="fn"><a href="#fn-${n}" id="fnref-${n}${t > 1 ? '-' + t : ''}" aria-label="Footnote ${n}">${n}</a></sup>`);
           i += m[0].length;
           continue;
         }
@@ -640,7 +641,9 @@ export function markdown(text, { image = src => ({ src }), link = href => href, 
         if ((e.mark === '=' || e.mark === '~') && !two) break;
         s.n -= n;
         e.n -= n;
-        s.opened = `<${tag}>` + s.opened;
+        // Chinese does not lean, it has dots under its characters (base.css)
+        const dots = tag === 'em' && N.slice(o + 1, c).some(x => !x.mark && HAN.test(x.html));
+        s.opened = `<${tag}${dots ? ' class="dots"' : ''}>` + s.opened;
         e.closed += `</${tag}>`;
         for (let k = o + 1; k < c; k++) if (N[k].mark) N[k].open = N[k].close = false;
       }

@@ -18,17 +18,17 @@
               galaxy or a swarm; the globe of gas round our own galaxy; the threads between the clusters and the
               small dots on them; and all of the web in the last step
 
-   Places are counted in thousands of light years at first, then in millions, and at last in radii of what can be
-   seen. All of it is worked out once; a picture only turns it.
-   By day the lines are ink on pale paper, at dusk (colours.dark) they are light on a blue sky */
+   Places are counted in thousands of light-years at first, then in millions, and at last in radii of what can be
+   seen. All of it is worked out once; a picture only turns it */
 import { RAD as D, TAU, chance, clamp, mix, smooth } from './draw.js';
 import { arms } from './galaxy.js';
+import { here as marked, rgb, shades } from './star.js';
 import { grown } from './steps.js';
 
 // ---------- the lists
 /* The Local Group. Add a galaxy by adding a line:
-   Han name | name | right ascension | declination | distance in thousand light years | width of its brighter half in
-   light years | absolute magnitude | rank | one true thing
+   Han name | name | right ascension | declination | distance in thousand light-years | width of its brighter half in
+   light-years | absolute magnitude | rank | one true thing
    Rank 1 and 2 are always there, the others show when the pointer is at them. Without a true thing the page says how
    many suns it is worth. Andromeda, Triangulum and our own galaxy are in localGroup() below */
 const TOLD = [
@@ -79,7 +79,7 @@ const TOLD = [
   '六分仪座A|Sextans A|152.75|-4.69|4586|6590|-14.2|2|Perhaps it is one of us, perhaps not',
   '六分仪座B|Sextans B|150|5.33|4544|2797|-14.4|2|Perhaps it is one of us, perhaps not'
 ];
-// all the others: name, right ascension, declination, thousand light years, width, absolute magnitude
+// all the others: name, right ascension, declination, thousand light-years, width, absolute magnitude
 const UNTOLD = `
   Leo K,141,16.5,1417,524,-4.7; Leo M,166.3,25.3,1498,868,-5.8; Pegasus W,358.3,22.1,2988,665,-7.2;
   Antlia B,147.2,-26,4400,1839,-9.8; Sculptor A,17.1,-36.1,4400,713,-6.9; Tucana B,341.8,-58.4,4607,533,-6.9;
@@ -107,7 +107,7 @@ const UNTOLD = `
   Leo IV,173.2,-0.5,494,726,-5; Canes Venatici II,194.3,34.3,522,459,-5.2; Leo V,172.8,2.2,551,317,-4.4;
   Columba I,82.9,-28,596,760,-4.2; Pisces II,344.6,6,596,463,-4.3; Pegasus III,336.1,5.4,701,676,-4.2`;
 
-/* Real groups and clusters of galaxies: x,y,z in million light years along the supergalactic axes, and how much light
+/* Real groups and clusters of galaxies: x,y,z in million light-years along the supergalactic axes, and how much light
    there is in it, 1 to 9. The near ones come from Kourkchi & Tully 2017, with measured distances; the others from
    Tully 2015, where the distance comes from their speed (73 km/s for every megaparsec) */
 const KNOTS = `
@@ -184,7 +184,7 @@ const KNOTS = `
   -400,545,-72,6 216,-217,608,7 -351,-498,305,6 -371,-233,-527,9 -248,-642,18,8`;
 
 /* Clusters with a name. Add one by adding a line:
-   Han name | name | right ascension | declination | million light years | light, 1 to 9 | galaxies counted so far |
+   Han name | name | right ascension | declination | million light-years | light, 1 to 9 | galaxies counted so far |
    rank | one true thing
    The places are those of the hot gas in them (the MCXC list of X-ray clusters) or Abell's; the light and the number
    of galaxies come from the two papers above, and how far away the five nearest ones are from Cosmicflows-4 (Tully
@@ -228,7 +228,7 @@ const CLUSTERS = [
   '|Centaurus A Group|199.6|-45.5|12|1|30|5|'
 ];
 
-/* The great voids: Han name | name | x,y,z of the middle in million light years along the supergalactic axes |
+/* The great voids: Han name | name | x,y,z of the middle in million light-years along the supergalactic axes |
    radius | rank | one true thing
    Each of them was laid over the groups above: it is empty there too. Kirshner et al. took 50 km/s for every
    megaparsec, which makes everything too large; with about 70 the Boötes Void has the radius it has here */
@@ -240,21 +240,21 @@ const VOIDS = [
   '牧夫座巨洞|Boötes Void|187,569,361|145|2|60 galaxies, where 2,000 were expected'
 ];
 
-/* Light and time: million light years | the words on the circle | what else there is to say | "asked" when it only
+/* Light and time: million light-years | the words on the circle | what else there is to say | "asked" when it only
    shows as long as the pointer is there. The first of the clusters' circles also passes by on the way to them.
    It is how far away the light started at some moment of the life on this Earth. That is a little more than its age
-   in light years, because space grew while it was on its way */
+   in light-years, because space grew while it was on its way */
 const TIMES = [
   '66|66 million years: the last dinosaurs|When this light set out, an asteroid hit the Earth|asked',
   '237|235 million years: the first dinosaurs|This light is as old as they are',
   '540|530 million years: the first eyes|Before that, nobody could have seen it'
 ];
-// the same for the last step: billion light years | the words on the circle | what else there is to say
+// the same for the last step: billion light-years | the words on the circle | what else there is to say
 const LONG_AGO = [
   '6.057|5 billion years|When this light set out, there was no Sun and no Earth|asked',
   '15.858|10 billion years|A little farther out we can see, but never go. Space grows too fast'
 ];
-// the circles round us among the nearest galaxies: thousand light years | the words
+// the circles round us among the nearest galaxies: thousand light-years | the words
 const RINGS = ['1000|1 million ly', '3000|3 million ly'];
 // Tully et al. 2014: the middle and the radius, "if approximated as round"
 export const LANIAKEA = {
@@ -264,11 +264,11 @@ export const LANIAKEA = {
   r: 261,
   words: 'Laniakea',
   han: '拉尼亚凯亚超星系团',
-  more: '520 million light years wide. It means immense heaven'
+  more: '520 million light-years wide. It means immense heaven'
 };
 
 /* What can be named far out. Add something by adding a line:
-   Han name | name | right ascension | declination | billion light years, counted the way it is today | what it says |
+   Han name | name | right ascension | declination | billion light-years, counted the way it is today | what it says |
    "field" for a piece of sky
    The ruler goes to the first one, the farthest. A field has a direction, but no distance: it is a square at the end
    of the line of sight */
@@ -278,9 +278,9 @@ const FAR = [
   '|TON 618|187.1038|31.4772|18.3|A black hole as heavy as 40 billion Suns or more',
   '哈勃超深空|Hubble Ultra Deep Field|53.1625|-27.7914|32.4|10,000 galaxies where there seemed to be nothing|field'
 ];
-// billions of light years to the edge of what can be seen, and to the oldest light
+// billions of light-years to the edge of what can be seen, and to the oldest light
 const EDGE = 46.5, OLDEST = 45.3;
-/* How old light is when it comes from so far away: [billion years, billion light years]. Space grows while the light
+/* How old light is when it comes from so far away: [billion years, billion light-years]. Space grows while the light
    is on its way, so the places are farther away than the light is old. For a flat universe with H0 = 67.7 and
    31 percent matter */
 const AGES = [
@@ -377,24 +377,17 @@ export const super3 = galactic => {
   return [x, cross(up, x), up];
 };
 
-// one ink in 65 strengths, so that a picture does not have to mix thousands of new ones
 const CLEAR = [0, 0, 0, 0];
-export const shades = hex => {
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const all = Array.from({ length: 65 }, (_, i) => [...rgb, i / 64]);
-  return k => all[k <= 0 ? 0 : k >= 1 ? 64 : k * 64 + .5 | 0];
-};
-/* The inks of a layer. By night the haze is a light, by day it is the white of the paper; "behind" is what the page
-   looks like behind the picture */
+/* The inks of a layer, all of them light. OURS is only for what is about us. HAZE is the light of thin gas, and NIGHT the
+   dark of the disc that everything lies on */
 const inks = c => ({
   INK: shades(c.ink),
-  RED: shades(c.red),
+  OURS: shades(c.ours),
   BLUE: shades(c.blue),
-  PALE: shades(c.dark ? '#d6e4ff' : c.blue),                          // for letters beside blue lines
-  GOLD: shades(c.gold || (c.dark ? '#ffd08a' : '#ffb06a')),
-  PAPER: shades(c.paper),
-  HAZE: shades(c.dark ? c.grey : c.paper),
-  behind: shades(c.dark ? c.paper : c.ground)
+  PALE: shades('#dfe4ec'),                                            // for letters beside such lines
+  GOLD: shades(c.gold),
+  HAZE: shades(c.haze),
+  NIGHT: shades(c.night)
 });
 
 // the same for a row of colours: tone(0, k) is the first of them, tone(1, k) the last
@@ -414,7 +407,9 @@ const idle = !browser ? f => f()
   : f => setTimeout(f, 40);
 /* Heavy work is written as a function* that takes a breath at every yield, and it is done in small pieces while the
    browser has nothing else to do. When it is needed before it is finished, every picture does a little more of it:
-   there is null as long as something is missing, and then it fades in (show, 0 to 1) */
+   there is null as long as something is missing, and then it fades in (show, 0 to 1). Whoever draws only when something
+   changes hears of it: ready */
+const ready = () => { if (browser) dispatchEvent(new Event('ready')); };
 export function later(work) {
   const job = work();
   let done = null, since = 0;
@@ -424,16 +419,17 @@ export function later(work) {
       if (step.done) done = step.value;
     }
   };
-  const some = () => {
-    if (done) return;
-    go(browser ? 5 : Infinity);
+  const some = pause => {
+    if (done) return ready();
+    go(browser ? clamp((pause?.timeRemaining?.() || 0) - 1, 5, 40) : Infinity);
     idle(some);
   };
   if (browser) idle(some);
   return () => {
     if (!done) {
-      go(browser ? 8 : Infinity);
-      since = browser ? performance.now() : 0;
+      const calm = browser && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      go(calm ? 300 : browser ? 8 : Infinity);                        // where nothing moves a short pause harms nobody
+      since = browser && !calm ? performance.now() : 0;
     }
     return done && { ...done, show: since ? smooth(0, 700, performance.now() - since) : 1 };
   };
@@ -441,7 +437,7 @@ export function later(work) {
 
 /* v.at() makes a new list for every place. With thousands of places we ask it only for the Sun and for one step along
    each axis, and work out all the others from that. This is exact, because the picture has no perspective. Places are
-   counted in units of so many light years */
+   counted in units of so many light-years */
 export function lens(v, size) {
   const o = v.at([0, 0, 0]);
   const [a, b, d] = [[size, 0, 0], [0, size, 0], [0, 0, size]].map(p => less(v.at(p), o));
@@ -620,14 +616,7 @@ export function sheet() {
       written.push([a - 9, b - 6, c + 9, d + 6, .45], [a, b, c, d, 0]);
     },
     // whether a ring of the page runs through a box
-    crossed([a, b, c, d]) {
-      const { cx, cy, r, inc, roll } = page.v, cr = Math.cos(roll), sr = Math.sin(roll);
-      const far = [a, (a + c) / 2, c].flatMap(x => [b, d].map(y => {
-        const X = (x - cx) / r, Y = (cy - y) / r;
-        return Math.hypot(X * cr + Y * sr, (Y * cr - X * sr) / Math.sin(inc));
-      }));
-      return page.rings.some(([S]) => Math.min(...far) < S * 1.01 && Math.max(...far) > S * .99);
-    },
+    crossed: box => onRim(box, page.v, page.rings.map(([S]) => S)),
     // how many lines run through a box, about
     crowd(b) {
       const x = Math.max(0, Math.floor(b[0] / CELL)), x2 = Math.min(across - 1, Math.floor(b[2] / CELL));
@@ -641,25 +630,25 @@ export function sheet() {
 }
 
 // ---------- names
-/* How wide the letters of Zalando Sans Expanded are, in hundredths of their height. So we know how long a name is
+/* How wide the letters of Mona Sans are at a weight of 500, in hundredths of their size. So we know how long a name is
    going to be before the browser has written it. A Chinese character is as wide as it is high */
 const WIDTHS = Object.fromEntries((
-  "a68 b75 c71 d75 e71 f44 g75 h70 i23 j24 k69 l23 m101 n72 o73 p75 q75 r45 s65 t46 u70 v68 w96 x68 y68 z63 ö73 "
-  + "A87 B85 C93 D93 E78 F77 G96 H89 I27 J51 K83 L73 M101 N89 O96 P83 Q103 R87 S84 T80 U86 V89 W121 X87 Y82 Z80 "
-  + "087 149 280 382 485 582 684 777 884 984 '24 ,31 .28 -55 :31 ?75"
+  "a62 b62 c57 d62 e55 f32 g60 h61 i25 j25 k57 l25 m97 n61 o60 p62 q62 r38 s52 t37 u61 v54 w74 x58 y54 z51 ö60 ā62 "
+  + "A72 B70 C77 D75 E63 F62 G81 H78 I27 J40 K69 L56 M90 N78 O81 P66 Q83 R71 S65 T62 U73 V72 W99 X73 Y69 Z63 "
+  + "062 138 256 358 463 559 662 756 860 962 '19 ’21 ,21 .20 -40 –52 :20 ?54 +60"
 ).split(' ').map(s => [s[0], s.slice(1) / 100]));
-const wide = ch => WIDTHS[ch] ?? (ch === ' ' ? .29 : ch > '\u2e80' ? 1 : .7);
+const wide = ch => WIDTHS[ch] ?? (ch === ' ' ? .22 : ch > '\u2e80' ? 1 : .62);
 const lengths = new Map();
 const units = text => {
   if (!lengths.has(text)) lengths.set(text, [...text].reduce((sum, ch) => sum + wide(ch), 0));
   return lengths.get(text);
 };
-// in a large window names, letters and lines grow with it: layout.js says how much
+// names, letters and lines are this much larger than at first: outward.js says how much
 const large = v => v.type || 1;
-// how long a name is on the page, with what it says
+// how long a name is on the page, with what it says. The sizes are those of .tags in sky.css
 export const lengthOf = (n, more = '') => {
-  const [han, latin] = n.strong ? [14.5, 13.5] : [12, 12];
-  return (n.han ? units(n.han) * han + 5 : 0) + units(n.name) * latin + (more ? 7 + units(more) * latin : 0);
+  const size = n.strong ? 13.4 : 12.5;
+  return (n.han ? units(n.han) * size + 5 : 0) + units(n.name) * size + (more ? 7.5 + units(more) * size : 0);
 };
 
 // the seats of a name: right (1) or left (-1) of its place, or something between, and below (1) or above (-1) it
@@ -696,6 +685,20 @@ const gapTo = ([a, b, c, d], [x, y]) => Math.hypot(Math.max(a - x, 0, x - c), Ma
      say.done()    gives everybody a seat, and tells what the pointer is at
    most, few: so many names at a time, and so few on a phone; crowd: how many lines may run through a seat;
    alone: [px, on a phone], a lesser place that lies nearer than this to a greater one keeps silent */
+/* Whether a name would stand on the ring of the page, or half within it and half beside it. rings: how large they are. The
+   ring is a fine line with strokes that reach a little way out, and a ball hides the far half of it. on: whether a place
+   lies within it */
+export function onRim([a, b, c, d], { cx, cy, r, inc, roll, on }, rings) {
+  const cr = Math.cos(roll), sr = Math.sin(roll), si = Math.sin(inc);
+  const P = [0, .25, .5, .75, 1].flatMap(t => [b, d].map(y => {
+    const x = mix(a, c, t), X = (x - cx) / r, Y = (cy - y) / r, up = (Y * cr - X * sr) / si;
+    return { within: !!on?.(x, y), up, far: Math.hypot(X * cr + Y * sr, up) };
+  }));
+  if (P.some(p => p.within !== P[0].within)) return true;
+  const far = P.filter(p => !p.within || p.up < 0).map(p => p.far);
+  return rings.some(S => Math.min(...far) < S * 1.05 && Math.max(...far) > S * .985);
+}
+
 export function names({ most, few, crowd, alone }) {
   const seats = new Map(), meet = pointing();                         // on which side of its place each name stands
   let said = '', told = null, boxes = new Map();                      // what was said last, and where; and all boxes
@@ -807,7 +810,7 @@ export function names({ most, few, crowd, alone }) {
 
     // all the seats that a name could take: { side, box, end: where its line ends, and in which direction it went }
     const choices = n => {
-      const L = [], w = long(n), add = (side, box, end) => L.push({ side, box, end });
+      const L = [], w = long(n), add = (side, box, end, off = 0) => L.push({ side, box, end, off });
       if (n.lead)
         for (const far of n.lead)
           for (const [h, u] of CORNERS) {
@@ -824,7 +827,8 @@ export function names({ most, few, crowd, alone }) {
       } else
         (n.along || [[n.x, n.y]]).forEach(([x, y, a, b], i) => {
           for (const side of a === undefined ? SIDES : SIDES.filter(([h, u]) => h * a + u * b > .3))
-            add(`${i} ${side}`, beside(x, y, n.gap, side, w, f));
+            for (const more of n.rank < 2 ? [0, 14 * f] : [0])
+              add(`${i} ${side} ${more}`, beside(x, y, n.gap + more, side, w, f), undefined, more ? 5 : 0);
         });
       return L;
     };
@@ -837,20 +841,22 @@ export function names({ most, few, crowd, alone }) {
         .map((s, i) => {
           const covers = o => o !== n && meets(s.box, [o.x, o.y, o.x, o.y], 2);
           const cost = page.crowd(s.box) + (n.shun?.(s.box) ?? 0) + places.filter(covers).length * crowd;
-          return { ...s, cost: cost + i * .2 - (old?.side === s.side ? crowd * .6 : 0) };
+          return { ...s, cost: cost + s.off + i * (n.along ? .02 : .2) - (old?.side === s.side ? crowd * .6 : 0) };
         })
         .filter(s => s.cost < tooMany)
         .sort((a, b) => a.cost - b.cost);
       // names do not stand in rows like the lines of a list: nobody could tell whose they are. Nor do they stand on
-      // the ring, or nearer to a greater thing than to their own. Only while the step rests the great names may, when
-      // nothing else is free
+      // the ring, or nearer to a great thing than to their own
       const row = v.short ? n.rank > 1 ? 7 : 3 : n.rank > 1 ? 16 : 8, good = seen.filter(s => free(s.box, row));
-      const others = n.lead || n.along ? [] : places.filter(o => o !== n && o.rank <= n.rank);
+      const others = n.lead || n.along ? [] : places.filter(o => o !== n && o.rank <= Math.max(1, n.rank));
       const clear = ({ box }) => !page.crossed(box)
         && !others.some(o => gapTo(box, [o.x, o.y]) < gapTo(box, [n.x, n.y]));
-      const best = good.find(clear) || v.rest > .9 && n.rank < 2 && good[0];
+      const best = good.find(clear);
       seats.delete(n.key);
-      if (!best) return;
+      if (!best) {
+        if (n.rank < 2 && n.han && n.name) { n.han = ''; settle(n, places); }       // both names are too long here, one is not
+        return;
+      }
       const { side, box, end } = best, to = [box[0] - n.x, box[1] - n.y], w = box[2] - box[0];
       const stand = ([x, y]) => [n.x + x, n.y + y, n.x + x + w, n.y + y + 16 * f];
       let at = dt > 0 && dt < 1 && !end ? to.map((q, i) => mix(q, old.at[i], Math.exp(-dt * 9))) : to;
@@ -863,7 +869,9 @@ export function names({ most, few, crowd, alone }) {
 
     say.done = () => {
       taken.push(...page.words);
-      const early = v.rest < .2, spoken = !early && pointed().find(speak);     // where one has no room, the next one
+      const early = v.rest < .2, asked = early ? [] : pointed();
+      const spoken = v.short ? null : asked.find(speak), hit = spoken || asked[0];         // where one has no room, the next one
+      if (hit) v.tell?.(hit.name || hit.han, [hit.more]);
       if (!spoken) told = null;
       for (const n of all) {
         if (n !== spoken) n.end = null;
@@ -882,7 +890,7 @@ export function names({ most, few, crowd, alone }) {
         const silent = shown.length >= limit || v.S < .75 && n.rank || n.rank > 1 && !n.room && !n.lead && near(n);
         if (silent) seats.delete(n.key); else settle(n, places);
       }
-      return spoken;
+      return spoken || v.short && hit;
     };
     return say;
   };
@@ -912,14 +920,12 @@ export const ringed = (page, n, ink) => {
   if (n && n.han + n.name) circle(page, [n.x, n.y], n.round + 5, FLAT, .9, ink, .9);
 };
 
-/* The red point that is us. On the way two of them lie upon each other, that of the step before and that of the next.
-   So the red comes sooner than the rest of its step, and the dark edge later, and it shines all the time */
-function us(page, { alpha }, x, y, r, red, edge) {
-  const pen = page.front;
-  pen.dot(x, y, r * 1.44 * page.f, edge(alpha));
-  pen.alpha = Math.min(1, alpha * 1.6);
-  pen.dot(x, y, r * page.f, red(1));
-  pen.alpha = alpha;
+/* We. On the way two of these signs lie upon each other, that of the step before and that of the next. So it comes sooner
+   than the rest of its step, and it shines all the time */
+function us(page, { alpha }, x, y, r, ours) {
+  page.front.alpha = Math.min(1, alpha * 1.6);
+  marked(page.front, x, y, r * 2.3 * page.f, 1, ours);
+  page.front.alpha = alpha;
 }
 
 /* The first time that a letter is written the pen must learn it, and its whole sheet of letters goes to the graphics
@@ -933,6 +939,7 @@ function knows(pen) {
     const learn = () => {
       for (const ch of LETTERS) pen.text(ch, WEIGHT, [0, 0], [0, 0], [0, 0], CLEAR, CLEAR, 'center');
       learned.set(pen, true);
+      ready();
     };
     if (browser) document.fonts.ready.then(() => idle(learn)); else learn();
   }
@@ -946,9 +953,11 @@ const hidden = (v, x, y) =>
    on the stretch that the fewest lines cross. When another stretch is much quieter they fade away here and come back
    over there; where it is too crowded there are no words and no gap. When the pointer is at them they say more, a
    little outside or inside of the circle, so that they are not covered.
-   crowd: how many times as crowded as usual it may be; letter: the ink of the letters, halo: that of their edge */
+   crowd: how many times as crowded as usual it may be; keep: boxes where a great name wants to stand;
+   letter: the ink of the letters, halo: that of their edge */
 function dial(page, v, say, key, m, r, [u, w], look) {
-  const { thick, ink, letter = ink, k, words, size = 11, more, han, top = false, halo, dash = 0, crowd = 1 } = look;
+  const { thick, ink, letter = ink, k, words, size = 11, more, han, top = false } = look;
+  const { halo, dash = 0, crowd = 1, keep = [] } = look;
   // h: the angle that one letter height takes. No letter is smaller than the page allows
   const f = Math.max(large(v), (v.least || 0) / size), h = size * f / Math.hypot(...u) / r;
   const letters = [...words].map(ch => [ch, (wide(ch) + .05) * h]), half = letters.reduce((s, l) => s + l[1], 0) / 2;
@@ -964,7 +973,8 @@ function dial(page, v, say, key, m, r, [u, w], look) {
     let sum = Math.abs(shift) * 2.5;
     for (let i = 0; i <= looks; i++) {
       const [x, y] = spot(shift + half * (2 * i / looks - 1));
-      sum += hidden(v, x, y) || say.at(x, y) ? 20 : page.crowd([x - 6 * f, y - 6 * f, x + 6 * f, y + 6 * f]) / 2;
+      const kept = hidden(v, x, y) || say.at(x, y) || keep.some(b => inside(x, y, b));
+      sum += kept ? 20 : page.crowd([x - 6 * f, y - 6 * f, x + 6 * f, y + 6 * f]) / 2;
     }
     return sum;
   };
@@ -1204,11 +1214,11 @@ export function * spin(any, web, { off, many, ...how }) {
   };
 }
 
-/* The ink of a web: tone(0, k) near us, where all of it is warm, tone(1, k) at the edge of what we can see. The light
+/* The light of the web: tone(0, k) near us, where all of it is warm, tone(1, k) at the edge of what we can see. The light
    from out there comes from young galaxies, and they are blue */
-export const CREAM = shades('#ffecce');
+export const CREAM = shades('#f7ecdc');
 const tone = tones([
-  [255, 222, 170], [255, 214, 160], [250, 212, 186], [214, 206, 232], [172, 198, 255], [140, 178, 255]
+  [250, 230, 194], [246, 220, 180], [240, 214, 194], [226, 212, 216], [204, 211, 228], [180, 196, 222]
 ]);
 /* Draws it. px: how many px one of its units is; edge: how many of them it is to the edge of what we can see; strong:
    how much of it may show; wide: how wide the glow of a strong thread is; size: how large its lights are; share: how
@@ -1256,7 +1266,7 @@ export function knot(page, x, y, k, away, strong, size) {
   page.mark(x, y, 6, 3);
 }
 
-// ---------- step 4: the Local Group. Places in here are counted in thousands of light years
+// ---------- step 4: the Local Group. Places in here are counted in thousands of light-years
 // true to scale all of it would be specks. So the three spirals are drawn BIG times too large, the rest SMALL times
 const BIG = 15, SMALL = 4.4;
 const HALO = 1300;                                 // so far reaches the thin gas round Andromeda (Lehner et al. 2020)
@@ -1273,7 +1283,7 @@ const opens = (angle, from, to, pitch, way, k = 1) => {
   });
 };
 /* Its rows of pearls, the first one on the crest and the others outside of it: how far behind the crest, how far from
-   pearl to pearl, how large, and how disorderly. Counted in grains, and a grain is so many thousand light years */
+   pearl to pearl, how large, and how disorderly. Counted in grains, and a grain is so many thousand light-years */
 const GRAIN = 2.25, PEARLS = [[0, 1, .44, .05], [1, 1.15, .36, .12], [2.1, 1.9, .3, .25], [3.5, 3.4, .26, .5]];
 function spiral(any, { size, arms, bar = 0, lean = 0, young = 0 }) {
   const dots = [], bands = [];                                        // dots: [along, across, up, how large, its ink]
@@ -1308,12 +1318,12 @@ function spiral(any, { size, arms, bar = 0, lean = 0, young = 0 }) {
   for (let i = 0; i < size * 1.4; i++) dot(size * Math.sqrt(any()) * .98, any() * TAU, GRAIN * .2, 3);
   return { dots: dots.sort(() => any() - .5), bands };
 }
-// its inks: the rows of pearls, the farther out the bluer, then the old stars and the youngest
-const STARS = ['#f2f6ff', '#dfe9ff', '#c6d9ff', '#b2ccff', '#fff0d6', '#9cc4ff'].map(shades);
-const DUST = shades('#1a2b51'), HALOED = shades('#aacdff'), WARM = shades('#ffe2b4');
+// its lights: the rows of pearls, the farther out the bluer, then the old stars and the youngest
+const STARS = ['#f7f6f4', '#e6ebf1', '#d0d9e5', '#b9c7da', '#f3e3c6', '#e4aebc'].map(shades);
+const HALOED = shades('#aeb9cc'), WARM = shades('#ecd3aa');
 /* Draws one: first the half of it that lies behind its middle, then the ball of old stars, then the other half. So
    the dust lies across the ball when we see it from aside. big: so many times too large */
-function drawSpiral(page, L, g, big) {
+function drawSpiral(page, L, g, big, NIGHT) {
   const [x, y, d] = g.p, pen = page.at(d), [a, b, h] = [g.u, g.w, g.up].map(u => L.way(grow(u, big)));
   const unit = long(h), px = g.size * unit, open = Math.abs(h[2]) / unit, lean = Math.hypot(h[0], h[1]) || 1;
   if (page.out(x, y, px * 1.2)) return;
@@ -1337,8 +1347,8 @@ function drawSpiral(page, L, g, big) {
   };
   const was = pen.alpha;
   pen.alpha = was * page.quiet(x, y);
-  veil(1.15, 1.25 * thick, DUST, .8);
-  veil(1.05, 1.05 * thick, HALOED, mix(.6, .3, smooth(.1, .5, open)));
+  veil(1.15, 1.25 * thick, NIGHT, .7);
+  veil(1.1, 1.1 * thick, HALOED, mix(.75, .42, smooth(.1, .5, open)));
   // the light of the old stars: seen from above it lies under the arms, from aside it covers what is behind it
   const above = smooth(.15, .6, open);
   const light = k => {
@@ -1352,7 +1362,7 @@ function drawSpiral(page, L, g, big) {
       if (mid.x * a[2] + mid.y * b[2] > 0 !== near) continue;
       // a glow needs only half of the points
       const some = P.filter((_, i) => i % 2 === 0 || i === P.length - 1);
-      // moved: how far the band lies outside of the arm; wide: how wide it is, both in thousand light years
+      // moved: how far the band lies outside of the arm; wide: how wide it is, both in thousand light-years
       const band = (Q, moved, wide, ink, k, soft) => {
         const line = Q.map(p => {
           const X = p.x + p.u * moved, Y = p.y + p.w * moved;
@@ -1365,8 +1375,8 @@ function drawSpiral(page, L, g, big) {
         });
         pen.ribbon(line, i => width[i], i => ink(k * Q[i].k * shows(Q[i], line[i])), soft);
       };
-      band(some, GRAIN * 1.2, GRAIN * 7, HALOED, .26, true);
-      band(P, -GRAIN * 1.05, GRAIN * 1.1, DUST, .85, false);
+      band(some, GRAIN * 1.2, GRAIN * 7, HALOED, .34, true);
+      band(P, -GRAIN * 1.05, GRAIN * 1.1, NIGHT, .8, false);
     }
     for (let i = 0; i < all; i++) {
       const [p, q, up, much, ink] = dots[i];
@@ -1392,13 +1402,13 @@ function drawSpiral(page, L, g, big) {
     const P = Array.from({ length: 13 }, (_, i) => (
       [0, 1].map(j => [x, y][j] + e[j] * far * at(i) + f[j] * side)
     ));
-    pen.ribbon(P, i => wide * Math.sqrt(1 - at(i) ** 2) + .3, i => DUST(.8 * dark * (1 - at(i) ** 4)), true);
+    pen.ribbon(P, i => wide * Math.sqrt(1 - at(i) ** 2) + .3, i => NIGHT(.85 * dark * (1 - at(i) ** 4)), true);
   }
   pen.alpha = was;
 }
 
 export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
-  const any = chance(4), { INK, RED, BLUE, HAZE, behind } = inks(colours);
+  const any = chance(4), { INK, BLUE, HAZE, NIGHT } = inks(colours), ours = rgb(colours.ours);
   const [X, Y, UP] = super3(galactic), home = grow(CENTRE, .001);
 
   /* A galaxy without a fact of its own tells how many suns it is worth. ghost: so thin that a square second of arc
@@ -1410,7 +1420,7 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
   const small = dwarfs.map(g => ({
     ...g,
     at: equatorial(g.ra, g.dec, g.far),
-    more: `${million(g.far)} light years. ${g.fact || `It shines like ${suns(g.M)} suns`}`,
+    more: `${million(g.far)} light-years. ${g.fact || `It shines like ${suns(g.M)} suns`}`,
     ghost: g.M + 2.5 * Math.log10(TAU * (g.size * 153.3) ** 2) + 21.57 > 27
   }));
 
@@ -1434,7 +1444,7 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
   const milky = {
     name: 'Milky Way',
     han: '银河系',
-    more: 'We are here. About 100,000 light years wide',
+    more: 'We are here. About 100,000 light-years wide',
     rank: 0,
     strong: true,
     at: home,
@@ -1470,7 +1480,7 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
   const triangulum = {
     name: 'Triangulum',
     han: '三角座星系',
-    more: '2.8 million light years. The third largest here',
+    more: '2.8 million light-years. The third largest here',
     rank: 1,
     ...tilted(23.462, 30.66, 2802, 22.5, 52),
     size: 30.5,
@@ -1497,9 +1507,9 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
   function stalks({ L, k, plane, calm }) {
     for (const g of all) {
       if (Math.abs(g.high) < 90 || page.out(g.p[0], g.p[1])) continue;
-      const near = g.size > 20 || g.rank < 4, ink = INK((near ? .4 : .12) * calm), foot = L.to(g.foot);
-      page.line(page.back, g.p[0], g.p[1], foot[0], foot[1], near ? .6 : .4, ink);
-      if (near) circle(page, foot, 26, plane, .6, INK, .4 * calm, { pieces: clamp(Math.round(52 * k), 6, 14) });
+      const near = g.size > 20 || g.rank < 4, ink = INK((near ? .42 : .14) * calm), foot = L.to(g.foot);
+      page.line(page.back, g.p[0], g.p[1], foot[0], foot[1], near ? .7 : .5, ink);
+      if (near) circle(page, foot, 26, plane, .7, INK, .45 * calm, { pieces: clamp(Math.round(52 * k), 6, 14) });
     }
   }
 
@@ -1507,8 +1517,8 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
   function gas({ L, k, calm }) {
     for (const { g, mist } of globes) {
       const [x, y] = g.p, R = HALO * k;
-      page.back.glow(x, y, R * 1.2, HAZE(.45 * calm));
-      page.back.ribbon(hoop(g.p, R * .8, 32), R * .5, i => HAZE(i && i < 33 ? .17 * calm : 0), true);
+      page.back.glow(x, y, R * 1.25, HAZE(.5 * calm));
+      page.back.ribbon(hoop(g.p, R * .8, 32), R * .5, i => HAZE(i && i < 33 ? .24 * calm : 0), true);
       for (const q of mist) {
         const d = L.way(q), e = 1 - .62 * long(q) / HALO;
         page.dot(page.back, x + d[0], y + d[1], .35 + e * .35, INK(.55 * calm * e));
@@ -1516,7 +1526,7 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
     }
   }
 
-  // the way of the light from Andromeda to us: a stroke for every 100,000 light years, and a spark that runs along it
+  // the way of the light from Andromeda to us: a stroke for every 100,000 light-years, and a spark that runs along it
   function ruler({ v, edge, calm, say }) {
     const [x, y] = milky.p, [x2, y2] = andromeda.p, n = apart([x, y], [x2, y2]), dx = (x2 - x) / n, dy = (y2 - y) / n;
     const start = edge(milky, dx, dy) + 6, end = n - edge(andromeda, dx, dy) - 6, on = r => [x + dx * r, y + dy * r];
@@ -1528,11 +1538,11 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
       if (r > start && r < end) page.line(page.front, X - dy * l, Y + dx * l, X + dy * l, Y - dx * l, .9, BLUE(calm));
     }
     const t = v.time / 48 % 1, spark = on(mix(end, start, t)), f = calm * smooth(0, .06, t) * smooth(1, .94, t);
-    page.front.glow(...spark, 13 * page.f, BLUE(.7 * f));
-    page.front.dot(...spark, 2.5 * page.f, BLUE(f));
+    page.front.glow(...spark, 14 * page.f, BLUE(.8 * f));
+    page.front.dot(...spark, 2.6 * page.f, INK(f));
     const [X, Y] = on((start + end) / 2);
     say('light', {
-      name: '2.5 million light years',
+      name: '2.5 million light-years',
       rank: 1,
       x: X,
       y: Y,
@@ -1555,12 +1565,12 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
       if (!page.calm(x, y) || page.out(x, y)) continue;               // calm: 0 under a name
       if (g.on < 1) {
         const f = smooth(.4, .7, g.on) * thin;
-        pen.dot(x, y, 2.2 * page.f, DUST(.5 * f));
+        pen.dot(x, y, 2.2 * page.f, NIGHT(.7 * f));
         pen.dot(x, y, (g.rank < 3 ? 1.6 : 1.1) * page.f, INK(f));
       } else if (g.ghost && r > 1.4) circle(page, g.p, r, FLAT, .6, INK, .5);
       else {
-        if (r > 1.5) pen.glow(x, y, r * 3, HALOED(.6));
-        pen.dot(x, y, Math.min(r, 1.1 * page.f + r * .3), INK(g.rank < 5 ? .95 : .7));
+        if (r > 1.5) pen.glow(x, y, r * 3.2, HALOED(.75));
+        pen.dot(x, y, Math.min(r, 1.1 * page.f + r * .3), INK(g.rank < 5 ? 1 : .8));
       }
     }
   }
@@ -1587,7 +1597,7 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
 
   function call({ k, upon, say }) {
     // the name of one spiral should not stand near another, and never nearer than to its own. Measured in thousands
-    // of light years
+    // of light-years
     const shun = g => box => Math.max(...faces.filter(f => f !== g).map(f => {
       const far = gapTo(box, f.p);
       return far < gapTo(box, g.p) ? Infinity : 12 * smooth(1100, 330, far / k - f.size * BIG);
@@ -1612,7 +1622,7 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
     draw(pens, v, put) {
       page.begin(pens, v);
       const { S } = v, L = lens(v, 1000), say = called(v, page, put), plane = [L.way(X), L.way(Y)];
-      const k = v.px * 1000 / step.ly;                                // how many px are a thousand light years
+      const k = v.px * 1000 / step.ly;                                // how many px are a thousand light-years
       // as long as the Milky Way of the step before is there the spirals have their true size
       const big = BIG ** (1 - smooth(0, 1, Math.log(S) / Math.log(5.5)));
       // how far it is from the middle of a spiral to its edge on the screen, in the direction c, s
@@ -1636,39 +1646,42 @@ export function localGroup({ colours, step, equatorial, galactic, CENTRE }) {
         gas(now);
         stalks(now);
         ruler(now);
+        const keep = [milky, andromeda].map(({ p: [x, y], ...g }) => {
+          const w = edge(g, 1, 0) + (22 + lengthOf(v.short ? { ...g, han: '' } : g)) * page.f, h = 18 * page.f;
+          return [x - w, y - h, x + w, y + h];
+        });
         for (const { far, words } of rings) {
-          // on the way the page itself draws a ring for a million light years. A phone has no room for its words
+          // on the way the page itself draws a ring for a million light-years. A phone has no room for its words
           const alone = far < 2000 ? smooth(.16, .04, Math.abs(v.z - 4)) : 1;
-          const look = { thick: .6, ink: INK, k: .75 * calm * alone, words, halo: CLEAR };
+          const look = { thick: .7, ink: BLUE, letter: INK, k: .8 * calm * alone, words, halo: CLEAR, keep };
           if (v.short && far < 2000) circle(page, milky.p, far, plane, .6, INK, .56 * calm * alone);
           else dial(page, v, say, far, milky.p, far, plane, look);
         }
       }
-      for (const g of [...faces].sort((a, b) => a.p[2] - b.p[2])) drawSpiral(page, L, g, big);
+      for (const g of [...faces].sort((a, b) => a.p[2] - b.p[2])) drawSpiral(page, L, g, big, NIGHT);
       dwarfDots(now);
       const [x, y] = plus(milky.p, L.way(milky.u), 26.67 * big);      // the Sun, and we
-      page.front.glow(x, y, 12 * thin * page.f, RED(.7));
-      us(page, v, x, y, 2 * thin, RED, behind);
+      us(page, v, x, y, 2 * thin, ours);
       call(now);
       ringed(page, say.done(), INK);
     }
   };
 }
 
-// ---------- step 5: the clusters. Places in here are counted in millions of light years
+// ---------- step 5: the clusters. Places in here are counted in millions of light-years
 export function clusters({ colours, step, equatorial, galactic }) {
-  const { INK, RED, BLUE, PALE, PAPER, behind } = inks(colours), [X, Y, UP] = super3(galactic);
+  const { INK, OURS, BLUE, PALE, NIGHT } = inks(colours), sign = rgb(colours.ours), [X, Y, UP] = super3(galactic);
   const place = ({ x, y, z }) => plus(plus(grow(X, x), Y, y), UP, z);
   const rich = crowds.map(g => ({
     ...g,
     at: equatorial(g.ra, g.dec, g.far),
-    more: `${count(g.far)} million light years. ${g.fact || g.n + ' galaxies counted so far'}`,
+    more: `${count(g.far)} million light-years. ${g.fact || g.n + ' galaxies counted so far'}`,
     dots: 5 + g.light * 2,
     size: 4 + g.light * 1.5,
     weak: g.rank > 2 ? .6 : 1                                         // so that the great ones stand out
   }));
   const small = groups.map(g => ({ at: place(g), light: g.light })).sort((a, b) => b.light - a.light);
-  const bubbles = voids.map(o => ({ ...o, at: place(o), more: `${2 * o.r} million light years wide. ${o.fact}` }));
+  const bubbles = voids.map(o => ({ ...o, at: place(o), more: `${2 * o.r} million light-years wide. ${o.fact}` }));
   const ours = place(LANIAKEA), page = sheet(), called = names({ most: 9, few: 6, crowd: 14, alone: [50, 40] });
 
   // the dots: one for every group, and a small swarm for every cluster with a name
@@ -1697,8 +1710,8 @@ export function clusters({ colours, step, equatorial, galactic }) {
   function air({ L, k, v, calm, say }) {
     for (const { at, r: size, han, name, more, rank } of bubbles) {
       const [x, y] = L.to(at), r = size * k, asked = v.mouse && apart([x, y], v.mouse) < Math.min(34, r);
-      page.back.glow(x, y, r * 1.6, PAPER(.45 * calm));
-      circle(page, [x, y], r, FLAT, .6, INK, (asked ? .7 : rank < 3 ? .34 : .16) * calm);
+      page.back.glow(x, y, r * 1.6, NIGHT(.6 * calm));
+      circle(page, [x, y], r, FLAT, .7, INK, (asked ? .8 : rank < 3 ? .4 : .2) * calm);
       if (!v.short) say(name, { han, name, more, x, y, rank, quiet: rank > 2, room: r });
     }
   }
@@ -1745,15 +1758,15 @@ export function clusters({ colours, step, equatorial, galactic }) {
       const asked = at && apart(L.o, v.mouse) * Math.abs(1 - far / at) < 8, there = only ? passes : calm;
       if (v.short && !only ? far !== times.at(-1).far : !there && !asked) continue;
       if (there > .01) dial(page, only ? { ...v, S: 1 } : v, say, far, L.o, far, plane, {
-        thick: .8,
+        thick: .9,
         ink: BLUE,
         letter: PALE,
         k: there,
         words: R > 280 || v.short ? words : words.split(':')[0],
         more,
-        halo: behind(.36 * there)
+        halo: NIGHT(.4 * there)
       });
-      else circle(page, L.o, far, plane, .8, BLUE, .7 * calm);
+      else circle(page, L.o, far, plane, .8, BLUE, .75 * calm);
       if (!asked || say.hot()) continue;
       say(far, { more: only ? `${words}. ${more}` : more, x: v.mouse[0], y: v.mouse[1], gap: 14, reach: 1 });
     }
@@ -1773,7 +1786,7 @@ export function clusters({ colours, step, equatorial, galactic }) {
         say,
         // lines and circles are only there while the step has about the right size
         calm: smooth(.25, .7, S) * smooth(5, 1.5, S),
-        k: R * 1e6 / step.ly,                                         // how many px are a million light years
+        k: R * 1e6 / step.ly,                                         // how many px are a million light-years
         thin: clamp(S * 1.25, .16, 1) * clamp(R / 330, .62, 1)
       };
       const { calm, k, thin } = now;
@@ -1799,20 +1812,19 @@ export function clusters({ colours, step, equatorial, galactic }) {
         const { r, words, han, more } = LANIAKEA;
         dial(page, v, say, 'laniakea', L.to(ours), r * k, FLAT, {
           thick: 1,
-          ink: RED,
+          ink: OURS,
           k: whole,
           words,
           size: 12,
           more,
           han,
           top: true,
-          halo: behind(.36 * whole),
+          halo: NIGHT(.4 * whole),
           dash: 104
         });
       }
       moments(now);
-      page.front.glow(x, y, 20 * thin * page.f, RED(.5));
-      us(page, v, x, y, 3.2, RED, behind);
+      us(page, v, x, y, 3.2, sign);
       ringed(page, say.done(), INK);
     }
   };
@@ -1966,12 +1978,12 @@ function * weave(seed, place) {
 }
 
 export function everything({ colours, step, equatorial, galactic }) {
-  const { INK, RED, BLUE, PALE, GOLD, PAPER, behind } = inks(colours), [X, Y, UP] = super3(galactic);
+  const { INK, BLUE, PALE, GOLD, NIGHT } = inks(colours), ours = rgb(colours.ours), [X, Y, UP] = super3(galactic);
   const place = ({ x, y, z }) => plus(plus(grow(X, x), Y, y), UP, z);
   const far = farthest.map(g => ({
     ...g,
     at: equatorial(g.ra, g.dec, g.r / EDGE),
-    more: g.field ? g.fact : `${g.r} billion light years. ${g.fact}`
+    more: g.field ? g.fact : `${g.r} billion light-years. ${g.fact}`
   }));
   const [first] = far, lit = ageOf(first.r);                         // its light was so many billion years on the way
   // the Sloan Great Wall runs from 8.7 to 14 hours of right ascension (Gott et al. 2005)
@@ -1993,15 +2005,14 @@ export function everything({ colours, step, equatorial, galactic }) {
       const rim = (n, wide, k, soft) => (
         page.back.ribbon(hoop(o, R, n), wide * page.f, i => GOLD(i && i <= n ? k * calm : 0), soft)
       );
-      page.back.dot(o[0], o[1], R, PAPER(.26 * calm));
-      rim(48, 84 * fine, .3, true);
-      rim(48, 25 * fine, .3, true);
-      rim(R > 500 ? 120 : 96, 1.1, .9);
+      rim(48, 150 * fine, .42, true);
+      rim(48, 40 * fine, .6, true);
+      rim(R > 500 ? 144 : 96, 1.8, 1);
       if (page.counts) hoop(o, R, 72).forEach((p, i, P) => i && page.trail(...P[i - 1], ...p, 8 * calm));
     }
     for (let i = 0; i < wall.Q.length; i += 3) {
       const z = wall.Q[i + 2];
-      page.dot(page.at(z), wall.Q[i], wall.Q[i + 1], z > 0 ? .55 : .4, INK(z > 0 ? .85 : .45));
+      page.dot(page.at(z), wall.Q[i], wall.Q[i + 1], z > 0 ? .7 : .5, GOLD(z > 0 ? .9 : .5));
     }
   }
 
@@ -2021,7 +2032,7 @@ export function everything({ colours, step, equatorial, galactic }) {
      that runs along it */
   function ruler({ v, o, calm, say }) {
     const [x, y] = first.p, n = apart(o, [x, y]) || 1, dx = (x - o[0]) / n, dy = (y - o[1]) / n;
-    const on = r => [o[0] + dx * r, o[1] + dy * r], px = n / first.r;             // so long is a billion light years
+    const on = r => [o[0] + dx * r, o[1] + dy * r], px = n / first.r;             // so long is a billion light-years
     page.line(page.front, ...on(8), ...on(n - 4), 1.1, BLUE(calm));
     if (page.counts) page.trail(x, y, ...o.slice(0, 2), 9);           // names had better not lie along it
     for (let i = 1; i < lit; i++) {
@@ -2030,8 +2041,8 @@ export function everything({ colours, step, equatorial, galactic }) {
     }
     const t = v.time / 52 % 1, spark = on(farOf(lit * (1 - t)) * px);
     const f = calm * smooth(0, .05, t) * smooth(1, .95, t);
-    page.front.glow(...spark, 13 * page.f, BLUE(.7 * f));
-    page.front.dot(...spark, 2.5 * page.f, BLUE(f));
+    page.front.glow(...spark, 14 * page.f, BLUE(.8 * f));
+    page.front.dot(...spark, 2.6 * page.f, INK(f));
     const [X, Y] = on(20 * px);
     say('light', {
       name: '13.5 billion years',
@@ -2044,18 +2055,19 @@ export function everything({ colours, step, equatorial, galactic }) {
     });
   }
 
-  // what can be named out there: a small circle, or a square at the end of a line of sight
+  // what can be named out there: a small ring of light, or a square at the end of a line of sight
   function things({ o, calm }) {
     for (const { p: [x, y, d], field } of far) {
       const pen = page.at(d);
       if (field) {
         const P = [[-4, -4], [4, -4], [4, 4], [-4, 4]].map(([a, b]) => [x + a * page.f, y + b * page.f]);
-        page.line(page.back, mix(o[0], x, .06), mix(o[1], y, .06), x, y, .5, INK(.6 * calm));
-        pen.area(P, behind(calm), false);
+        page.line(page.back, mix(o[0], x, .06), mix(o[1], y, .06), x, y, .7, INK(.55 * calm));
+        pen.area(P, NIGHT(calm), false);
         pen.line([...P, P[0]], page.f, INK(calm));
       } else {
-        pen.dot(x, y, 3.5 * page.f, INK(calm));
-        pen.dot(x, y, 2.4 * page.f, behind(calm));
+        pen.glow(x, y, 13 * page.f, GOLD(.7 * calm));
+        pen.dot(x, y, 3.7 * page.f, INK(calm));
+        pen.dot(x, y, 2.4 * page.f, NIGHT(calm));
       }
     }
   }
@@ -2067,7 +2079,7 @@ export function everything({ colours, step, equatorial, galactic }) {
     return say('wall', {
       han: '斯隆长城',
       name: 'Sloan Great Wall',
-      more: '1.4 billion light years long. And yet so small from here',
+      more: '1.4 billion light-years long. And yet so small from here',
       x,
       y,
       round: 2,
@@ -2077,8 +2089,8 @@ export function everything({ colours, step, equatorial, galactic }) {
   }
   function leader({ x, y, end }, spoken, calm) {
     const [ex, ey, side] = end, P = [[x, y], [ex, ey], ...spoken ? [] : [[ex + 12 * side * page.f, ey]]];
-    page.front.line(P, 3 * page.f, behind(.4 * calm));                // a dark edge lifts it off the threads
-    page.front.line(P, .8 * page.f, INK(.9 * calm));
+    page.front.line(P, 3 * page.f, NIGHT(.5 * calm));                 // a dark edge lifts it off the threads
+    page.front.line(P, .9 * page.f, INK(.9 * calm));
   }
 
   // the pointer asks how old the light is, as long as it moves and there is nothing else to ask
@@ -2111,7 +2123,7 @@ export function everything({ colours, step, equatorial, galactic }) {
       if (calm > .01) {
         for (const { han, name, more, p: [x, y] } of far) say(name, { han, name, more, x, y, round: 3, rank: 3 });
         for (const { far: r, words, more, asked } of ages) {
-          if (asked) circle(page, o, r / EDGE, plane, .8, BLUE, .6 * calm);
+          if (asked) circle(page, o, r / EDGE, plane, .8, BLUE, .7 * calm);
           else dial(page, v, say, r, o, r / EDGE, plane, {
               thick: .9,
               ink: BLUE,
@@ -2119,7 +2131,7 @@ export function everything({ colours, step, equatorial, galactic }) {
               k: calm,
               words,
               more,
-              halo: behind(.36 * calm),
+              halo: NIGHT(.4 * calm),
               crowd: 2
             });
         }
@@ -2127,9 +2139,8 @@ export function everything({ colours, step, equatorial, galactic }) {
         things(now);
       }
       // we, and the greatest thing near us
-      page.front.glow(o[0], o[1], 30 * fine * page.f, RED(.55));
       const near = calm > .5 && greatWall(now);
-      us(page, v, o[0], o[1], 4.3, RED, behind);
+      us(page, v, o[0], o[1], 4.3, ours);
       say('home', {
         han: '我们在此',
         name: 'We are here',
@@ -2150,14 +2161,14 @@ export function everything({ colours, step, equatorial, galactic }) {
         more: '13.8 billion years on its way. Behind it we see nothing',
         x,
         y,
-        gap: 8,
+        gap: 9 + R * .03,                                             // clear of its glow
         rank: 1,
         quiet: S > 1.12,
-        along: [-44, 62, -53].map(a => rim(a * D))
+        along: [-44, 62, -53, -72, 74, -62].map(a => rim(a * D))
       });
       ray(now);
       const hot = say.done();
-      if (near && near.end) leader(near, hot === near, calm * v.rest);
+      if (near && near.end) leader(near, hot === near && !v.short, calm * v.rest);
       ringed(page, hot, INK);
     }
   };

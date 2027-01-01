@@ -1,0 +1,107 @@
+/* The covers of the repos (tools/covers.mjs). A cover is a field of 460 by 640; how broad it is, --broad, is set on what it
+   stands in. She may reach out of it at the top and at the sides, never at the foot: there she stands in colour. */
+.cover { --k: calc(var(--broad) / 460); position: relative; display: block; width: var(--broad); height: calc(640 * var(--k)); background: var(--bg); color: var(--ink); clip-path: inset(-120px -600px 0); }
+.cover .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover::after { content: ""; position: absolute; inset: auto 0 0; height: calc(250 * var(--k)); background: linear-gradient(transparent, var(--foot) 76%); }
+/* among many covers only the one in front wears its colours (home.js, covers.js), and whatever somebody points at. The others wait as
+   prints with a breath of them, and nothing moves on them */
+.cover { transition: filter .6s; }
+/* what a cover shows ends at its edge, so the frame of the keyboard lies within it */
+.cover:focus-visible { outline: 0; }
+.cover:focus-visible::before { content: ""; position: absolute; z-index: 3; inset: 0; border: 4px solid #fff; box-shadow: inset 0 0 0 4px #1a2230; }
+.js .prints .cover:not(.is-lying, .is-front, :hover, :focus-visible) { filter: saturate(.2) contrast(.86) brightness(1.04); }
+.js .prints .cover:not(.is-lying, .is-front, :hover, :focus-visible) .art * { animation-play-state: paused !important; }
+.no { fill: var(--no); overflow: visible; }
+.cover .no { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* behind the number the picture keeps quiet */
+.cover.is-network .art { -webkit-mask-image: linear-gradient(#0005 15%, #000 27%); mask-image: linear-gradient(#0005 15%, #000 27%); }
+/* what does not stay in its frame */
+.cover:is(.is-rings, .is-walks, .is-voice, .is-cloud, .is-fit) .art { overflow: visible; }
+.cover .her { position: absolute; z-index: 1; left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k)); width: calc(var(--w) * var(--k)); height: auto; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 calc((470 - var(--y)) * var(--k)), transparent calc((586 - var(--y)) * var(--k))); mask-image: linear-gradient(#000 calc((470 - var(--y)) * var(--k)), transparent calc((586 - var(--y)) * var(--k))); }
+.cover :is(b, span) { position: absolute; z-index: 2; bottom: calc(26 * var(--k)); line-height: 1.15; }
+.cover b { left: calc(26 * var(--k)); right: calc(118 * var(--k)); font-size: max(17px, calc(27 * var(--k))); font-weight: 700; letter-spacing: -.01em; }
+.cover span { right: calc(26 * var(--k)); font-size: max(13px, calc(16 * var(--k))); font-weight: 500; }
+/* "Programming" fits on the smallest, too */
+.cover.is-small b { right: calc(20 * var(--k)); font-size: max(clamp(14px, calc(52 * var(--k)), 17px), calc(27 * var(--k))); }
+.cover.is-small span { display: none; }
+
+/* a cover that lies has the field of the page. --at: how far from the left the field begins */
+.cover.is-lying { clip-path: inset(0); --tall: 760; --at: 0; --k: calc(var(--broad) / 1600); height: calc(var(--tall) * var(--k)); }
+.cover.is-two { --tall: 860; --at: 326; --k: calc(var(--broad) / 1274); }
+.cover.is-lying :is(.art, .no) { inset: 0 auto auto calc(var(--at) * -1 * var(--k)); width: calc(1600 * var(--k)); height: calc(860 * var(--k)); }
+.cover.is-lying:not(.is-rings, .is-cloud) .art { -webkit-mask-image: linear-gradient(90deg, #0004 16%, #000 48%); mask-image: linear-gradient(90deg, #0004 16%, #000 48%); }
+.cover.is-lying::after { width: 100%; background: radial-gradient(ellipse 60% 100% at 18% 100%, var(--foot) 20%, transparent); }
+.cover.is-lying b { left: calc(56 * var(--k)); bottom: calc(48 * var(--k)); right: 40%; font-size: max(17px, calc(84 * var(--k))); line-height: 1; letter-spacing: -.035em; }
+.cover.is-two b { left: calc(48 * var(--k)); font-size: max(17px, calc(74 * var(--k))); }
+.is-lying .her { -webkit-mask-image: linear-gradient(#000 calc((var(--tall) - 170 - var(--y)) * var(--k)), transparent calc((var(--tall) - 30 - var(--y)) * var(--k))); mask-image: linear-gradient(#000 calc((var(--tall) - 170 - var(--y)) * var(--k)), transparent calc((var(--tall) - 30 - var(--y)) * var(--k))); left: calc((var(--x) - var(--at)) * var(--k)); }
+
+/* the same world at the top of a page, always as wide as the window, so that the words keep their place in it */
+.world { position: absolute; inset: 0; overflow: hidden; background: var(--bg); --f: calc(var(--win) / 1600); --left: 0px; }
+.world :is(.art, .her, .no) { position: absolute; left: var(--left); top: 0; }
+.world :is(.art, .no) { width: calc(1600 * var(--f)); height: calc(860 * var(--f)); }
+.world :is(.art, .no):not(.is-wide) { display: none; }
+/* --side: on the left, where the words are, the picture keeps quiet, and so it does behind the menu */
+.world { --side: linear-gradient(90deg, #0004 16%, #000 48%); }
+.world.is-walks { --side: linear-gradient(90deg, #0000 22%, #000 48%); }
+.world.is-fit { --side: linear-gradient(90deg, #0000 45.5%, #000 60%); }
+.world.is-bits { --side: linear-gradient(90deg, #0001 43%, #000 60%); }
+.world.is-voice { --side: linear-gradient(90deg, #0000 43%, #000 56%); }
+.world:is(.is-slices, .is-packets) { --side: linear-gradient(90deg, #0000 44%, #000 56%); }
+.world.is-spare { --side: linear-gradient(90deg, #0000 40%, #000 54%); }
+.world { --over: linear-gradient(#0002 44px, #000 104px 84%, transparent); }
+.world .art { -webkit-mask: var(--side), var(--over); mask: var(--side), var(--over); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* what moves goes on below the words, and they reach farther down in a low window */
+.world { --below: linear-gradient(#0000 58%, #000 70%); }
+@media (max-height: 800px) { .world { --below: linear-gradient(#0000 66%, #000 78%); } }
+.world:is(.is-slices, .is-packets) .art { -webkit-mask: var(--over), var(--side), var(--below); mask: var(--over), var(--side), var(--below); -webkit-mask-composite: source-in, source-over; mask-composite: intersect, add; }
+.world:is(.is-rings, .is-cloud) .art { -webkit-mask-image: none; mask-image: none; }
+/* in a smaller window that lies, the words take up more of it */
+@media (max-width: 1240px) and (min-aspect-ratio: 13/10) {
+  .world.is-walks { --side: linear-gradient(90deg, #0000 39%, #000 56%); }
+  .world.is-spare { --side: linear-gradient(90deg, #0000 46%, #000 58%); }
+  .world:is(.is-fit, .is-voice, .is-slices, .is-packets) { --side: linear-gradient(90deg, #0000 48%, #000 60%); }
+  .world:is(.is-slices, .is-packets) .art { -webkit-mask-image: var(--over), var(--side), linear-gradient(#0000, #0000); mask-image: var(--over), var(--side), linear-gradient(#0000, #0000); }
+  .world.is-rings { --left: 6.5vw; --side: linear-gradient(90deg, #0000 31%, #000 44%); }
+  .world.is-rings .art { -webkit-mask-image: var(--side); mask-image: var(--side); }
+}
+/* in a small window that lies, the words need more room, and what is behind them moves on to the right */
+@media (max-width: 1000px) and (min-aspect-ratio: 13/10) { .world.is-rings { --left: 13vw; } .world.is-voice { --left: 2.4vw; } }
+/* upright: the cover itself, as wide as the window, and the words below it */
+@media (max-width: 1000px) and (max-aspect-ratio: 13/10) {
+  .world { --k: min(calc(var(--win) / 460), calc((100svh - 240px) / 560)); --left: calc(50% - 230 * var(--k)); }
+  .world :is(.art, .no) { top: 40px; width: calc(460 * var(--k)); height: calc(640 * var(--k)); overflow: visible; }
+  .world :is(.art, .no).is-wide { display: none; }
+  .world :is(.art, .no):not(.is-wide) { display: block; }
+  .world .art { -webkit-mask-image: none !important; mask-image: none !important; }
+  /* behind the menu there is only the ground */
+  .world::after { content: ""; position: absolute; inset: 0; background: var(--bg); -webkit-mask-image: linear-gradient(#000 36px, transparent 92px); mask-image: linear-gradient(#000 36px, transparent 92px); }
+  .world .no { z-index: 1; }
+}
+.world .her { width: calc(var(--w) * var(--f)); height: auto; margin: calc(var(--y) * var(--f)) 0 0 calc(var(--x) * var(--f)); }
+@media (max-width: 1000px) and (max-aspect-ratio: 13/10) {
+  .world { isolation: isolate; }
+  .world .her { --out: linear-gradient(#000 calc((470 - var(--uy)) * var(--k)), transparent calc((586 - var(--uy)) * var(--k))); z-index: 2; width: calc(var(--uw) * var(--k)); margin: calc(40px + var(--uy) * var(--k)) 0 0 calc(var(--ux) * var(--k)); -webkit-mask-image: var(--out); mask-image: var(--out); }
+}
+
+/* ---------- what moves: a line that is drawn, rings that turn, cells that light up. Only while it can be seen (.is-live) */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .art .runs { stroke-dasharray: 100; animation: run 15s cubic-bezier(.4, 0, .3, 1) infinite; animation-delay: calc(var(--i, 0) * -.35s - 3s); }
+  @keyframes run { 0% { stroke-dashoffset: 100; opacity: 1; } 24%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .art .turns { animation: turn var(--s) linear infinite; }
+  @keyframes turn { to { rotate: 1turn; } }
+  .art .speaks { transform-box: fill-box; transform-origin: 50% 50%; animation: speak 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.37s); }
+  @keyframes speak { to { scale: 1 var(--to); } }
+  @keyframes sound { 0%, 46%, 100% { opacity: .62; } 14% { opacity: 1; } }
+  .art .blinks { animation: blink 9s steps(1) infinite; animation-delay: var(--at); }
+  @keyframes blink { 0% { opacity: .9; } 34% { opacity: 0; } 48% { opacity: .9; } 78% { opacity: .15; } }
+  .art .flows { animation: flow var(--s) linear infinite; }
+  @keyframes flow { to { transform: translateX(var(--by)); } }
+  /* a layer of its own: without it the browser would draw the whole planet again for every step */
+  .art .round { offset-path: ellipse(var(--rx) var(--ry) at 0 0); offset-rotate: 0deg; animation: orbit 16s linear infinite; will-change: transform; }
+  @keyframes orbit { from { offset-distance: 12%; } to { offset-distance: 112%; } }
+  .art .nods { animation: sound 5s ease-in-out infinite; animation-delay: calc(var(--i) * .2s - 5s); }
+  .art .falls { animation: fall 3.4s linear infinite; }
+  @keyframes fall { 0% { transform: none; } 16% { transform: translate(var(--s), var(--d)); } 32% { transform: translate(0, calc(2 * var(--d))); } 48% { transform: translate(calc(-1 * var(--s)), calc(3 * var(--d))); } 64% { transform: translate(0, calc(4 * var(--d))); } 80% { transform: translate(var(--s), calc(5 * var(--d))); opacity: 1; } 100% { transform: translate(0, calc(6 * var(--d))); opacity: 0; } }
+  .js .art:not(.is-live) * { animation-play-state: paused !important; }
+}

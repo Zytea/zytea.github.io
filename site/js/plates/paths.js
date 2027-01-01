@@ -4,17 +4,16 @@
    passes it on. The ink that follows the light is the tree of quickest ways; a line is as strong as the number of
    stars that get their light through it.
    Off the lines light is slower: every star that is reached sends out a ring, and the edge of all rings together is
-   the coast you see. One blue line is left behind every hour, every sixth is darker. The brass rim is the clock, 24
-   hours round, with a mark for every star at the moment it was reached. To change it: STARS and SEED make the sky,
-   PACE is how many hours pass in a second, ROUND how many seconds the light stays with one star, SLOW how much slower
-   light is off the lines (below 1.61 it would sometimes overtake the light on them). */
-import { clamp, mix, sides, smooth, INK, SOFT, BRASS, RED, PI, TAU } from './kit.js';
+   the shore you see. The round of the sky is white, and what the light has reached is blue. One line is left behind
+   in the blue every hour, every sixth is white. The rim is the clock, 24 hours round, one field for every hour,
+   with a stroke for every star at the moment it was reached. Red is where the light comes from, and the one way that
+   is being shown.
+   To change it: STARS and SEED make the sky, PACE is how many hours pass in a second, ROUND how many seconds the
+   light stays with one star, SLOW how much slower light is off the lines (below 1.61 it would sometimes overtake the
+   light on them), WIPE how many seconds it takes to clear the sky for a new start. */
+import { clamp, ink, mix, sides, smooth, FACE, HERS, INK, LIGHT, RED, SOFT, PI, TAU } from './kit.js';
 
-const STARS = 78, SEED = 11, PACE = 2.1, ROUND = 22, SLOW = 1.65, LIGHT = '255,200,100';
-const METAL = [
-  [0, '#fffcf3'], [.12, '#dcc18c'], [.27, '#b48d50'], [.42, '#efdfba'], [.55, '#fffcf3'], [.7, '#c49e5e'],
-  [.86, '#ecd9b0'], [1, '#fffcf3']
-];
+const STARS = 78, SEED = 11, PACE = 2.1, ROUND = 22, SLOW = 1.65, WIPE = 1.3;
 const { cos, sin, hypot, min, max, floor, exp, atan2, acos } = Math, soft = x => smooth(0, 1, x);
 const part = (a, b, from, to) => [
   [mix(a[0], b[0], from), mix(a[1], b[1], from)],
@@ -119,8 +118,8 @@ const filled = (s, r) => max(
 
 export default {
   ratio: 1.14,
-  label: 'A round star chart with a brass clock as its rim. Light spreads from one star along thin lines to all the '
-    + 'others, and the quickest way to each of them stays drawn in ink.',
+  label: 'A round star chart with a clock of 24 hours as its rim. Light spreads from one star along thin lines to all '
+    + 'the others, and the quickest way to each of them stays drawn in ink.',
   hint: 'Tap a star to start there, rest on one to see the way',
   start() {
     const map = sky(), all = map.P.map((_, i) => run(map.near, i)), hours = 23.4 / max(...all.map(r => r.end));
@@ -137,9 +136,11 @@ export default {
   draw(k, s, o) {
     const c = k.c,
       { w, h, small } = o,
-      big = clamp(w / 900, 1, 1.5),
+      size = small ? 13 : max(13.5, w * .0195),
+      fat = small ? .72 : 1,
+      zone = small ? 4.5 : 7,
       edge = min(w, h) / 2 - 2,
-      band = max(17, edge * .054),
+      band = small ? 21 : max(26, edge * .1),
       R = edge - band,
       X = w / 2,
       Y = h / 2,
@@ -147,12 +148,7 @@ export default {
     const far = R / s.hours,
       P = s.P.map(([x, y]) => [X + x * R, Y + y * R]),
       sharp = c.getTransform().a,
-      turn = t => t / 24 * TAU - PI / 2,
-      hoop = r => {
-        const p = new Path2D();
-        p.arc(X, Y, r, 0, TAU);
-        return p;
-      };
+      turn = t => t / 24 * TAU - PI / 2;
     const spoke = (p, a, r, q) => {
         p.moveTo(X + cos(a) * r, Y + sin(a) * r);
         p.lineTo(X + cos(a) * q, Y + sin(a) * q);
@@ -162,18 +158,20 @@ export default {
         g.strokeStyle = colour;
         g.stroke(path);
       };
-    const clear = (g, chart) => { // an empty sheet, or one with the chart on it
-      g.restore();
-      g.save();
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, w * sharp + 1, h * sharp + 1);
-      if (chart) g.drawImage(chart.canvas, 0, 0);
-      g.setTransform(sharp, 0, 0, sharp, 0, 0);
+    const inside = g => {
       g.beginPath();
       g.arc(X, Y, R, 0, TAU);
       g.clip();
     };
-    // what never changes is drawn once: the dish, the net of the sky, dust, all roads, the brass of the rim
+    const clear = g => { // an empty sheet, on which only the round of the sky can be drawn
+      g.restore();
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, w * sharp + 1, h * sharp + 1);
+      g.setTransform(sharp, 0, 0, sharp, 0, 0);
+      inside(g);
+    };
+    // what never changes is drawn once: the net of the sky, dust, all roads. It lies on the white and on the blue
     if (s.size !== `${w} ${h} ${sharp}`) {
       s.size = `${w} ${h} ${sharp}`;
       s.lines = 0;
@@ -182,7 +180,6 @@ export default {
         '2d'
       ));
       const g = s.sheets[2],
-        shade = g.createRadialGradient(X - R * .2, Y - R * .3, R * .1, X, Y, R),
         net = new Path2D(),
         dust = new Path2D(),
         roads = new Path2D(),
@@ -190,11 +187,6 @@ export default {
         S = sin(lean),
         C = cos(lean);
       clear(g);
-      shade.addColorStop(0, '#fff');
-      shade.addColorStop(.65, '#eef3fa');
-      shade.addColorStop(1, '#c9d6ea');
-      g.fillStyle = shade;
-      g.fillRect(0, 0, w, h);
       for (let a = -60; a < 80; a += 15) {
         const q = a * PI / 180, r = cos(q) / (S + sin(q)) * R;
         net.moveTo(X + Math.abs(r), Y - C / (S + sin(q)) * R);
@@ -208,7 +200,7 @@ export default {
       net.moveTo(X, Y - R);
       net.lineTo(X, Y + R);  // and lines through it
       for (const [x, y, r] of s.dust) {
-        const q = r * (.55 + .45 * u);
+        const q = r * (small ? .62 : .86);
         dust.moveTo(X + x * R + q, Y + y * R);
         dust.arc(X + x * R, Y + y * R, q, 0, TAU);
       }
@@ -220,30 +212,17 @@ export default {
           roads.lineTo(...b);
         }
       }
-      pen(g, net, .6, 'rgba(20,26,51,.1)');
-      g.fillStyle = 'rgba(20,26,51,.28)';
+      pen(g, net, .8 * fat, ink(.2));
+      g.fillStyle = INK;
       g.fill(dust);
-      pen(g, roads, .75, 'rgba(20,26,51,.3)');
-      const metal = g.createConicGradient(.6, X, Y), fine = new Path2D();
-      for (const [q, v] of METAL) metal.addColorStop(q, v);
-      for (let i = 0; i < 144; i++) spoke(fine, turn(i / 6), R, R + (i % 6 ? i % 3 ? 2 : 3 : 5) * max(u, .8));
-      g.restore();
-      g.save();
-      g.setTransform(sharp, 0, 0, sharp, 0, 0);
-      const rim = [
-        [hoop(R + band / 2), band, metal],
-        [hoop(R), 1.1, '#7d5e28'],
-        [hoop(edge), .8, '#8a6a30'],
-        [hoop(edge - 2.6 * big), .5, 'rgba(93,68,24,.6)'],
-        [fine, .7, '#5d4418']
-      ];
-      for (const line of rim) pen(g, ...line);
-      clear(s.sheets[0], g);
+      pen(g, roads, 1 * fat, ink(.62));
+      clear(s.sheets[0]);
     }
+    const lightOf = () => o.still || s.quick ? 99 : (o.time - s.since) * PACE;
     const begin = (i, quick) => { // a new start gets the sheet of the one before last
       s.sheets.unshift(...s.sheets.splice(1, 1));
-      clear(s.sheets[0], s.sheets[2]);
-      s.old = quick ? null : { from: s.from, at: o.time };
+      clear(s.sheets[0]);
+      s.old = quick ? null : { from: s.from, at: o.time, light: lightOf() };
       Object.assign(s, { from: i, since: o.time, quick, lines: 0, goal: -1 });
     };
     // whoever taps a star starts there, whoever drags carries the start along, whoever points asks for the way
@@ -282,20 +261,21 @@ export default {
     }
     const T = o.time - s.since,
       way = s.all[s.from],
-      full = way.full ??= filled(s, way),
+      whole = r => r.full ??= filled(s, r),
+      full = whole(way),
       { at, via, order } = way,
-      light = o.still || s.quick ? 99 : T * PACE,
+      light = lightOf(),
       open = light < full,
       done = light >= way.end,
       rest = s.quick ? T - .6 : T - way.end / PACE,
       [sx, sy] = P[s.from];
-    const rings = (t, who = order) => {
+    const rings = (r, t) => {
       const p = new Path2D();
-      for (const i of who)
-        if (at[i] < t) {
-          const r = (t - at[i]) / SLOW * far;
-          p.moveTo(P[i][0] + r, P[i][1]);
-          p.arc(...P[i], r, 0, TAU);
+      for (const i of r.order)
+        if (r.at[i] < t) {
+          const q = (t - r.at[i]) / SLOW * far;
+          p.moveTo(P[i][0] + q, P[i][1]);
+          p.arc(...P[i], q, 0, TAU);
         }
       return p;
     };
@@ -308,38 +288,47 @@ export default {
       return p;
     };
 
-    // the chart, and on it the hours that are over: each is drawn once. The sheet of the start before fades away
-    const [now, last] = s.sheets,
-      lay = (g, alpha) => {
-        c.globalAlpha = alpha;
-        c.drawImage(g.canvas, 0, 0, w * sharp, h * sharp, 0, 0, w, h);
-        c.globalAlpha = 1;
+    // the sky, white, and blue as far as the light has come. The print of the start before is wiped off from the new
+    // star outwards
+    const [now, last, net] = s.sheets,
+      lay = g => c.drawImage(g.canvas, 0, 0, w * sharp, h * sharp, 0, 0, w, h),
+      sea = (r, t) => {
+        c.fillStyle = HERS;
+        if (t >= whole(r)) { c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill(); } else c.fill(rings(r, t));
+      },
+      gone = s.old ? soft((o.time - s.old.at) / WIPE) : 1,
+      before = gone < 1 && s.old,
+      wiped = gone * 2.02 * R,
+      outside = draw => {
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, w, h);
+        c.arc(sx, sy, wiped, 0, TAU, true);
+        c.clip();
+        draw();
+        c.restore();
       };
     let work = s.quick && o.dt ? 5 : 99;
     while (s.lines + 1 <= min(light, full) && work--) {
       const t = ++s.lines;
-      now.fillStyle = 'rgba(52,84,180,.019)';
-      now.fill(rings(t));
-      pen(now, arcs(coast(s, way, t)), t % 6 ? .6 : 1.1, `rgba(43,72,160,${t % 6 ? .32 : .55})`);
+      pen(now, arcs(coast(s, way, t)), (t % 6 ? .9 : 2) * fat, t % 6 ? ink(.6) : LIGHT);
     }
-    const fade = s.old ? 1 - soft((o.time - s.old.at) / 1.6) : 0;
-    lay(now, 1);
-    if (fade > 0) lay(last, fade);
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    if (open && light > 0) { // the newest coast, with light behind it
-      const L = coast(s, way, light), line = arcs(L);
-      c.save();
-      c.beginPath();
-      c.arc(X, Y, R, 0, TAU);
-      c.clip();
-      c.save();
-      c.clip(rings(light, new Set(L.map(l => l[0]))));
-      for (const [q, a] of [[54, .05], [34, .08], [19, .13], [9, .22]]) pen(c, line, q * u, `rgba(255,186,84,${a})`);
-      c.restore();
-      pen(c, line, 1.1, '#b07a1e');
-      c.restore();
+    c.lineCap = c.lineJoin = 'round';
+    k.disc(X, Y, R, LIGHT, 0);
+    c.save();
+    inside(c);
+    if (before) outside(() => sea(s.all[before.from], before.light));
+    sea(way, light);
+    lay(net);
+    if (before) outside(() => lay(last));
+    lay(now);
+    if (open && light > 0) { // the newest shore, with two white lines in the shallow water behind it
+      for (const [back, width] of small ? [[.3, 1]] : [[.5, 1.1], [.24, 1.5]])
+        if (light > back) pen(c, arcs(coast(s, way, light - back)), width, LIGHT);
+      pen(c, arcs(coast(s, way, light)), 2.4 * fat, INK);
     }
+    if (before) k.ring(sx, sy, wiped, { width: 1.6 * fat });
+    c.restore();
 
     // the tree of quickest ways, inked as far as the light has come. f: how wide a stroke is where it starts, g where
     // it ends
@@ -351,27 +340,22 @@ export default {
       c.lineTo(ax - x * f, ay - y * f);
       c.closePath();
     };
-    const tree = (r, upto, alpha) => {
+    const tree = (r, upto) => {
       c.beginPath();
       for (let i = 1; i < STARS; i++) {
         const v = r.order[i],
           p = r.via[v],
           d = r.at[v] - r.at[p],
-          q = 5.5 * u / (d * far),
-          e = min(1 - q, (upto - r.at[p]) / d);
-        if (e <= q) continue;
-        const f = (.4 + 6.2 * (r.load[v] / STARS) ** .72) * u;
-        stroke(...part(P[p], P[v], q, e), f, f * (1 - .5 * e));
+          e = min(1, (upto - r.at[p]) / d);
+        if (e <= 0) continue;
+        const f = (1.5 + 6 * (r.load[v] / STARS) ** .72) * (small ? .62 : max(u, .8));
+        stroke(...part(P[p], P[v], 0, e), f, f * (1 - .4 * e));
       }
-      c.globalAlpha = alpha;
-      c.fillStyle = c.strokeStyle = INK;
-      c.lineWidth = .5;
+      c.fillStyle = INK;
       c.fill();
-      c.stroke();
-      c.globalAlpha = 1;
     };
-    if (fade > 0) tree(s.all[s.old.from], 99, fade);
-    tree(way, light, 1);
+    if (before) outside(() => tree(s.all[before.from], before.light));
+    tree(way, light);
 
     // light on its way along every line, from both ends, until the two meet
     if (!done) {
@@ -382,17 +366,12 @@ export default {
           const x = light - at[a];
           if (x <= 0 || x >= d || light > (at[a] + at[b] + d) / 2) continue;
           const [t, z] = part(P[a], P[b], max(0, x / d - 26 * u / (d * far)), x / d);
-          stroke(t, z, 0, 2.4 * u);
+          stroke(t, z, 0, 2.6 * u);
           Z.push(z);
         }
-      c.fillStyle = `rgba(${LIGHT},.95)`;
+      c.fillStyle = INK;
       c.fill();
-      for (const [r, colour] of [[7, `rgba(${LIGHT},.16)`], [4, `rgba(${LIGHT},.4)`], [1.7, '#8a5f1c']]) {
-        c.beginPath();
-        for (const [x, y] of Z) { c.moveTo(x + r * u, y); c.arc(x, y, r * u, 0, TAU); }
-        c.fillStyle = colour;
-        c.fill();
-      }
+      for (const z of Z) k.disc(...z, small ? 1.8 : 2.8, LIGHT, 1.4 * fat);
     }
 
     // the way to one star: the one that is pointed at or, when all is drawn, a few far ones in turn
@@ -401,7 +380,8 @@ export default {
       goal = s.goal >= 0 ? s.goal
         : o.still ? order[STARS - 1]
         : done && rest > 0 && !pull ? order[floor((STARS - 1) * (1 - .22 * (floor(rest / 3.2) % 4)))]
-        : -1;
+        : -1,
+      seen = auto && !o.still ? 1 - soft((p - .88) * 8) : 1;
     if (goal >= 0) {
       const W = [], L = [0], grow = auto && !o.still ? soft(p * 3.5) : 1;
       let q = goal;
@@ -414,72 +394,104 @@ export default {
           return part(W[i - 1], W[i], 0, clamp((x - L[i - 1]) / (L[i] - L[i - 1]), 0, 1))[1];
         },
         G = [...W.filter((_, i) => L[i] < all * grow), along(all * grow)];
-      c.globalAlpha = auto && !o.still ? 1 - soft((p - .88) * 8) : 1;
-      for (const [q, colour] of [
-        [15, `rgba(${LIGHT},.16)`], [8, `rgba(${LIGHT},.42)`], [3.6, '#ffe9b8'], [1.5, BRASS]
-      ])
-        k.line(G, q * u, colour);
-      if (!o.still) {
-        const [x, y] = along(o.time * .4 % 1 * all * grow);
-        k.glow(x, y, 18 * u, LIGHT, .9);
-        k.dot(x, y, 2 * u, '#fff');
-      }
+      c.globalAlpha = seen;
+      for (const [q, colour] of [[small ? 6 : 9, LIGHT], [small ? 2.8 : 4.4, RED]]) k.line(G, q, colour);
       c.globalAlpha = 1;
     }
 
-    // the stars; one that has just been reached flares up
+    // the stars: black dots as long as they wait, a white round with an ink edge once the light is there. One that has
+    // just been reached sends out a ring
     P.forEach(([x, y], i) => {
       if (i === s.from) return;
       const fresh = light - at[i],
-        m = s.mag[i] * u * (o.still ? 1 : 1 + .07 * sin(o.time * 1.7 + i * 7)),
-        tone = fresh >= 0 ? INK : '#7f8aa5';
-      if (fresh >= 0 && fresh < 3.5) k.glow(x, y, 23 * u, LIGHT, .95 * exp(-fresh * 1.4));
-      if (m > 4 * u) k.star(x, y, m, tone); else k.dot(x, y, m, tone);
+        lit = fresh >= 0 || before && s.all[before.from].at[i] <= before.light && hypot(x - sx, y - sy) > wiped,
+        big = s.mag[i] > 5,
+        m = s.mag[i] * u * (o.still ? 1 : 1 + .07 * sin(o.time * 1.7 + i * 7));
+      if (fresh >= 0 && fresh < 1.6)
+        k.ring(x, y, (5 + 13 * soft(fresh / 1.6)) * max(u, .7), { width: 2.4 * (1 - fresh / 1.6) * fat, colour: LIGHT });
+      if (lit) k.disc(x, y, big ? (s.mag[i] > 9 ? 8.6 : 6.4) * (small ? .66 : 1) : small ? 2.2 : 3.5, LIGHT, 1.5 * fat);
+      if (big) k.star(x, y, lit ? min(m, s.mag[i] > 9 ? 7 : 5) : m, INK); else if (!lit) k.dot(x, y, small ? 1.5 : 2.4, INK);
     });
-    k.glow(sx, sy, 32 * u, '255,140,100', .5);
-    k.ring(sx, sy, 9 * u, { width: .9, colour: RED });
-    k.star(sx, sy, 17 * u, RED);
+    if (goal >= 0 && !o.still) {      // light runs along the way that is shown
+      const W = [];
+      let q = goal;
+      while (q >= 0) { W.unshift(P[q]); q = via[q]; }
+      const L = W.map((b, i) => i ? hypot(b[0] - W[i - 1][0], b[1] - W[i - 1][1]) : 0), all = L.reduce((a, b) => a + b, 0);
+      let x = o.time * .4 % 1 * all * (auto ? soft(p * 3.5) : 1), i = 1;
+      while (i < W.length - 1 && x > L[i]) x -= L[i++];
+      if (W.length > 1) {
+        c.globalAlpha = seen;
+        k.disc(...part(W[i - 1], W[i], 0, clamp(x / L[i], 0, 1))[1], small ? 3 : 4.6, LIGHT, 1.6 * fat);
+        c.globalAlpha = 1;
+      }
+    }
+    k.disc(sx, sy, small ? 9 : 14.5, LIGHT, 1.8 * fat);
+    k.star(sx, sy, small ? 8.8 : 14.2, RED);
 
-    // the rim: a clock of 24 hours, a mark for every star, and a small sun that keeps the time
-    const ends = turn(min(light, way.end)), marks = new Path2D(), sun = [X + cos(ends) * R, Y + sin(ends) * R];
-    for (const v of order) if (at[v] <= light) spoke(marks, turn(at[v]), R - 3 * u, R - 11 * u);
-    pen(c, marks, 1, INK);
-    for (let i = 0; i < 24; i += R > 270 ? 1 : small ? 6 : 3)
-      k.text(String(i), X + cos(turn(i)) * (R + band * .6), Y + sin(turn(i)) * (R + band * .6), {
-        size: 12 * big,
-        colour: '#5d4418',
+    // the rim: a clock of 24 hours, one field for each, a stroke for every star, and a small sun that keeps the time
+    const ends = turn(min(light, way.end)), marks = new Path2D(), fine = new Path2D(), hours = new Path2D();
+    for (const v of order) if (at[v] <= light) spoke(marks, turn(at[v]), R, R - (small ? 5 : 8.5));
+    pen(c, marks, 1.6 * fat, INK);
+    c.beginPath();
+    c.arc(X, Y, edge, 0, TAU);
+    c.arc(X, Y, R, 0, TAU, true);
+    c.fillStyle = LIGHT;
+    c.fill();
+    k.zebra(X, Y, edge - zone, edge, 12, { turn: turn(0), width: 1.2 * fat });
+    k.ring(X, Y, edge, { width: 1.8 * fat });
+    for (let i = 0; i < 24 * (small ? 4 : 12); i++) {
+      const n = small ? 4 : 12;
+      spoke(i % n ? fine : hours, turn(i / n), R, R + (small ? 2.8 : i % n ? i % (n / 2) ? 2.6 : 4 : 6));
+    }
+    pen(c, fine, .9 * fat, INK);
+    pen(c, hours, 1.6 * fat, INK);
+    k.ring(X, Y, R, { width: 2.4 * fat });
+    if (light > 0) k.ring(X, Y, R + 1.6 * fat, { width: 5 * fat, from: turn(0), to: ends });
+    const mid = R + (band - zone) * .6;
+    for (let i = 0; i < 24; i += R > 220 ? 1 : small ? 3 : 2)
+      k.text(String(i), X + cos(turn(i)) * mid, Y + sin(turn(i)) * mid, {
+        size: small ? 12.5 : size,
+        colour: INK,
+        weight: i % 6 ? 500 : 700,
         align: 'center',
         halo: false,
-        turn: turn(i) + PI / 2
+        turn: turn(i) + (i > 6 && i < 18 ? -PI / 2 : PI / 2)
       });
-    k.glow(...sun, band * 1.4, '255,186,60', .95);
-    k.dot(...sun, 5 * max(u, .8), '#fffdf4');
-    k.ring(...sun, 5 * max(u, .8), { width: 1.1, colour: '#7d5e28' });
+    const inset = R - (small ? 4.5 : 7);      // the sun and the red star hang inside the line, clear of the numerals
+    k.sun(X + cos(ends) * inset, Y + sin(ends) * inset, small ? 4 : 6, { rays: 12, turn: ends });
 
     // in the corner: how many stars have light. At a star: when it got there
-    const [left] = sides(w, small);
-    k.text('stars reached', left, small ? 9 : 12 * big, { size: small ? 12 : 13 * big, colour: SOFT, halo: false });
-    k.text(String(order.filter(i => at[i] <= light).length), left, small ? 26 : 38 * big, {
-      size: small ? 20 : 30 * big,
-      weight: 300,
-      halo: false
-    });
+    const [left] = sides(w, small), top = small ? 13 : w * .03, count = order.filter(i => at[i] <= light).length;
+    k.text(String(count), left, top, { size: small ? 20 : w * .035, face: FACE, halo: false });
+    k.text(small ? 'reached' : count === 1 ? 'star reached' : 'stars reached', left, top + (small ? 18 : w * .031),
+      { size, colour: SOFT, halo: small });
     if (goal < 0) return;
     const [gx, gy] = P[goal],
       [px, py] = P[via[goal]],
       when = `${at[goal].toFixed(1)} h`,
       l = hypot(gx - px, gy - py),
-      long = when.length * 4.4 * big + 5,
-      hour = turn(at[goal]);
-    let tx = gx + (gx - px) / l * (long + 13 * u), ty = gy + (gy - py) / l * 21 * max(u, .8);
-    if (hypot(Math.abs(tx - X) + long, ty - Y) > R - 6) {
-      tx = gx + (gx > X ? -1 : 1) * (long + 13 * u);
-      ty = gy + (gy > Y ? -1 : 1) * 14;
+      long = when.length * size * .3 + 4,
+      hour = turn(at[goal]),
+      ring = small ? 8 : 12.5,
+      busy = [...P];
+    // the hour stands where it covers no star and no part of the way, on the far side if it can
+    for (let i = goal; via[i] >= 0; i = via[i]) for (const f of [.2, .4, .6, .8]) busy.push(part(P[i], P[via[i]], 0, f)[1]);
+    let tx = gx, ty = gy, least = 1e9;
+    for (let i = 0; i < 16; i++) {
+      const a = i * TAU / 16,
+        qx = gx + cos(a) * (long + ring + 6),
+        qy = gy + sin(a) * (ring + size),
+        cost = busy.filter(([x, y]) => Math.abs(x - qx) < long + 7 && Math.abs(y - qy) < size * .7 + 5).length
+          + (hypot(Math.abs(qx - X) + long, Math.abs(qy - Y) + size * .6) > R - 10 ? 50 : 0)
+          - .6 * (cos(a) * (gx - px) + sin(a) * (gy - py)) / l;
+      if (cost < least) { least = cost; tx = qx; ty = qy; }
     }
-    c.globalAlpha = auto && !o.still ? soft(p * 4 - .6) * (1 - soft((p - .88) * 8)) : 1;
-    k.ring(gx, gy, 8 * u, { width: 1.1, colour: BRASS });
-    k.star(X + cos(hour) * (R - 7 * u), Y + sin(hour) * (R - 7 * u), 10 * u, BRASS);
-    k.text(when, tx, ty, { size: 13 * big, weight: 600, colour: '#7d5e28', align: 'center' });
+    c.globalAlpha = auto && !o.still ? soft(p * 4 - .6) * seen : 1;
+    k.ring(gx, gy, ring, { width: 5 * fat, colour: LIGHT });
+    k.ring(gx, gy, ring, { width: 2.4 * fat, colour: RED });
+    k.star(X + cos(hour) * inset, Y + sin(hour) * inset, small ? 9 : 14.5, LIGHT);
+    k.star(X + cos(hour) * inset, Y + sin(hour) * inset, small ? 7 : 11, RED);
+    k.text(when, tx, ty, { size: size * 1.08, weight: 700, align: 'center', halo: light > at[goal] ? HERS : LIGHT });
     c.globalAlpha = 1;
   }
 };

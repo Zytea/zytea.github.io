@@ -1,13 +1,18 @@
 ---
 repo: STA2001-Spring-26
 plate: sums
-caption: Every falling star is the average of eight throws from the crooked cloud at the top. The brass bell is computed from nothing but the mean and the variance of that cloud, and the heap fills it.
+caption: Every falling star is the average of eight throws from the crooked cloud at the top. The bell is computed from nothing but the mean and the variance of that cloud, and the heap fills it.
+chapter: 3
+drawn: needle | portraits
+score: 1 2 / 3 4
+live: right
 summary: Probability from the first counting of outcomes to the theorem behind the bell curve.
-topics: Properties of probability | Method of enumeration | Conditional probability | Bayes' theorem | Binomial distribution | Poisson distribution | Exponential, gamma and chi-square | Normal distribution | Correlation coefficient | Bivariate normal distribution | Moment generating functions | Central limit theorem | Chebyshev's inequality | Law of large numbers
+topics: Properties of probability > review/review_1.md#section-11-properties-of-probability | Method of enumeration > review/review_1.md#section-12-method-of-enumeration | Conditional probability > review/review_1.md#section-13-conditional-probability | Bayes' theorem > review/review_1.md#section-15-bayess-theorem | Binomial distribution > review/review_1.md#24-binomial-distribution | Poisson distribution > review/review_1.md#section-26-poisson-distribution | Exponential, gamma and chi-square > review/review_1.md#section-32-exponential-gamma-and-chi-square | Normal distribution > review/review_1.md#33-normal-distribution | Correlation coefficient > review/review_2.md#section-42-the-correlation-coefficient | Bivariate normal distribution > review/review_2.md#section-45-bivariate-normal-distribution | Moment generating functions > review/review_2.md#section-54-moment-generating-function-technique | Central limit theorem > review/review_2.md#section-56-the-central-limit-theorem | Chebyshev's inequality > review/review_2.md#section-58-chebyshevs-inequality-and-convergence-in | Law of large numbers > review/review_2.md#law-of-large-numbers-lln
+also: stats, 概率, 统计
 ---
 ## A course retold lecture by lecture
 
-The notes follow the lectures one by one, in English. Nearly every one begins with a look back at the last and then climbs from an example to a definition, a theorem and its proof, and down again to examples: tulip bulbs, balloons at a shooting game, chips drawn from bowls, telephone calls. There is a review at half time and one at the end, a short version of the whole course, a formula sheet and a final paper with solutions. Part of the text builds on someone else's notes from an earlier summer. Despite its name the course is about probability. Statistics only looks in at the door, with the sample mean, the sample variance and Student's t.
+My notes follow the lectures one by one, in English. Nearly every one begins with a look back at the last and then climbs from an example to a definition, a theorem and its proof, and down again to examples: tulip bulbs, balloons at a shooting game, chips drawn from bowls, telephone calls. There is a review at half time and one at the end, a short version of the whole course, a formula sheet and a final paper with solutions. Part of the text builds on someone else's notes from an earlier summer. Despite its name the course is about probability. Statistics only looks in at the door, with the sample mean, the sample variance and Student's t.
 
 ## A positive test that says very little
 

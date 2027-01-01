@@ -1,0 +1,92 @@
+/* The page for an address that does not exist (tools/lost.mjs): she drives past in the sun, and the 404 blows away behind her.
+   --f: one unit of the frame, on which the painting lies: here it is always as wide as the window. --k: one unit of the digits, which
+   are 4.84 of them high. --drop: how much lower all of it stands in a high window, and how much higher in a low one, as far as the
+   menu lets it. --car-top: where the painting begins */
+.lost { --f: calc(var(--win) / 1600); --k: calc(66 * var(--f)); --more: calc(100svh - 860 * var(--f)); --drop: max(calc(62px - 68 * var(--f)), min(var(--more), calc(.36 * var(--more)))); --car-top: calc(var(--drop) + 104 * var(--f));
+  position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip;
+  background: linear-gradient(transparent calc(var(--car-top) + 330 * var(--f)), #edeef0 calc(var(--car-top) + 640 * var(--f)), #e6e3e3),
+    radial-gradient(74% calc(var(--car-top) + 620 * var(--f)) at 88% 4%, #ffffff 0, #f7f0e4 22%, #f5f2ed 44%, #fff0 82%), linear-gradient(90deg, #8c9db1, #b1becc 46%, #dde3e9); }
+.drive { position: absolute; inset: 0; isolation: isolate; }
+.drive .frame { top: calc(var(--car-top) - 104 * var(--f)); }
+
+/* the trees: their greys become the blue and the light of a bright day, and above they dissolve into the sky */
+.trees { filter: url(#breeze); -webkit-mask: linear-gradient(transparent 1%, #000 38% 56%, transparent 64%); mask: linear-gradient(transparent 1%, #000 38% 56%, transparent 64%); }
+.lost h1 { position: absolute; left: calc(26 * var(--f)); top: calc(var(--drop) + 68 * var(--f)); }
+.digits { width: calc(23.4 * var(--k)); height: auto; overflow: visible; fill: url(#coral); }
+.blown { fill: url(#gone); }
+.is-car .view { -webkit-mask: linear-gradient(#000 80%, transparent 99%), var(--car) 0 0 / 100% 100%; -webkit-mask-composite: source-in; mask: linear-gradient(#000 80%, transparent 99%), var(--car) 0 0 / 100% 100%; mask-composite: intersect; filter: brightness(1.03) contrast(1.03); }
+
+/* streaks of light: behind the digits, and a few before them. All of one kind have the same period, so that they can go on for ever */
+.rush { --p: calc(1500 * var(--f)); position: absolute; top: calc(var(--car-top) - 40 * var(--f)); left: calc(-1 * var(--p)); right: 0; height: calc(370 * var(--f));
+  background:
+    linear-gradient(90deg, transparent 4%, #fff 22%, transparent 46%) 0 12% / var(--p) calc(4 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 40%, #ffffffd9 66%, transparent 92%) 0 31% / var(--p) calc(9 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 58%, #fff 70%, transparent 84%) 0 52% / var(--p) calc(3 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 8%, #ffffffe6 34%, transparent 58%) 0 74% / var(--p) calc(7 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 62%, #fff 78%, transparent 97%) 0 92% / var(--p) calc(4 * var(--f)) repeat-x; }
+.rush.is-fast { --p: calc(1900 * var(--f));
+  background:
+    linear-gradient(90deg, transparent 50%, #fff 64%, transparent 88%) 0 20% / var(--p) calc(3 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 14%, #fff 26%, transparent 44%) 0 43% / var(--p) calc(5 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 66%, #fff 80%, transparent 96%) 0 66% / var(--p) calc(3 * var(--f)) repeat-x,
+    linear-gradient(90deg, transparent 2%, #fff 12%, transparent 30%) 0 83% / var(--p) calc(4 * var(--f)) repeat-x; }
+
+/* light from between the trees runs over the car, on the slope of the letters. --l: from one group of rays to the next, across them */
+.shine { --p: calc(2200 * var(--f)); --l: calc(.8 * var(--p)); position: absolute; top: var(--car-top); left: calc(-1 * var(--p)); right: 0; height: calc(737 * var(--f)); opacity: .34; mix-blend-mode: soft-light;
+  background: repeating-linear-gradient(-53.13deg, transparent 0 calc(.1 * var(--l)), #fff calc(.17 * var(--l)) calc(.22 * var(--l)), transparent calc(.32 * var(--l)) calc(.46 * var(--l)), #fff calc(.51 * var(--l)), transparent calc(.58 * var(--l)) calc(.72 * var(--l)), #fff calc(.8 * var(--l)) calc(.83 * var(--l)), transparent calc(.92 * var(--l)) var(--l));
+  -webkit-mask: linear-gradient(transparent, #000 20% 70%, transparent); mask: linear-gradient(transparent, #000 20% 70%, transparent); }
+
+/* the first words stand on the door of the car, along its edge */
+.nobody { position: relative; padding: calc(var(--drop) + 738 * var(--f)) var(--edge) calc(20 * var(--u)); }
+.says { font-weight: 700; letter-spacing: -.02em; }
+.says span { color: var(--mark); }
+.maybe p, .maybe ul { display: inline; }
+.maybe p { margin-right: 10px; }
+.maybe b { overflow-wrap: anywhere; }
+.maybe li { display: inline-block; margin-right: 16px; }
+.maybe a { display: inline-block; padding: 6px 0; font-weight: 650; }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin-top: 8px; }
+.ways .crumbs a { text-decoration: none; }
+@media (min-aspect-ratio: 29/20) {
+  .nobody { position: static; }
+  .maybe, .ways { position: relative; }
+  .says { position: absolute; left: calc(538 * var(--f)); top: calc(var(--car-top) + 578 * var(--f)); font-size: calc(42 * var(--f)); line-height: 1.12; white-space: nowrap; transform: rotate(-2.9deg); transform-origin: 0 0; }
+}
+/* a telephone that is held level: everything moves up a little, so that the words are in the window */
+@media (min-aspect-ratio: 29/20) and (max-height: 480px) {
+  .lost { --drop: calc(52px - 68 * var(--f)); }
+  .says { top: calc(var(--car-top) + 554 * var(--f)); font-size: calc(39 * var(--f)); }
+}
+
+/* less wide than that: the car drives in the upper part, and the words stand below, on what the door goes over into. --hat: how far
+   the hat stands below the upper end of the digits */
+@media (max-aspect-ratio: 29/20) {
+  .lost { --f: max(calc(var(--win) / 1600), calc(100svh * .57 / 737)); --k: calc((var(--win) - 24px) / 23.4); --hat: calc(1.1 * var(--k)); --drop: 72px; --car-top: calc(var(--drop) + var(--hat) - 18 * var(--f)); justify-content: flex-start; }
+  .drive .frame { left: max(calc(50% - 905 * var(--f)), calc(100% - 1629 * var(--f))); }
+  .lost h1 { left: 14px; top: var(--drop); }
+  .blown { display: none; }          /* the wind behind the last digit would be cut off by the window and look like another letter */
+  .rush { top: var(--drop); }
+  .nobody { padding: calc(var(--car-top) + 580 * var(--f)) var(--edge) 32px; }
+  .says { font-size: clamp(1.5rem, calc((var(--win) - 2 * var(--edge)) / 12.2), 3.9rem); line-height: 1.14; }
+  .says span { display: block; }
+  .maybe { margin-top: 14px; }
+  .ways { margin-top: 18px; }
+}
+@media (max-aspect-ratio: 9/10) { .lost { --f: calc(100svh * .6 / 737); --hat: calc(2.6 * var(--k)); } }
+
+/* ---------- the drive. Only while it can be seen (.is-live, site/js/lost.js) */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .drive:not(.is-live) * { animation-play-state: paused; }
+  .rush { animation: rushes 1.7s linear infinite; }
+  .rush.is-fast { animation-duration: 1.25s; }
+  .shine { animation: rushes 2.8s linear infinite; }
+  @keyframes rushes { to { transform: translateX(var(--p)); } }
+  .is-car { animation: trembles .83s linear infinite; }
+  @keyframes trembles { 0%, 100% { translate: 0 0; } 14% { translate: 0 1.2px; } 31% { translate: .5px -.4px; } 48% { translate: 0 .9px; } 63% { translate: -.4px -.9px; } 82% { translate: .3px .7px; } }
+  .lost h1 { animation: comes-by 1.3s cubic-bezier(.16, .9, .3, 1) both, leans 3.1s 1.3s ease-in-out infinite alternate; }
+  @keyframes comes-by { from { transform: translateX(-11%); opacity: 0; } }
+  @keyframes leans { to { transform: translateX(.6%); } }
+  .blown { animation: flutters calc(.62s + var(--n) * .17s) ease-in-out infinite alternate; }
+  @keyframes flutters { from { transform: translateX(-.3px); } to { transform: translateX(.9px); } }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 29/20) { .says { animation: trembles .83s linear infinite; } }

@@ -1,15 +1,17 @@
 /* Gradient descent on another planet. The planet is a landscape with one deep valley, one long and narrow one, two
-   shallow ones and a few craters, drawn as contour lines that are white where the ground faces the sun and dark where
-   it turns away. Every light looks at the slope under its feet and at nothing else, takes a step straight downhill,
-   as long as the slope is steep times the step size, and looks again. Where it ends depends on where it began; and a
-   step size above 2 / (the strongest curvature of a valley) is too long for that valley: its star turns red, and
-   lights jump from wall to wall or out of it. The stars on the brass ring mark these four limits; the bead between
-   them is the step size. Forty seconds after the last touch it follows its own plan again.
+   shallow ones and a few craters, cut into a blue disc as a map-maker shades his mountains: every contour line is
+   white where the ground faces the sun and black where it turns away, and the more it does so, the heavier it is.
+   Every light looks at the slope under its feet and at nothing else, takes a step straight downhill, as long as the
+   slope is steep times the step size, and looks again. Where it ends depends on where it began; and a step size above
+   2 / (the strongest curvature of a valley) is too long for that valley. Red says only that: the star of the valley,
+   its mark on the rim and the last steps of the lights that jump from wall to wall in it. The scale of the step size
+   lies in the white rim, black as far as the handle, with a star for each of the four limits. Forty seconds after the
+   last touch it follows its own plan again.
 
    To change it: HILLS and CRATERS are the landscape, SCALE is the largest step size, PLAN the step sizes that are
-   shown in turn, as parts of it, SET seconds for setting the bead, PACE seconds for a step, STEPS steps in a round,
+   shown in turn, as parts of it, SET seconds for setting the handle, PACE seconds for a step, STEPS steps in a round,
    REST seconds at its end, LINES the height between two contour lines. */
-import { INK, SOFT, BRASS, RED, PI, TAU, clamp, mix, sides } from './kit.js';
+import { INK, SOFT, LIGHT, HERS, AIR, RED, PI, TAU, FACE, clamp, mix, sides } from './kit.js';
 
 // four valleys first, then five hills: [height, x, y, how wide along, how wide across, how it is turned]
 const HILLS = [
@@ -51,11 +53,8 @@ const SCALE = .13,
   BINS = 60,
   BEND = 1.25,
   OWN = 45,
-  BAND = [1.075, 1.105];
-const METAL = [
-  [0, '#fffcf3'], [.12, '#dcc18c'], [.27, '#b48d50'], [.42, '#efdfba'], [.55, '#fffcf3'], [.7, '#c49e5e'],
-  [.86, '#ecd9b0'], [1, '#fffcf3']
-];
+  RIM = .105,
+  WILD = .22;       // more of its steps than this turn back: the light is leaping
 const chance = seed => () => {
   seed = seed + 0x6D2B79F5 | 0;
   let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -191,26 +190,25 @@ export default {
   ratio: 1.2,
   label: 'A planet drawn in contour lines. Small lights start on its hills and go downhill step by step, into '
     + 'different valleys; with long steps they jump from wall to wall.',
-  hint: 'Set a light down and pull for longer steps, or move the bead on the brass ring',
+  hint: 'Set a light down and pull for longer steps, or move the handle on the rim',
   start() {
     // the contour lines are cut where they turn, and sorted by the direction in which the ground falls there: that is
     // what the light of the sun needs
     const paths = () => Array.from({ length: BINS }, () => new Path2D()),
       thin = paths(),
-      bold = paths(),
-      every = new Path2D();
+      bold = paths();
     for (const { n, P, side } of contours()) {
       const set = n % 5 ? thin : bold,
         last = P.length - 1,
         half = i => [(P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2];
       let had = -1, from = half(0);
-      every.moveTo(...from);
       for (let i = 1; i < last; i++) {
         const [a, b] = [P[i - 1], P[i + 1]],
           down = Math.floor((Math.atan2(b[1] - a[1], b[0] - a[0]) / TAU - side / 4 + 2) * BINS) % BINS,
           to = half(i);
         if (down !== had) set[had = down].moveTo(...from);
-        for (const path of [set[down], every]) path.quadraticCurveTo(...P[i], ...to);
+        set[down].lineTo(from[0] / 4 + P[i][0] / 2 + to[0] / 4, from[1] / 4 + P[i][1] / 2 + to[1] / 4);
+        set[down].lineTo(...to);
         from = to;
       }
     }
@@ -226,7 +224,8 @@ export default {
       return { at: [a, b], l, w, t, tall, most: 2 / ((m + n) / 2 + Math.hypot((m - n) / 2, (s - q) / e)) };
     });
     return {
-      thin, bold, every, deep, mine: null, size: 0, pull: null, since: -99, was: null, down: null, sure: 0, key: '',
+      lines: [...thin.map((path, i) => ({ path, i, more: 1 })), ...bold.map((path, i) => ({ path, i, more: 1.7 }))], sheets: null, shows: '',
+      deep, mine: null, size: 0, pull: null, since: -99, was: null, down: null, sure: 0, key: '',
       ways: [], red: []
     };
   },
@@ -291,121 +290,158 @@ export default {
       }
     }
 
-    // the planet: a soft ball with blue in its valleys, its contour lines, white towards the sun and dark on the
-    // other side, and the air at its rim
+    // the planet: a flat blue disc and its contour lines, white towards the sun, black on the other side
     const sun = -PI / 2 - .8 + (o.still ? 0 : .3 * Math.sin(o.time * .06)),
       sx = Math.cos(sun) * R,
-      sy = Math.sin(sun) * R;
-    const shade = (x, y, from, to, r, stops) => {
-      const g = c.createRadialGradient(x, y, from, X, Y, to);
-      stops.forEach(([a, colour]) => g.addColorStop(a, colour));
-      k.dot(X, Y, r, g);
+      sy = Math.sin(sun) * R,
+      fat = o.small ? .72 : 1,
+      rim = R * (1 + RIM),
+      zone = o.small ? 4.5 : 7;
+    const pen = (width, colour = INK) => {
+        c.lineWidth = width;
+        c.strokeStyle = colour;
+        c.stroke();
+      },
+      // a star with an edge, for what is light
+      glint = (x, y, h, fill = LIGHT, width = 1.3, edge = INK) => {
+        k.star(x, y, h, fill);
+        c.lineJoin = 'miter';
+        pen(width, edge);
+        c.lineJoin = 'round';
+      };
+    k.disc(X, Y, rim, LIGHT, 0);
+    k.disc(X, Y, R, HERS, 0);
+    // the lines are thousands of short pieces, and they change as slowly as the sun goes. So they lie on a sheet of their own. A second one is
+    // drawn meanwhile, a few lines in every picture, and takes its place when it is complete
+    const sharp = c.getTransform().a, size0 = `${o.w} ${o.h} ${sharp}`, contour = (sheet, many) => {
+      const { g } = sheet;
+      if (!sheet.done) {
+        sheet.sun = sun;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+        g.setTransform(R * sharp, 0, 0, R * sharp, X * sharp, Y * sharp);
+        g.lineCap = 'butt';
+        g.lineJoin = 'round';
+      }
+      for (const { path, i, more } of s.lines.slice(sheet.done, sheet.done + many)) {
+        const l = Math.cos((i + .5) / BINS * TAU - sheet.sun), z = Math.abs(l);
+        g.lineWidth = (.35 + (l > 0 ? 1.25 : 1.6) * z ** 1.3) * more * (.45 + .55 * u) / R;
+        g.strokeStyle = l > 0 ? LIGHT : INK;
+        g.stroke(path);
+      }
+      sheet.done += many;
     };
-    shade(X, Y, R * .97, R * 1.14, R * 1.14, [[0, 'rgba(142,162,206,.5)'], [1, 'rgba(142,162,206,0)']]);
-    shade(X + sx * .5, Y + sy * .5, R * .1, R * 1.02, R, [
-      [0, '#f6f9fd'], [.5, '#d3ddee'], [.8, '#a9b9da'], [1, '#8d9fcb']
-    ]);
+    if (s.shows !== size0) {
+      s.shows = size0;
+      s.sheets = [0, 1].map(() => ({ g: new OffscreenCanvas(Math.ceil(o.w * sharp), Math.ceil(o.h * sharp)).getContext('2d'), done: 0, sun: 0 }));
+      contour(s.sheets[0], s.lines.length);
+    } else if (s.sheets[1].done || Math.abs(sun - s.sheets[0].sun) > .012) {
+      contour(s.sheets[1], 4);
+      if (s.sheets[1].done >= s.lines.length) { s.sheets.reverse(); s.sheets[1].done = 0; }
+    }
     c.save();
     c.beginPath();
     c.arc(X, Y, R, 0, TAU);
     c.clip();
-    c.translate(X, Y);
-    c.scale(R, R);
-    for (const d of s.deep) {
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-      g.addColorStop(0, `rgba(43,79,198,${-.42 * d.tall})`);
-      g.addColorStop(.45, `rgba(43,79,198,${-.2 * d.tall})`);
-      g.addColorStop(1, 'rgba(43,79,198,0)');
-      c.save();
-      c.translate(...lens(...d.at));
-      c.rotate(d.t);
-      c.scale(d.l * 2.3, d.w * 2.3);
-      k.dot(0, 0, 1, g);
-      c.restore();
-    }
-    c.lineCap = 'butt';
-    c.lineJoin = 'round';
-    c.lineWidth = .7 / R;
-    c.strokeStyle = 'rgba(43,62,120,.36)';
-    c.stroke(s.every);
-    for (const [set, more] of [[s.thin, 1], [s.bold, 1.45]])
-      set.forEach((path, i) => {
-        const l = Math.cos((i + .5) / BINS * TAU - sun), z = Math.abs(l);
-        c.lineWidth = (.35 + .95 * z) * more * (.6 + .4 * u) / R;
-        c.strokeStyle = l > 0 ? `rgba(255,255,255,${.1 + .9 * z ** .7})` : `rgba(20,26,51,${.12 + .66 * z ** .7})`;
-        c.stroke(path);
-      });
+    c.drawImage(s.sheets[0].g.canvas, 0, 0, o.w * sharp, o.h * sharp, 0, 0, o.w, o.h);
     c.restore();
-    shade(X, Y, R * .8, R, R, [
-      [0, 'rgba(206,218,238,0)'],
-      [.6, 'rgba(206,218,238,.26)'],
-      [1, 'rgba(206,218,238,.88)']
-    ]);
-    k.ring(X, Y, R, { width: 1 });
+    c.lineJoin = 'round';
 
-    // the brass ring that carries the planet, the sun on it, and the scale of the step size: a star where each valley
-    // loses its hold, and the bead
+    // the white rim that carries the planet, with a divided edge and the sun on it, and the scale of the step size: a
+    // star where each valley loses its hold, and the handle
     const shown = s.size || o.still ? size : mix(plan(turn - 1), size, soft(clamp(part / SET, 0, 1))),
-      metal = c.createConicGradient(.6, X, Y),
-      [low, top] = BAND,
+      low = 1 + .012 * fat,
+      top = (rim - zone) / R,
       mid = (low + top) / 2;
-    for (const [t, v] of METAL) metal.addColorStop(t, v);
-    k.ring(X, Y, R * mid, { width: R * (top - low), colour: metal });
-    for (const r of BAND) k.ring(X, Y, R * r, { width: .8, colour: '#8a6a30' });
+    k.zebra(X, Y, rim - zone, rim, 36, { width: 0 });
     c.beginPath();
-    for (let i = 0; i <= 50; i++) { c.moveTo(...gauge(i / 50, i % 5 ? mid : low)); c.lineTo(...gauge(i / 50, top)); }
-    c.lineWidth = .9;
-    c.lineCap = 'butt';
-    c.strokeStyle = '#6d5322';
-    c.stroke();
-    k.glow(X + sx * mid, Y + sy * mid, 36 * u + 8, '255,206,120', 1);
-    k.star(X + sx * mid, Y + sy * mid, 10 * u + 4, BRASS);
-    for (const d of s.deep) {
-      const colour = long > d.most ? RED : INK;
-      k.star(...gauge(d.most / SCALE, top + .035), 4 * u + 3, colour);
-      k.star(...see(d.at), 6 * u + 3, colour === RED ? RED : BRASS);
+    for (let i = 0; i < 180; i++) {
+      const a = i / 180 * TAU, l = R + (i % 5 ? 3 : 5.5) * (o.small ? .8 : 1);
+      if (Math.abs(a - PI / 2) < PI * .32) continue;
+      c.moveTo(X + Math.cos(a) * R, Y + Math.sin(a) * R);
+      c.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l);
     }
-    const bead = gauge(shown, mid), r = R * .024 + 2;
-    k.glow(...bead, r * 3.2, '255,206,120', .9);
-    k.line([gauge(shown, low - .035), gauge(shown, top + .035)], 1.1);
-    k.globe(...bead, r, '#6f8cc4', [sx, sy]);
-    k.ring(...bead, r, { width: 1 });
+    pen(1 * fat);
+    // the scale: as much of it as a step is long is black
+    c.lineCap = 'butt';
+    c.beginPath();
+    c.arc(X, Y, R * mid, PI * .8, PI * (.8 - .6 * shown), true);
+    pen(R * (top - 1));
+    c.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      c.moveTo(...gauge(i / 50, i % 5 ? mid : 1));
+      c.lineTo(...gauge(i / 50, top));
+    }
+    pen(1.1 * fat);
+    c.beginPath();
+    for (let i = 0; i / 50 < shown; i++) {
+      c.moveTo(...gauge(i / 50, i % 5 ? mid : 1));
+      c.lineTo(...gauge(i / 50, top));
+    }
+    pen(1.1 * fat, LIGHT);
+    k.ring(X, Y, R, { width: 2.4 * fat });
+    k.ring(X, Y, rim - zone, { width: 1.3 * fat });
+    k.ring(X, Y, rim, { width: 1.8 * fat });
+    k.sun(X + sx * (1 + RIM / 2), Y + sy * (1 + RIM / 2), o.small ? 5 : 8.5, {
+      rays: 16,
+      turn: o.still ? 0 : o.time * .05
+    });
+    for (const d of s.deep) {
+      const bad = long > d.most;
+      k.line([gauge(d.most / SCALE, 1), gauge(d.most / SCALE, 1 + RIM + .012)], 1.6 * fat, bad ? RED : INK);
+      const place = gauge(d.most / SCALE, 1 + RIM + (o.small ? .055 : .05));
+      glint(...place, (bad ? 9 : 7) * u + (o.small ? 4 : 5), bad ? RED : INK, 1.6, AIR);
+    }
 
     // a light leaves a thread behind, with a dot for every step; if it jumps about, only its last steps are strong
     const dots = (P, wide, colour) => {
       c.beginPath();
       for (const [x, y] of P) { c.moveTo(x, y); c.lineTo(x + .01, y); }
       c.lineCap = 'round';
-      c.lineWidth = wide;
-      c.strokeStyle = colour;
-      c.stroke();
+      pen(wide, colour);
     };
-    const trail = (P, step, colour, wide) => {
-      const Q = [...P.slice(0, Math.floor(step) + 1), now(P, step)].map(see),
-        last = Q.slice(-6),
-        calm = clamp(1.3 - P.wild * 3, 0, 1);
-      k.line(Q, wide * 2.4, `rgba(240,245,250,${.55 * calm})`);
-      k.line(Q, wide * mix(.6, 1, calm), colour + (calm > .5 ? 'dd' : '55'));
-      k.line(last, wide, colour);
-      dots((calm > .5 ? Q : last).slice(0, -1), wide * (1.5 + 1.2 * u), colour);
+    const trail = (P, step, wide, mine) => {
+      const Q = [...P.slice(0, Math.floor(step) + 1), now(P, step)].map(see), leaps = P.wild > WILD;
+      if (leaps) k.line(Q, .8 * fat, INK);
+      const L = leaps ? Q.slice(-7) : Q, colour = leaps ? RED : INK;
+      k.line(L, wide + 3.2 * fat, leaps || mine ? LIGHT : HERS);
+      k.line(L, wide, colour);
+      dots(L.slice(0, -1), wide + (2.2 + 1.4 * u) * fat, colour);
       return Q[Q.length - 1];
     };
     const step = o.still ? STEPS : Math.max(0, part - SET) / PACE,
       fade = o.still ? 1 : clamp(Math.min(part / SET, (round - part) / .9), 0, 1);
+    for (const d of s.deep) if (long <= d.most) glint(...see(d.at), 8 * u + 4, INK, 2.4, HERS);
     c.globalAlpha = fade;
-    const heads = s.ways.map(P => trail(P, step, '#94702f', 1));
-    for (let r = 12; r > 1; r -= 1.5) dots(heads, r * u * 2 + 3, `rgba(255,190,96,${.16 - r * .01})`);
-    for (const q of heads) k.star(...q, 4 + 3 * u, INK);
+    const heads = s.ways.map(P => trail(P, step, 1.6 * fat));
+    c.globalAlpha = 1;
 
-    // the red light: held while a hand pulls, then on its way, again and again. Under a mouse a needle shows which
-    // way is down
+    // the light of the visitor, on a black round: held while a hand pulls, then on its way, again and again. Under
+    // a mouse a needle shows which way is down
     const held = s.mine && !o.still && o.time - s.since < .5,
       loop = Math.max(0, o.time - s.since - .5) / PACE % (OWN + 7);
+    if (s.mine) k.line(s.red.map(see), .9 * fat, INK, [2, 3]);
+    const mine = !s.mine ? fade : held || o.still ? 1 : clamp(Math.min(loop + .5, (OWN + 7 - loop) / 2), 0, 1);
+    c.globalAlpha = mine;
+    const end = trail(s.red, !s.mine ? step : held || o.still ? OWN : loop, 2.2 * fat, true),
+      red = held ? see(s.mine) : end;
+    c.globalAlpha = 1;
+    for (const d of s.deep)
+      if (long > d.most) {
+        k.disc(...see(d.at), 9 * u + 5, LIGHT, 1.8 * fat);
+        k.star(...see(d.at), 8 * u + 4, RED);
+      }
+    c.globalAlpha = fade;
+    for (const q of heads) glint(...q, 7 * u + 4, LIGHT, 1.5 * fat);
+    c.globalAlpha = mine;
+    k.disc(...red, 9.5 * u + 5, INK, 2 * fat, LIGHT);
+    k.star(...red, 8 * u + 4, LIGHT);
     c.globalAlpha = 1;
     if (s.pull?.on && p) {
       if (o.still || o.time - s.since < .9) {
-        k.line([see(s.mine), p], 1, INK, [2, 5]);
-        k.ring(...p, 6, { width: 1.2 });
+        k.line([see(s.mine), p], 4.4 * fat, LIGHT);
+        k.line([see(s.mine), p], 1.8 * fat, INK, [2, 5]);
+        k.disc(...p, 6, LIGHT, 1.8);
       }
     } else if (p && inside(p)) {
       const [x, y] = back(p),
@@ -413,46 +449,53 @@ export default {
         g = Math.hypot(a, b) || 1,
         q = see([x - a / g * .01, y - b / g * .01]),
         d = Math.atan2(q[1] - p[1], q[0] - p[0]),
-        l = 10 + 8 * Math.min(g, 5) * u;
-      k.ring(...p, 3, { width: 1.1 });
-      k.taper(
-        [[p[0] + Math.cos(d) * 4, p[1] + Math.sin(d) * 4], [p[0] + Math.cos(d) * l, p[1] + Math.sin(d) * l]],
-        2.4,
-        .4,
-        INK
-      );
+        l = 12 + 9 * Math.min(g, 5) * u;
+      k.disc(...p, 3.6, LIGHT, 1.6);
+      for (const [more, colour] of [[3, LIGHT], [0, INK]])
+        k.taper(
+          [[p[0] + Math.cos(d) * 5, p[1] + Math.sin(d) * 5], [p[0] + Math.cos(d) * l, p[1] + Math.sin(d) * l]],
+          4 + more,
+          .4 + more * .6,
+          colour
+        );
     }
-    if (s.mine) k.line(s.red.map(see), .8, RED + '77');
-    c.globalAlpha = !s.mine ? fade : held || o.still ? 1 : clamp(Math.min(loop + .5, (OWN + 7 - loop) / 2), 0, 1);
-    const end = trail(s.red, !s.mine ? step : held || o.still ? OWN : loop, RED, 1.3), red = held ? see(s.mine) : end;
-    k.glow(...red, 26 * u + 8, '255,196,110', .9);
-    k.star(...red, 6 + 5 * u, RED);
-    c.globalAlpha = 1;
+    // the handle
+    const bead = gauge(shown, mid), r = R * RIM * .5 + (o.small ? 1.5 : 1);
+    k.line([gauge(shown, low - .05), gauge(shown, 1 + RIM + .035)], 2.4 * fat);
+    k.disc(...bead, r, LIGHT, 2.4 * fat);
+    k.ring(...bead, r * .52, { width: 1.4 * fat });
+    k.dot(...bead, r * .2);
 
     // words: how many have found the deepest valley, the step size, and what it is too long for
-    const say = { size: o.small ? 12 : 13, colour: SOFT, halo: false },
-      number = { size: o.small ? 18 : 28, weight: 300, halo: false },
+    const say = { size: o.small ? 13 : 14, colour: SOFT, halo: false },
+      number = { size: o.small ? 19 : 25, face: FACE, halo: false },
       home = s.deep[0].at,
       [hx, hy] = see(home),
-      hr = 9 * u + 4,
+      hr = 13 * u + 5,
       [L, W] = sides(o.w, o.small),
       H = o.h,
-      ex = W - (o.small ? 62 : 146),
-      ey = o.small ? 38 : 60,
+      ey = o.small ? 39 : 58,
+      ex = W - (o.small ? 74 : 150),
       z = hr / Math.hypot(ex - hx, ey - hy);
     const here = [...s.ways.map(P => now(P, step)), now(s.red, s.mine ? OWN : step)].filter(([x, y]) =>
         Math.hypot(x - home[0], y - home[1]) < .06).length,
       bad = s.deep.filter(d => long > d.most).length;
-    k.ring(hx, hy, hr, { width: .9 });
-    k.line([[mix(hx, ex, z), mix(hy, ey, z)], [ex, ey], [W, ey]], .8, INK);
-    k.text(o.small ? 'deepest valley' : 'in the deepest valley', W, 11, { ...say, align: 'right' });
-    k.text(`${here} of ${s.ways.length + 1}`, W, o.small ? 27 : 38, { ...number, align: 'right', colour: '#86642a' });
-    k.text('step size', L, H - (o.small ? 48 : 65), say);
-    k.text((shown * SCALE).toFixed(3), L, H - (o.small ? 32 : 38), number);
-    k.star(L + 7, H - 9, 7, bad ? RED : BRASS);
+    const out = [mix(hx, ex, z), mix(hy, ey, z)], edge = Math.hypot(ex - hx, ey - hy);
+    let at = 1;
+    while (at > 0 && Math.hypot(mix(hx, ex, at) - X, mix(hy, ey, at) - Y) > R - 4) at -= 4 / edge;
+    k.ring(hx, hy, hr, { width: 5 * fat, colour: HERS });
+    if (!k.mute) k.line([out, [mix(hx, ex, at), mix(hy, ey, at)]], 5 * fat, HERS);
+    k.ring(hx, hy, hr, { width: 1.7 * fat });
+    if (!k.mute) k.line([out, [ex, ey], [W, ey]], 1.7 * fat);
+    k.text(`${here} of ${s.ways.length + 1}`, W, o.small ? 11 : 16, { ...number, align: 'right' });
+    k.text(o.small ? 'deepest valley' : 'in the deepest valley', W, o.small ? 28 : 41, { ...say, align: 'right', halo: o.small });
+    k.text((shown * SCALE).toFixed(3), L, H - (o.small ? 28 : 53), number);
+    if (!o.small) k.text('step size', L, H - 29, say);
+    if (!k.mute) k.star(L + 6, H - 9, 8, bad ? RED : INK);
     k.text(
-      bad ? `too long for ${bad < 4 ? bad + ' of 4 valleys' : 'every valley'}` : 'short enough for all valleys',
-      L + 19,
+      (o.small ? 'step size, ' : '')
+        + (bad ? `too long for ${bad < 4 ? bad + ' of 4 valleys' : 'every valley'}` : 'short enough for all valleys'),
+      L + 17,
       H - 9,
       say
     );

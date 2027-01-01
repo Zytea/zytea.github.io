@@ -2,12 +2,16 @@
 repo: DDA3020-Spring-26
 plate: descent
 caption: Small lights walk downhill on another planet, and each knows only the slope under its feet. A valley with a red star is too tight for steps of this size: there the lights leap from wall to wall.
+drawn: street | clouds
+score: 1 / 2 4 3
+live: left
 summary: How machines learn from data: regression, trees, neural networks, clustering, and the mathematics underneath.
-topics: Probability and information theory | Linear algebra | Convexity and gradient descent | Linear regression | Logistic regression | Support vector machines | Trees and random forests | Neural networks | Convolutional networks | RNN and Transformer | Bias-variance trade-off | Performance evaluation | K-means, GMM and EM | Principal component analysis
+topics: Probability and information theory > review/review_1.md#2-probability-and-information-theory | Linear algebra > review/review_1.md#dda3020-lecture-03-linear-algebra | Convexity and gradient descent > review/review_1.md#04-basic-optimization | Linear regression > review/review_2.md#05-linear-regression | Logistic regression > review/review_2.md#06-logistic-regression | Support vector machines > review/review_2.md#07-support-vector-machine | Trees and random forests > review/review_2.md#08-tree-based-methods | Neural networks > review/review_2.md#09-neural-networks | Convolutional networks > review/review_3.md#10-cnn | RNN and Transformer > review/review_3.md#1-rnn-and-transformer | Bias-variance trade-off > review/review_3.md#12-overunder-fitting-and-bias-variance-trade-off | Performance evaluation > review/review_3.md#13-performance-evaluation | K-means, GMM and EM > review/review_3.md#15-k-means-clustering | Principal component analysis > review/review_3.md#17-principal-component-analysis-pca
+also: ml, 机器学习
 ---
 ## From Bayes' rule to the Transformer
 
-Three long reviews follow the lectures. The first collects the tools: probability, entropy, matrices, and how to find a lowest point. The second teaches machines from examples with known answers, from a straight line through scattered points to neural networks. The third turns to networks that read pictures and sentences, asks how far a model can be trusted, and ends with data that nobody has labelled. Proofs go line by line, and several past papers are solved in full. The language is English, with one longer passage and a few lines in Chinese.
+My three long reviews follow the lectures. The first collects the tools: probability, entropy, matrices, and how to find a lowest point. The second covers learning from examples with known answers, from a straight line through scattered points to neural networks. The third turns to networks that read pictures and sentences, asks how far a model can be trusted, and ends with data that nobody has labelled. Proofs go line by line, and several past papers are solved in full. The language is English, with one longer passage and a few lines in Chinese.
 
 ## The shape of the valley decides
 

@@ -1,0 +1,465 @@
+/* Signal: tools/signal.mjs has the HTML, site/js/signal.js makes it play. The page wears the light of the chosen tune: --ground,
+   --tint, --low, --c0 to --c4, one for each instrument, --d0 to --d4, the same five not lit, and --t0 to --t4, the five for words
+   (LIGHTS in site/js/orbits.js). The record and the evening have a light of their own */
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --low { syntax: "<color>"; inherits: true; initial-value: #465266; }
+@property --c0 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --c1 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --c2 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --c3 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --c4 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --d0 { syntax: "<color>"; inherits: true; initial-value: #46536a; }
+@property --d1 { syntax: "<color>"; inherits: true; initial-value: #46536a; }
+@property --d2 { syntax: "<color>"; inherits: true; initial-value: #46536a; }
+@property --d3 { syntax: "<color>"; inherits: true; initial-value: #46536a; }
+@property --d4 { syntax: "<color>"; inherits: true; initial-value: #46536a; }
+@property --t0 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --t1 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --t2 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --t3 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --t4 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+.is-signal { --bare: url(light-bare.svg); --lean: skewX(-36.87deg); --upright: skewX(36.87deg); }
+
+/* ---------- the stage. The orbits always fit into the window: --q is one unit of them. The painting fills the window: --f is one
+   unit of that. Both have the same middle, --cy from the top, and that lies so low that the menu never covers her head */
+.stage {
+  --q: min(calc(var(--win) / 1600), calc(100svh / 860)); --f: max(calc(var(--win) / 1990), calc(100svh / 860)); --cy: max(calc(440 * var(--q)), calc(377 * var(--f) + 50px));
+  --unit: calc(max(.72px, var(--q)));
+  position: relative; z-index: 1; height: 100svh; overflow: clip; isolation: isolate; background: var(--ground); color: #fff; user-select: none; -webkit-user-select: none; forced-color-adjust: none; print-color-adjust: exact;
+}
+.stage > * { position: absolute; }
+.scene { left: calc(50% - 1006 * var(--f)); top: calc(var(--cy) - 452 * var(--f)); width: calc(2007 * var(--f)); height: calc(861 * var(--f)); isolation: isolate; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); pointer-events: none; }
+.scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the light falls on the clock and only a little on her */
+.scene > i { -webkit-mask: var(--her) center / 100% 100% no-repeat; mask: var(--her) center / 100% 100% no-repeat; }
+.tint { background: var(--tint); mix-blend-mode: multiply; }
+.lift { background: var(--ground); mix-blend-mode: screen; }
+.scene::after { content: ""; position: absolute; inset: 0; background: var(--ground); mix-blend-mode: screen; opacity: .2; }
+/* the words in the upper corners lie on a darker sky */
+.stage::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: max(290px, calc(330 * var(--u))); background: radial-gradient(46% 100% at 0 0, var(--ground) 20%, transparent), radial-gradient(46% 100% at 100% 0, var(--ground) 20%, transparent), linear-gradient(var(--ground), transparent 40%); opacity: .84; pointer-events: none; }
+/* with every kick a light flares up behind her, with every snare one on the far side of the clock */
+.flash { opacity: 0; mix-blend-mode: screen; background: radial-gradient(50% 62% at 50% 58%, var(--c0), color-mix(in srgb, var(--c0) 45%, transparent) 45%, transparent); }
+.flash.is-far { background: radial-gradient(60% 34% at 50% 18%, var(--c1), color-mix(in srgb, var(--c1) 40%, transparent) 50%, transparent); }
+/* the lamps round her shine on her: signal.js draws that light, and with every stroke of Bass and Arp there is more of it */
+.glow { mix-blend-mode: screen; opacity: .5; }
+.is-playing :is(.flash, .glow) { will-change: opacity; }
+
+.says, .name, .console { z-index: 2; }
+.round { z-index: 1; left: calc(50% - 802 * var(--q)); top: calc(var(--cy) - 452 * var(--q)); width: calc(1600 * var(--q)); height: calc(860 * var(--q)); touch-action: pan-y pinch-zoom; cursor: pointer; }
+.round > * { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* her head is in front of the far half of an orbit, and the near half passes in front of her */
+.orbits { fill: none; overflow: visible;
+  --at: calc(802 * var(--q) - 1006 * var(--f)) calc(452 * (var(--q) - var(--f))); --as: calc(2007 * var(--f)) calc(861 * var(--f));
+  -webkit-mask: var(--her) var(--at) / var(--as) no-repeat, linear-gradient(transparent 52.6%, #000 52.6%); mask: var(--her) var(--at) / var(--as) no-repeat, linear-gradient(transparent 52.6%, #000 52.6%); }
+.orbits ellipse { stroke: var(--c); vector-effect: non-scaling-stroke; stroke-width: 1.8px; opacity: .78; }
+/* the names stand on their orbits, which are open there, and in front of the lights */
+.names { fill: none; overflow: visible; }
+.names text { fill: var(--t); stroke: color-mix(in srgb, var(--ground) 88%, transparent); stroke-width: .36em; stroke-linejoin: round; paint-order: stroke; font-size: 22px; font-weight: 650; text-anchor: middle; }
+.names .tall { display: none; }
+.s { position: absolute; left: calc(var(--x) * var(--q)); top: calc(var(--y) * var(--q)); }
+.s::before { content: ""; position: absolute; width: calc(11 * var(--z) * var(--unit)); height: calc(6.4 * var(--z) * var(--unit)); translate: -50% -50%; border-radius: 50%; background: #fff; opacity: .72; }
+.s.is-on::before { --size: calc(104 * var(--z) * var(--unit)); top: calc(var(--n, 0) * -9 * var(--z) * var(--q)); width: var(--size); height: var(--size); border-radius: 0; opacity: 1;
+  background: var(--bare) center / 74% no-repeat, radial-gradient(closest-side, #fff 6%, var(--c) 21%, color-mix(in srgb, var(--c) 46%, transparent) 40%, color-mix(in srgb, var(--c) 14%, transparent) 68%, transparent); }
+/* a note stands on a stem, as high as it sounds */
+.s.is-note::after { content: ""; position: absolute; left: -1px; bottom: 0; width: 2px; height: calc(var(--n) * 9 * var(--z) * var(--q)); background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 30%, transparent)); }
+.s.is-over::before { scale: 1.5; }
+.s:not(.is-on).is-over::before { scale: 2.6; background: var(--c); opacity: 1; }
+/* tonight: who sounds here */
+.s b { position: absolute; left: calc(30 * var(--unit)); top: calc(var(--n, 0) * -9 * var(--z) * var(--q)); translate: 0 -50%; font-size: clamp(1rem, calc(19 * var(--q)), 1.6rem); line-height: 1.2; font-weight: 600; white-space: nowrap; text-shadow: 0 0 10px var(--ground), 0 0 4px var(--ground); }
+.s.is-left b { left: auto; right: calc(30 * var(--unit)); }
+
+/* ---------- what is said on the stage: the page on the left, the tune on the right */
+:is(.says p, .name .at, .link, .sets button, .tempo) { text-shadow: 0 0 .25em var(--ground), 0 0 .5em var(--ground), 0 0 1em var(--ground); }
+.says { left: var(--edge); top: calc(74px + 24 * var(--u)); width: calc(430 * var(--u)); pointer-events: none; }
+.says .title { --k: calc(9.6 * var(--u)); }
+.says p { margin-top: calc(22 * var(--u)); max-width: 17em; font-size: clamp(1.125rem, calc(23 * var(--u)), 1.9rem); line-height: 1.36; font-weight: 500; text-wrap: balance; }
+.name { right: var(--edge); top: calc(74px + 24 * var(--u)); display: grid; justify-items: end; text-align: right; }
+.name .title { --k: min(calc(9.6 * var(--u)), calc(420 * var(--u) / var(--tw))); }
+.name .at { margin-top: calc(22 * var(--u)); min-height: 1.4em; font-size: clamp(1.125rem, calc(23 * var(--u)), 1.9rem); line-height: 1.36; font-weight: 500; }
+.link { min-height: 44px; font-weight: 500; font-size: clamp(1.0625rem, calc(18 * var(--u)), 1.6rem); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.link:hover { text-decoration-thickness: 3px; }
+
+/* ---------- the line under everything one takes hold of is the one of the signature. One light on it stands under the chosen tune,
+   the other is the tempo. The key that plays leans as the signature does */
+.play { --tall: calc(26px + 56 * var(--u)); position: relative; height: var(--tall); padding: 0 calc(var(--tall) * .8); display: grid; place-items: center; color: var(--ground); }
+.play::before { content: ""; position: absolute; inset: 0 calc(var(--tall) * .375); transform: var(--lean); border-radius: calc(var(--tall) * .15); background: #fff; box-shadow: 0 0 calc(var(--tall) * .4) color-mix(in srgb, var(--c0) 55%, transparent); transition: background .3s, box-shadow .3s; }
+.play:hover::before { background: color-mix(in srgb, var(--c4) 55%, #fff); box-shadow: 0 0 calc(var(--tall) * .6) var(--c4); }
+.play:focus-visible { outline: 0; }
+.play:focus-visible::before { background: var(--c4); outline: 3px solid #fff; outline-offset: 4px; }
+.play > span { grid-area: 1 / 1; position: relative; }
+/* the word that is not there keeps its room, so that the key is as wide for Play as for Stop */
+.play > span[hidden] { display: block !important; visibility: hidden; }
+.play .title { --k: calc(3px + 6.2 * var(--u)); }
+.console { left: var(--edge); right: var(--edge); bottom: calc(16px + 12 * var(--u)); display: flex; align-items: flex-end; gap: calc(44 * var(--u)); }
+.console::after { content: ""; position: absolute; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); bottom: 0; height: 2.3px; background: #fff; pointer-events: none; }
+.console .play { bottom: 11px; }
+.sets { display: flex; gap: calc(8px + 22 * var(--u)); font-size: clamp(1.0625rem, calc(21 * var(--u)), 1.8rem); }
+.sets button { position: relative; min-height: 44px; padding: 8px 2px 19px; line-height: 1.2; font-weight: 550; white-space: nowrap; }
+.sets button::after { content: ""; position: absolute; z-index: 1; left: 50%; bottom: 1.15px; width: 82px; height: 82px; margin: -41px; background: url(light.svg) center / contain no-repeat; scale: 0; opacity: 0; transition: scale .5s var(--pop), opacity .3s; pointer-events: none; }
+.sets button:hover::after { scale: .5; opacity: 1; }
+.sets [aria-pressed=true]::after { scale: 1 !important; opacity: 1; }
+.sets [aria-pressed=true] { font-weight: 700; }
+.tempo { position: relative; margin-left: auto; width: calc(300 * var(--u)); min-width: 150px; padding-bottom: 19px; font-size: clamp(1.0625rem, calc(21 * var(--u)), 1.8rem); line-height: 1.2; font-weight: 550; text-align: right; }
+/* a mark for every ten beats, and a light that rides on the line */
+.tempo::before { content: ""; position: absolute; left: 22px; right: 22px; bottom: 0; height: 9px; background: repeating-linear-gradient(90deg, #fff 0 2px, #fff0 2px calc((100% - 2px) / 11)); }
+.tempo input { appearance: none; background: none; color: inherit; position: absolute; z-index: 1; left: 0; bottom: -21px; width: 100%; height: 44px; margin: 0; cursor: grab; }
+.tempo input:active { cursor: grabbing; }
+.tempo input:focus-visible { outline-offset: -2px; }
+.tempo input::-webkit-slider-runnable-track { height: 44px; background: none; }
+.tempo input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; background: var(--bare) center / 120% no-repeat, radial-gradient(closest-side, #fff 12%, var(--c4) 30%, transparent); }
+.tempo input::-moz-range-track { height: 44px; background: none; }
+.tempo input::-moz-range-thumb { border: 0; border-radius: 0; width: 44px; height: 44px; background: var(--bare) center / 120% no-repeat, radial-gradient(closest-side, #fff 12%, var(--c4) 30%, transparent); }
+.told span + span { display: none; }
+.needs, html:not(.js) :is(.console, .link, .told, .show, .go:not(a), .when, .bar) { display: none; }
+html:not(.js) .needs { display: block; }
+
+/* ---------- the table. All five rows lie on the slope of the signature: --shift is how far a row is moved to the right, so that a step
+   is one leaning line through all of them. --first: where the first step begins in the middle of the height. All in --u */
+:where(.score, .drop, .tonight) { margin-top: -2px; }                             /* where a part begins between two pixels, a line would show */
+.score { --first: 330; --pitch: 66; --wide: 60; --group: 7; --low-row: 74; --high-row: 108; --between: 8;
+  --corner: calc(10 * var(--u)); --digit: calc(37 * var(--u)); --star: calc(96 * var(--u)); --head: calc(13 * var(--u));
+  position: relative; padding: max(88px, calc(92 * var(--u))) 0 calc(24 * var(--u)); color: #fff; background: linear-gradient(var(--ground), var(--low) 82%); overflow-x: clip; }
+.lead { padding: 0 var(--edge); }
+.score .set { font-size: clamp(1.9rem, calc(57 * var(--u)), 6rem); }
+.rows { position: relative; margin-top: calc(44 * var(--u)); display: grid; gap: calc(var(--between) * var(--u)); user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom; }
+.row { --tall: var(--low-row); position: relative; height: calc(var(--tall) * var(--u)); left: calc((var(--win) - 1600 * var(--u)) / 2 + (var(--first) + var(--shift)) * var(--u)); width: calc((16 * var(--pitch) + 3 * var(--group)) * var(--u)); }
+.row:nth-child(n + 4) { --tall: var(--high-row); }
+.row:nth-child(1) { --shift: 148.5; } .row:nth-child(2) { --shift: 87; } .row:nth-child(3) { --shift: 25.5; } .row:nth-child(4) { --shift: -48.75; } .row:nth-child(5) { --shift: -135.75; }
+.hear { position: absolute; z-index: 1; top: 0; height: 100%; left: calc((56 - var(--first) - var(--shift)) * var(--u)); min-width: 44px; text-align: left; font-weight: 650; font-size: clamp(1.0625rem, calc(26 * var(--u)), 2rem); color: var(--t); }
+.js .hear:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.hear span { position: relative; }
+:is(.hear, .groove) i { position: absolute; width: var(--flare); height: var(--flare); margin: calc(var(--flare) / -2); opacity: 0; background: var(--bare) center / 86% no-repeat, radial-gradient(closest-side, #fff 6%, var(--c) 24%, transparent); pointer-events: none; }
+.hear i { --flare: calc(88 * var(--u)); left: calc(-30 * var(--u)); top: 50%; }
+:is(.cell, .ghost) { position: absolute; top: 0; height: 100%; left: calc((var(--i) * var(--pitch) + var(--g) * var(--group)) * var(--u)); width: calc(var(--wide) * var(--u)); transform: var(--lean); transition: transform .45s var(--ease); }
+/* not lit: the deep tone of the row, a little lighter above, with a point of light in the middle */
+:is(.cell, .ghost)::before { content: ""; position: absolute; inset: 0; border-radius: var(--corner); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 60%, #fff) 0 calc(2.6 * var(--u)), transparent calc(3.6 * var(--u))), linear-gradient(color-mix(in oklab, var(--d) 72%, var(--c)), var(--d) 46%); }
+.cell:hover::before { background: linear-gradient(color-mix(in oklab, var(--d) 40%, var(--c)), color-mix(in oklab, var(--d) 66%, var(--c))); }
+/* lit: a drum fills its cell, a note is as high as it sounds, and its number rides on top */
+:is(.cell, .ghost)::after { content: ""; position: absolute; inset: calc((.62 - .066 * var(--n, 9)) * 100%) 0 0; border-radius: var(--corner); opacity: 0; transition: opacity .2s; }
+:is(.cell, .ghost).is-on::after { opacity: 1; background: radial-gradient(closest-side, #fff, color-mix(in srgb, var(--c) 72%, #fff) 45%, var(--c)); box-shadow: 0 0 calc(30 * var(--u)) color-mix(in srgb, var(--c) 62%, transparent); }
+:is(.cell, .ghost).is-on:not(.is-note)::after { inset: 0; }
+:is(.cell, .ghost).is-note::after { background: linear-gradient(#fff, var(--c) calc(9 * var(--u)), color-mix(in oklab, var(--c) 74%, var(--d))); }
+:is(.cell, .ghost) svg { position: absolute; z-index: 1; left: 50%; transform: var(--upright); overflow: visible; color: #1a2230; pointer-events: none; opacity: 0; }
+.is-note svg { opacity: 1; top: calc((.62 - .066 * var(--n)) * 100% + var(--head)); width: var(--digit); height: calc(var(--digit) * 5 / 9); margin-left: calc(var(--digit) / -2); }
+.is-on:not(.is-note) svg { opacity: 1; top: 50%; width: var(--star); height: var(--star); margin: calc(var(--star) / -2); background: var(--bare) center / contain no-repeat; }
+.ghost { opacity: calc(.62 - .11 * var(--far)); }
+/* what sounds is lifted out of the table */
+:is(.cell, .ghost).is-now { z-index: 2; transform: translateY(calc(-7 * var(--u))) var(--lean) scale(1.09); transition-duration: .05s; }
+:is(.cell, .ghost).is-now::before { background: linear-gradient(color-mix(in oklab, var(--d) 30%, var(--c)), color-mix(in oklab, var(--d) 55%, var(--c))); }
+:is(.cell, .ghost).is-on.is-now::after { background: #fff; box-shadow: 0 0 calc(44 * var(--u)) var(--c); }
+.cell:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: var(--corner); z-index: 3; }
+.beam { position: absolute; z-index: 3; left: 0; top: calc(-46 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(96 * var(--u)); margin-left: calc(-48 * var(--u)); opacity: 0; pointer-events: none; visibility: hidden;
+  background: linear-gradient(90deg, #fff0, #ffffff2e 32%, #fff 48.5%, #fff 51.5%, #ffffff2e 68%, #fff0); -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.is-playing .beam { visibility: visible; will-change: transform, opacity; }
+/* the same as text: eighty signs */
+.code i { font-style: normal; color: #fff; }
+.code { display: flex; justify-content: space-between; margin-top: calc(40 * var(--u)); padding: 0 var(--edge); font-size: clamp(1.0625rem, calc(25 * var(--u)), 2.2rem); line-height: 1.5; font-weight: 600; }
+.code span { color: var(--t, #fff); }
+.code b { display: inline-block; width: calc(15.4 * var(--u)); text-align: center; font-weight: inherit; }
+.code .is-now { color: #fff; text-shadow: 0 0 .5em #fff, 0 0 .16em #fff; }
+.carry { display: grid; grid-template-columns: minmax(0, 37em) minmax(0, 24em) max-content; justify-content: space-between; gap: 20px calc(60 * var(--u)); align-items: start; margin-top: calc(28 * var(--u)); padding: 0 var(--edge); font-size: clamp(1.125rem, calc(20 * var(--u)), 1.7rem); }
+.carry p { text-wrap: pretty; }
+.copy { --on: var(--low); }
+.is-signal main .go { --ring: max(54px, calc(36px + 18 * var(--u))); font-size: clamp(1.1875rem, calc(20 * var(--u)), 1.8rem); }
+.go .note { padding: calc(var(--ring) * .28); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.go:is(:hover, :focus-visible) .note { stroke: var(--on, var(--ground)); }
+
+/* ---------- the bar at the lower edge: a piece of the stage that goes along. Five lines with the whole tune on them, and a light where it is */
+.bar { position: fixed; z-index: 30; left: var(--edge); right: var(--edge); bottom: calc(10px + 6 * var(--u)); height: calc(46px + 14 * var(--u)); display: flex; align-items: center; gap: calc(12px + 18 * var(--u)); padding: 0 calc(34px + 16 * var(--u)) 0 0; color: #fff; opacity: 0; visibility: hidden; translate: 0 60%; transition: opacity .35s, translate .5s var(--ease), visibility 0s .5s; }
+.bar.is-up { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
+/* what goes by below it blurs and dissolves, as under the menu */
+.bar::after { content: ""; position: absolute; z-index: -2; inset: -26px calc(-1 * var(--edge)) calc(-10px - 6 * var(--u)); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); -webkit-mask-image: linear-gradient(transparent, #000 52%); mask-image: linear-gradient(transparent, #000 52%); pointer-events: none; }
+.bar::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(17px + 5.25 * var(--u)); transform: var(--lean); border-radius: calc(12px + 4 * var(--u)); background: color-mix(in oklab, var(--ground) 84%, #000); box-shadow: 0 6px 34px rgb(12 15 21 / .5), inset 0 0 0 1.5px color-mix(in srgb, var(--c0) 38%, transparent); }
+.bar .play { --tall: calc(46px + 14 * var(--u)); flex: none; padding: 0 calc(var(--tall) * .72); }
+.bar .play::before { border-radius: calc(12px + 4 * var(--u)); }
+.bar .play .title { --k: calc(3.2px + 1.8 * var(--u)); }
+.bar .which { flex: none; font-size: clamp(1.0625rem, calc(22 * var(--u)), 1.7rem); font-weight: 650; min-width: 7.2em; white-space: nowrap; }
+.staff { position: relative; flex: 1; min-width: 0; height: calc(34px + 8 * var(--u)); }
+.staff canvas { width: 100%; height: 100%; }
+.staff i { position: absolute; left: 0; top: -5px; bottom: -5px; width: 6.25%; visibility: hidden; }
+.is-playing .staff i { visibility: visible; }
+.staff i::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 26px; margin-left: -13px; transform: var(--lean); background: linear-gradient(90deg, #fff0, #ffffff55 40%, #fff 46%, #fff 54%, #ffffff55 60%, #fff0); }
+
+/* ---------- the record. One unit here, --v, is a 1600th of the window. --disc: how large it is, --cx --cy: its middle, --axis: the height on
+   which the wave of the kick runs. The groove of the kick lies .94 of the way out, and at its top it goes over into the wave. --one and --two:
+   where the words begin. The sky follows them, in units of --p: mauve as long as they are white, mist behind the dark ones, and the
+   night comes below the last button */
+.drop {
+  --v: calc(var(--win) / 1600); --disc: calc(800 * var(--v)); --cx: calc(340 * var(--v)); --axis: calc(400 * var(--v)); --cy: calc(var(--axis) + .94 * var(--disc));
+  --night: #1f1f2a;
+  --one: calc(var(--axis) + 150 * var(--v)); --two: calc(var(--axis) + 690 * var(--v)); --tall: calc(var(--cy) + 440 * var(--v)); --p: var(--v); --dusk: calc(240 * var(--v));
+  position: relative; z-index: 1; margin-top: -2px; height: var(--tall); overflow: clip; color: #fff;
+  background: linear-gradient(var(--low), var(--low)) 0 0 / 100% 8px no-repeat, linear-gradient(#625a69 calc(var(--axis) + 160 * var(--v)), #6b6270 calc(var(--two) - 190 * var(--p)), #bfb0ae calc(var(--two) + 20 * var(--p)), #ded2c8 calc(var(--two) + 180 * var(--p)), #b9aaaa calc(var(--two) + 300 * var(--p)), #6b6270 calc(var(--two) + 400 * var(--p)), var(--night) calc(100% - 6px));
+}
+/* the record and its sky go down into the night of the next scene */
+.drop::after { content: ""; position: absolute; inset: auto 0 0; height: var(--dusk); background: linear-gradient(transparent, var(--night) 96%); pointer-events: none; }
+.drop > * { position: absolute; }
+.from { left: 0; top: var(--axis); width: 100%; height: 1px; }
+.from.is-late { top: calc(100% - 190 * var(--v)); }
+/* she is cut out of the painting of the first scene and stands behind the edge of the record, on whose rim light lies */
+.she { --t: calc(.42 * var(--v)); left: calc(var(--cx) - 160 * var(--v) - 975 * var(--t)); top: calc(var(--cy) - .98 * var(--disc) - 797 * var(--t)); width: calc(2007 * var(--t)); height: calc(861 * var(--t)); pointer-events: none; clip-path: inset(3px);
+  background: linear-gradient(transparent 62%, #e9dccd55 94%), radial-gradient(12% 60% at 70% 62%, #f6ead966, transparent), var(--clock) center / 100% 100% no-repeat; background-blend-mode: screen, screen, normal;
+  -webkit-mask: linear-gradient(#000, #000), var(--her) center / 100% 100% no-repeat; -webkit-mask-composite: xor; mask: linear-gradient(#000, #000), var(--her) center / 100% 100% no-repeat; mask-composite: exclude; }
+/* above the wave is still the sky of the table */
+.drop::before { content: ""; position: absolute; left: 0; top: 0; width: calc(var(--cx) + 1px); height: calc(var(--axis) + 110 * var(--v)); background: var(--low); }
+.swing { left: var(--cx); top: calc(var(--axis) - 300 * var(--v)); width: calc(var(--win) - var(--cx)); height: calc(600 * var(--v)); fill: none; overflow: visible; pointer-events: none; will-change: transform; }
+.swing.is-sky { fill: var(--low); }
+.drop use { stroke: #efe2d2; stroke-width: calc(var(--w) * var(--v)); stroke-linejoin: round; opacity: var(--o); }
+.drop use:last-child { stroke: #fff; }
+.drop .by { stroke: #e2d6cb; stroke-width: calc(1.8 * var(--v)); }
+.rim { inset: 0; width: 100%; height: 100%; fill: none; pointer-events: none; }
+.disc { left: calc(var(--cx) - var(--disc)); top: calc(var(--cy) - var(--disc)); width: calc(2 * var(--disc)); height: calc(2 * var(--disc)); border-radius: 50%; cursor: grab; touch-action: pan-y pinch-zoom;
+  background: conic-gradient(from 36.87deg, #5f5b66, #2f2e38 34deg, #14141a 84deg, #2a2933 180deg, #14141a 276deg, #2f2e38 326deg, #5f5b66); box-shadow: 0 0 calc(9 * var(--v)) calc(3 * var(--v)) #fbf3e6, 0 0 calc(34 * var(--v)) calc(2 * var(--v)) #dccbb8; }
+/* the light round the record. She stands in front of it */
+.corona { left: calc(var(--cx) - var(--disc)); top: calc(var(--cy) - var(--disc)); width: calc(2 * var(--disc)); height: calc(2 * var(--disc)); border-radius: 50%; box-shadow: 0 0 calc(80 * var(--v)) calc(20 * var(--v)) #d9c9b9aa, 0 0 calc(220 * var(--v)) calc(50 * var(--v)) #b9a7a677; pointer-events: none; }
+.disc:active { cursor: grabbing; }
+.disc > * { position: absolute; }
+.disc canvas { inset: 0; width: 100%; height: 100%; }
+.turns { will-change: transform; }
+/* without scripts nobody cuts it, and it has plain grooves */
+html:not(.js) .disc canvas { background: repeating-radial-gradient(circle, transparent 0 calc(6 * var(--v)), #eadfcb2e calc(7 * var(--v)), transparent calc(9 * var(--v))); border-radius: 50%; }
+/* light lies in the grooves on both sides of the needle, and a little on the other side */
+.shade { inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 36.87deg, transparent 0 10deg, rgb(18 18 24 / .8) 54deg 130deg, rgb(18 18 24 / .3) 180deg, rgb(18 18 24 / .8) 230deg 306deg, transparent 350deg); }
+.label { inset: 35%; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--c0) 58%, #fff), var(--c0) 62%, color-mix(in oklab, var(--c0) 90%, #000)); box-shadow: 0 0 calc(46 * var(--v)) color-mix(in srgb, var(--c0) 34%, transparent); }
+.label svg { width: 100%; height: 100%; fill: #1a2230; }
+.label text { font-size: 15px; font-weight: 700; text-anchor: middle; }
+.label .fast { font-size: 9.5px; font-weight: 600; }
+.needle { left: 50%; top: 50%; width: calc(4 * var(--v)); height: 57%; margin-left: calc(-2 * var(--v)); transform-origin: 50% 0; transform: rotate(216.87deg); background: linear-gradient(transparent 26%, #fff 34%, #fff 90%, #ffffff00); pointer-events: none; }
+.needle::before { content: ""; position: absolute; left: 50%; top: 27%; bottom: 0; width: calc(120 * var(--v)); margin-left: calc(-60 * var(--v)); background: linear-gradient(90deg, #f6ead900, #f6ead966 46%, #f6ead966 54%, #f6ead900); -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+/* the names stand where the needle crosses the grooves, and the light beside a name flares up when that instrument sounds */
+.groove { left: calc(50% + 30% * var(--r)); top: calc(50% - 40% * var(--r)); translate: 0 -50%; display: grid; align-items: center; min-height: 44px; padding: 0 calc(16 * var(--v)) 0 calc(38 * var(--v)); font-size: clamp(1.1875rem, calc(27 * var(--v)), 2.2rem); font-weight: 700; color: color-mix(in srgb, var(--c), #fff 28%); text-shadow: 0 0 .16em #14141a, 0 0 .3em #14141a, 0 0 .6em #14141a; }
+.js .groove:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.groove i { --flare: calc(130 * var(--v)); left: calc(-12 * var(--v)); top: 50%; }
+/* the light of the record reaches behind these words: in their shadow the sky stays dark */
+.made { left: calc(1140 * var(--v)); top: var(--one); width: calc(410 * var(--v)); }
+.made, .made .go { text-shadow: 0 0 .25em #5b5362, 0 0 .5em #5b5362, 0 0 1em #5b5362; }
+.sign { left: calc(1186 * var(--v)); top: var(--two); width: calc(364 * var(--v)); color: #241f27; --ink: #241f27; --glow: #fffaf0; --on: #e6dbd1; }
+.drop .set { font-size: clamp(1.7rem, calc(50 * var(--u)), 5rem); }
+.drop .sign .set { font-size: clamp(1.5rem, calc(40 * var(--u)), 4rem); }
+.drop .text > p { margin-top: calc(6px + 12 * var(--u)); font-size: clamp(1.125rem, calc(22 * var(--u)), 1.9rem); line-height: 1.42; }
+.drop .go { margin-top: calc(10px + 14 * var(--u)); }
+.boom { --on: #6b6270; }
+
+/* ---------- this evening. The ring is laid out in its own units, --z, and rolled a little; what stands on it stands upright again.
+   Its middle lies at --cy */
+.tonight { --night: #1f1f2a; --z: calc(var(--win) / 1480); --roll: -12deg; --cy: calc(var(--win) * .36);
+  position: relative; z-index: 1; margin-top: -2px; height: calc(var(--win) * .6); overflow: clip; color: #fff; background: radial-gradient(62% calc(var(--win) * .23) at 50% var(--cy), #565064, #353341 46%, transparent), var(--night); }
+.ring { position: absolute; left: calc(50% - 740 * var(--z)); top: calc(var(--cy) - 420 * var(--z)); width: calc(1480 * var(--z)); height: calc(624 * var(--z)); transform-origin: 50% 67.308%; transform: rotate(var(--roll)); }
+.ring > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.metal { overflow: visible; }
+.metal .behind { fill: #4a434a; } .metal .over { fill: url(#brass); }
+.metal :is(.behind, .over) { stroke: #e9d9bd; stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+.metal circle { opacity: .26; transition: opacity .9s; }
+.metal .is-lit { opacity: 1; transition-duration: .12s; }
+.rings { pointer-events: none; }
+.body { position: absolute; width: 0; height: 0; transform: rotate(calc(-1 * var(--roll))); }
+.body::before { content: ""; position: absolute; left: 0; top: 0; width: calc(92 * var(--big) * var(--z)); height: calc(92 * var(--big) * var(--z)); translate: -50% -50%; background: var(--bare) center / 92% no-repeat, radial-gradient(closest-side, #fff 14%, var(--c) 27%, color-mix(in srgb, var(--c) 34%, transparent) 54%, transparent); opacity: .5; scale: .5; transition: scale .5s var(--pop), opacity .4s; }
+.body.is-lit::before { opacity: 1; scale: 1; }
+.body b { position: absolute; left: 0; top: 0; font-size: clamp(1rem, calc(24 * var(--z)), 2rem); line-height: 1.15; font-weight: 700; white-space: nowrap; text-shadow: 0 0 9px #1f1f2a, 0 0 4px #1f1f2a, 0 0 2px #1f1f2a; }
+/* the words lie on the slope of the ring: the title begins further to the right, the button further to the left */
+.this { position: absolute; left: 50%; top: var(--cy); width: calc(760 * var(--u)); translate: -50% -55%; }
+.this .title { --k: calc(700 * var(--u) / var(--tw)); margin-left: 13%; }
+.this > p { margin-top: calc(10px + 14 * var(--u)); font-size: clamp(1.125rem, calc(24 * var(--u)), 2rem); line-height: 1.42; text-wrap: balance; }
+.this .go { margin: calc(8px + 14 * var(--u)) 0 0 -5%; --on: #353341; --glow: #d9cfe0; }
+.when { position: absolute; right: var(--edge); bottom: calc(46 * var(--u)); max-width: 17em; text-align: right; font-size: clamp(1rem, calc(18 * var(--u)), 1.5rem); line-height: 1.4; color: #dcd4d6; }
+
+/* ---------- narrower windows. Beside the record there has to be room for the words */
+@media (max-width: 1150px) {
+  .names text { font-size: 25px; }
+  .console { gap: 24px; }
+  .console .play { padding: 0 calc(var(--tall) * .68); }
+  .console .play .title { --k: 5.2px; }
+  .sets { gap: 17px; }
+  .drop { --disc: calc(640 * var(--v)); --cx: calc(300 * var(--v)); --two: calc(var(--one) + 490px); --tall: calc(var(--two) + 440px); --p: .9px; --dusk: 180px; }
+  .drop :is(.made, .sign) { left: calc(970 * var(--v)); width: calc(var(--win) - 970 * var(--v) - 24px); }
+  /* the label has room for one line that one can read */
+  .label .which { font-size: 21px; transform: translateY(8px); }
+  .label .fast { display: none; }
+  .this { width: 520px; }
+  .this .title { --k: calc(380px / var(--tw)); margin-left: 24%; }
+  .this > p { margin-top: 14px; }
+  .this .go { margin: 10px 0 0 -7%; }
+}
+/* upright: the orbits are as wide as the window, and she is a little nearer to us */
+@media (max-aspect-ratio: 5/4) {
+  .stage { --q: calc(var(--win) / 1592); --f: calc(1.3 * var(--q)); --cy: calc(50svh - 10px); --unit: calc(1.2 * var(--q)); }
+  .scene { -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 76%, transparent 97%); mask-image: linear-gradient(transparent, #000 9%, #000 76%, transparent 97%); }
+  .says { top: 88px; }
+  .name { top: 88px; }
+  .names text { font-size: 31px; }
+}
+@media (max-width: 1000px) {
+  .says { width: 46vw; }
+  .says .title, .name .title { --k: min(calc(9 * var(--u)), calc(380 * var(--u) / var(--tw))); }
+  .console { flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: calc(16px + 20 * var(--u)) 0; bottom: 34px; }
+  .console .play { --tall: 64px; bottom: 0; }
+  .console .play .title { --k: 7px; }
+  .tempo { order: 1; width: 260px; margin: 0; }
+  .tempo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.3px; background: #fff; }
+  .sets { order: 2; flex: 0 0 100%; justify-content: space-between; }
+  .score { --first: 214; --pitch: 38; --wide: 34; --group: 4; --low-row: 54; --high-row: 80; --between: 6; --corner: 8px; --digit: calc(26 * var(--u)); --star: calc(66 * var(--u)); --head: calc(9 * var(--u)); }
+  .row { left: calc((var(--first) + var(--shift)) * var(--u)); }
+  .row:nth-child(1) { --shift: 107.25; } .row:nth-child(2) { --shift: 62.25; } .row:nth-child(3) { --shift: 17.25; } .row:nth-child(4) { --shift: -37.5; } .row:nth-child(5) { --shift: -102; }
+  .hear { left: calc(24px - (var(--first) + var(--shift)) * var(--u)); }
+  .code b { width: calc(9.2 * var(--u)); }
+  .code { font-size: max(15px, calc(16.6 * var(--u))); }
+  .carry { grid-template-columns: minmax(0, 1fr) max-content; }
+  .carry p + p { grid-row: 2; }
+  .tonight { --cy: calc(var(--win) * .39); height: calc(var(--win) * .62 + 236px); }
+  .this { left: var(--edge); top: calc(var(--win) * .62); width: calc(var(--win) - 2 * var(--edge)); translate: none; }
+  .this .drawn { position: absolute; left: 52%; bottom: calc(100% + .25 * var(--win)); translate: -50% 50%; }
+  .this .title { --k: calc(.54 * var(--win) / var(--tw)); margin: 0; }
+  .this > p { margin: 0; max-width: 33em; text-wrap: pretty; }
+  .this .go { margin: 14px 0 0; }
+  .when { bottom: 52px; }
+}
+/* one instrument at a time: its name lies on top like the tab of a folder, and its sixteen steps are two lines of eight */
+@media (max-width: 859px) {
+  .score { --corner: 9px; --digit: clamp(22px, 4.6vw, 34px); --star: clamp(58px, 12vw, 90px); --head: 10px; padding: 72px 0 20px; }
+  .score .set { font-size: clamp(1.7rem, 6.6vw, 3rem); }
+  .rows { --edge-of-cells: clamp(4px, calc((var(--win) - 344px) / 2), 12px); margin: 24px var(--edge-of-cells) 0; }
+  .rows, .row { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 8px 0; }
+  .row { grid-column: 1 / -1; left: 0; width: auto; height: auto; }
+  .js .row { display: contents; }
+  .row .hear { position: relative; left: 0; height: 48px; grid-row: 1; grid-column: span 8; display: grid; place-items: center; font-size: 1.0625rem; color: #fff; }
+  .hear::before { content: ""; position: absolute; inset: 0 2px; transform: var(--lean); border-radius: var(--corner); background: var(--d); }
+  .row .hear.is-chosen { color: #1a2230; }
+  .hear.is-chosen::before { background: var(--c); box-shadow: 0 0 24px color-mix(in srgb, var(--c) 60%, transparent); }
+  .hear i { --flare: 110px; left: 50%; }
+  .cell { position: relative; left: 0; width: auto; height: clamp(84px, 13.4svh, 128px); margin: 0 2px; grid-row: 2; grid-column: calc(var(--i) * 5 + 1) / span 5; }
+  .cell:nth-child(n + 10) { grid-row: 3; grid-column: calc((var(--i) - 8) * 5 + 1) / span 5; }
+  .ghost, .js .cell { display: none; }
+  .js :is([data-now="0"] .row:nth-child(1), [data-now="1"] .row:nth-child(2), [data-now="2"] .row:nth-child(3), [data-now="3"] .row:nth-child(4), [data-now="4"] .row:nth-child(5)) .cell { display: block; }
+  .beam { top: -10px; bottom: auto; height: calc(clamp(84px, 13.4svh, 128px) + 20px); width: 64px; margin-left: -32px; }
+  .code { display: block; margin-top: 30px; font-size: 1.1875rem; }
+  .code span { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); }
+  .code b { width: auto; }
+  .carry { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
+  .carry p + p { grid-row: auto; }
+  .bar { left: 14px; right: 14px; bottom: max(10px, env(safe-area-inset-bottom)); height: 58px; display: grid; grid-template: 21px 25px / auto minmax(0, 1fr); align-content: center; gap: 1px 0; padding-right: 44px; }
+  .bar::before { inset: 0 21px; border-radius: 14px; }
+  .bar .play { --tall: 58px; grid-row: 1 / 3; align-self: center; padding: 0 33px; }
+  .bar .play::before { inset: 0 21px; border-radius: 14px; }
+  .bar .play .title { --k: 2.8px; }
+  .bar .which { font-size: .9375rem; line-height: 21px; }
+  .staff { height: 25px; }
+}
+/* a phone, and every upright window that narrow: the whole record lies above its words, and the ring of the evening stands nearly upright */
+@media (max-width: 859px) and (max-aspect-ratio: 1/1) {
+  .drop { --v: calc(var(--win) / 1000); --disc: calc(720 * var(--v)); --cx: calc(370 * var(--v)); --axis: calc(560 * var(--v)); --dusk: 170px; height: auto; padding: calc(var(--cy) + var(--disc) + 34px) var(--edge) 180px;
+    background: linear-gradient(#625a69 calc(100% - 600px), #6b6270 calc(100% - 450px), #bfb0ae calc(100% - 340px), #ded2c8 calc(100% - 240px), #b9aaaa calc(100% - 160px), #6b6270 calc(100% - 80px), var(--night)); }
+  .from.is-late { top: calc(100% - 100px); }
+  .drop .text { position: relative; left: 0; top: 0; width: auto; max-width: 32em; }
+  .drop .sign { margin-top: 70px; }
+  .she { --t: calc(.66 * var(--v)); }
+  .groove { min-height: 30px; padding: 0 12px 0 14px; font-size: clamp(1.1875rem, 4.6vw, 1.9rem); }
+  .tonight { --big: min(calc((var(--win) - 2 * var(--edge)) / 56), 12px); --above: calc(98px + 5.2 * var(--big)); --roll: -62deg; --z: min(calc(var(--win) / 880), calc((100svh - var(--above) - 238px) / 1320)); --ring: calc(1318 * var(--z)); --cy: calc(var(--above) + 702 * var(--z)); height: calc(var(--above) + var(--ring) + 330px); background: radial-gradient(120% calc(.62 * var(--ring)) at 50% var(--cy), #565064, #353341 46%, transparent), var(--night); }
+  .ring { left: calc(50% - 660 * var(--z)); }
+  .this { left: var(--edge); right: var(--edge); top: calc(var(--above) + var(--ring) + 14px); width: auto; }
+  .this .drawn { left: 0; bottom: calc(100% + var(--ring) + 28px); translate: none; }
+  .this .title { --k: var(--big); }
+  .when { left: var(--edge); right: var(--edge); bottom: 40px; max-width: none; text-align: left; }
+}
+/* a phone or a tablet held upright: the orbits are larger than the window, and one looks at them. One plays below, in the table */
+@media (max-width: 699px), (max-width: 859px) and (max-aspect-ratio: 4/5) {
+  .stage { --f: min(calc(var(--win) / 640), calc(100svh / 1150)); --q: calc(.5926 * var(--f)); --cy: max(46svh, min(calc(377 * var(--f) + 184px), 50svh)); --unit: calc(1.7 * var(--q)); height: max(100svh, 640px); }
+  .names text { font-size: 44px; }
+  .names .wide { display: none; }
+  .names .tall { display: inline; }
+  .round { pointer-events: none; }
+  .says { top: 74px; right: var(--edge); width: auto; }
+  .says .title { --k: max(7.2px, 1.5vw); }
+  .says p { margin-top: 14px; font-size: 1.125rem; }
+  .name, .told span:not(span + span) { display: none; }
+  .told span + span { display: inline; }
+  .console { bottom: 30px; gap: 18px 0; }
+  .console .play { flex: 1; --tall: 60px; padding: 0; }
+  .console .play::before { inset: 0 14px 0 6px; }
+  .console .play > span { left: -4px; }
+  .console .play .title { --k: min(max(4.7px, .95vw), calc(33vw / var(--tw))); }
+  .tempo { width: 47%; margin-left: 3%; }
+  .sets { flex-wrap: wrap; justify-content: flex-start; gap: 5px 22px; font-size: 1.0625rem; }
+  .sets button { padding: 9px 0 12px; }
+  .sets button::after { width: 48px; height: 48px; margin: -24px; bottom: 7px; }
+  .console::after { bottom: 6px; opacity: 0; }
+}
+/* a small phone: one sentence, and she stands below it */
+@media (max-width: 699px) and (max-height: 700px) {
+  .stage { --f: calc(100svh / 1290); --cy: calc(377 * var(--f) + 150px); }
+  .names text { font-size: 52px; }
+  .told span + span { display: none; }
+}
+/* a phone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 5/4) {
+  .stage { --q: calc(100svh / 1230); --f: max(calc(var(--win) / 1950), calc(100svh / 860)); --cy: calc(377 * var(--f) + 56px); --unit: .46px; height: max(100svh, 300px); }
+  .names text { font-size: 48px; }
+  .says { top: 66px; }
+  .says p { max-width: 12em; margin-top: 10px; font-size: 1rem; }
+  .name { top: 66px; }
+  .name :is(.at, .link) { display: none; }
+  .console { flex-wrap: nowrap; bottom: 12px; gap: 18px; }
+  .console .play { --tall: 46px; padding: 0 30px; }
+  .console .play .title { --k: 4.2px; }
+  .sets { order: 0; flex: 1 1 auto; gap: 8px; font-size: 1rem; }
+  .tempo { width: 150px; }
+  .tempo::after { content: none; }
+  .score { padding-top: 68px; }
+  .score .set { font-size: 1.7rem; }
+  .rows, .row { grid-template-columns: repeat(80, minmax(0, 1fr)); }
+  .row .hear { grid-column: span 16; height: 44px; }
+  .cell, .cell:nth-child(n + 10) { grid-row: 2; grid-column: calc(var(--i) * 5 + 1) / span 5; }
+  .tonight { --z: max(calc((100svh - 84px) / 700), .44px); --cy: calc(62px + 445 * var(--z)); height: calc(700 * var(--z) + 108px); }
+  .this { left: 50%; top: var(--cy); width: 430px; translate: -50% -60%; }
+  .this .drawn { position: static; translate: none; margin-left: 22%; }
+  .this .title { --k: calc(270px / var(--tw)); }
+  .this > p { margin-top: 8px; font-size: 1rem; line-height: 1.3; }
+  .this .go { margin: 4px 0 0 -4%; }
+  .is-signal main .this .go { --ring: 44px; font-size: 1.0625rem; }
+  .when { bottom: 30px; font-size: .9375rem; }
+}
+/* a small one: the tunes need the whole line, and the tempo has a line of its own above its end */
+@media (max-width: 799px) and (max-height: 480px) and (min-aspect-ratio: 5/4) {
+  .console { gap: 10px; }
+  .console::after { bottom: 0; opacity: 1; }
+  .console .play { flex: none; --tall: 44px; padding: 0 23px; }
+  .console .play::before { inset: 0 calc(var(--tall) * .3); }
+  .console .play > span { left: 0; }
+  .console .play .title { --k: 3.4px; }
+  .sets { flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+  .sets button { padding: 8px 0 17px; }
+  .sets button::after { width: 58px; height: 58px; margin: -29px; bottom: 1.15px; }
+  .tempo { position: absolute; right: 0; bottom: 60px; width: 132px; min-width: 0; margin: 0; }
+  .tempo::after { content: ""; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .is-signal { transition: --ground .9s, --tint .9s, --low .9s, --c0 .9s, --c1 .9s, --c2 .9s, --c3 .9s, --c4 .9s, --d0 .9s, --d1 .9s, --d2 .9s, --d3 .9s, --d4 .9s, --t0 .9s, --t1 .9s, --t2 .9s, --t3 .9s, --t4 .9s; }
+  .js .s.is-on { animation: shine .7s var(--ease) both; animation-delay: calc(var(--x) * .5ms); }
+}
+/* whoever wants less motion sees what sounds light up and stay where it is */
+@media (prefers-reduced-motion: reduce) { :is(.cell, .ghost).is-now { transform: var(--lean); } }
+/* the wave is nearly flat when it comes into the window and swells while one scrolls on. The lights of the evening come out one after the
+   other, and before the Sun rises they go in the opposite order */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .drop { timeline-scope: --wave; }
+    /* without an inset of its own a timeline takes over the room that is kept free for the menu */
+    .drop .from, .tonight { view-timeline-inset: 0px; }
+    .drop .from:not(.is-late) { view-timeline-name: --wave; }
+    .swing { animation: swells linear both; animation-timeline: --wave; animation-range: cover 2% cover 46%; }
+    .tonight { view-timeline-name: --evening; }
+    .body, .lit g { animation: comes linear both, goes linear forwards; animation-timeline: --evening; animation-range: entry calc(38% + 7% * var(--rank)) entry calc(50% + 7% * var(--rank)), exit calc(62% - 7% * var(--rank)) exit calc(74% - 7% * var(--rank)); }
+  }
+}
+@keyframes swells { from { scale: 1 .16; } }
+@keyframes comes { from { opacity: 0; } }
+@keyframes goes { to { opacity: 0; } }
+@media print {
+  .console, .link, .go:not(a), .show, .bar { display: none; }
+  .stage { height: 640px; }
+}
+/* somebody's own colours: the instrument keeps its own, or nobody could see which lights are on */
+@media (forced-colors: active) {
+  :is(.stage, .score, .bar, .drop, .tonight) { forced-color-adjust: none; --ink: #fbfbfc; --soft: #d6dbe4; }
+  .score { background: var(--ground); }
+}

@@ -22,5 +22,5 @@ export async function fresh(rules) {
   } catch { return null; }
 }
 export const FIELDS = [
-  'name', 'html_url', 'description', 'topics', 'pushed_at', 'stargazers_count', 'fork', 'archived', 'private'
+  'name', 'html_url', 'description', 'topics', 'pushed_at', 'created_at', 'stargazers_count', 'fork', 'archived', 'private'
 ];

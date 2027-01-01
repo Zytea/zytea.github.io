@@ -20,7 +20,7 @@ const called = (list, name) => list.find(g => g.name === name) || assert.fail(`$
    articles on Wikipedia, so that a slip of the pen in deep.js shows. Everybody measures a little differently. Hydra
    stands where its redshift of .0126 puts it: the 158 of its article do not fit to the redshift beside them */
 const read = row => row.split('|').map((s, i) => i ? +s : s);
-const GALAXIES = [                                                    // thousands of light years
+const GALAXIES = [                                                    // thousands of light-years
   'LMC|80.9|-69.8|163|.05',
   'SMC|13.2|-72.8|203|.03',
   'Fornax Dwarf|40|-34.45|466|.03',
@@ -33,7 +33,7 @@ const GALAXIES = [                                                    // thousan
   'NGC 3109|150.78|-26.16|4350|.05',
   'Sextans A|152.75|-4.69|4586|.03'
 ].map(read);
-const CLUSTERS = [                                                    // millions of light years
+const CLUSTERS = [                                                    // millions of light-years
   'Virgo Cluster|186.75|12.72|53.8|.1',
   'Fornax Cluster|54.6|-35.45|62|.08',
   'Hydra Cluster|159.2|-27.5|176|.06',
@@ -161,18 +161,9 @@ test('the light is as old as it says', () => {
 });
 
 // a pen that only counts, and somebody who draws one step
-const DUSK = {
-  ink: '#f2f6ff',
-  paper: '#22386b',
-  ground: '#2c4a80',
-  red: '#ff9d7a',
-  blue: '#9cc0ff',
-  grey: '#9fb2d6',
-  dark: true
-};
-const DAY = { ink: '#141a33', paper: '#f5f8fc', ground: '#e9eff7', red: '#c8242b', blue: '#2b4fc6', grey: '#8b9199' };
-function layer(i, colours = DUSK) {
-  return { 4: localGroup, 5: clusters, 6: everything }[i]({ colours, step: STEPS[i], equatorial, galactic, CENTRE });
+const COLOURS = { ink: '#f6f3ff', ours: '#7dffb8', gold: '#ffcf74', blue: '#a6c2ff', pink: '#ff86c4', haze: '#b7a4ff', night: '#210410' };
+function layer(i) {
+  return { 4: localGroup, 5: clusters, 6: everything }[i]({ colours: COLOURS, step: STEPS[i], equatorial, galactic, CENTRE });
 }
 function counter() {
   const sound = (...numbers) => {
@@ -201,6 +192,8 @@ function counter() {
       pen.quads++;
     },
     glow(...all) { pen.dot(...all); },
+    light(...all) { pen.dot(...all); },
+    haze(o, a, b, colour) { pen.dot(o[0], o[1], Math.hypot(...a, ...b), colour); },
     area(P, colour) {
       sound(P);
       tint(colour);
@@ -224,8 +217,8 @@ function counter() {
 const HER = [0, 340, 400, 900], HAIR = 10;                            // where the painted girl sits
 const within = (x, y, [left, top, right, bottom]) => x > left && x < right && y > top && y < bottom;
 const touch = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-function painter(i, colours) {
-  const { draw } = layer(i, colours);
+function painter(i) {
+  const { draw } = layer(i);
   return (z, { time = 20, w = 1440, h = 900, mouse, short = false } = {}) => {
     const r = short ? Math.min(w * .45, h * .27) : Math.min(h * .44, w * .285), S = grown(i, z);
     const pose = {
@@ -286,16 +279,16 @@ test('a thread joins only neighbours', () => {
 });
 
 test('it is known how long a name is on the page', () => {
-  // measured in Chrome, without the 7 px that are left free behind it
+  // measured in Chrome, without the 7.5 px that are left free behind it
   for (const [n, width] of [
-    [{ han: '人马座矮不规则星系', name: 'Sagittarius Irregular' }, 242],
-    [{ han: '', name: 'Earendel' }, 59],
-    [{ han: '后发座星系团', name: 'Coma Cluster' }, 168],
-    [{ han: '哈勃超深空', name: 'Hubble Ultra Deep Field' }, 223]
+    [{ han: '人马座矮不规则星系', name: 'Sagittarius Irregular' }, 235.3],
+    [{ han: '', name: 'Earendel' }, 52.1],
+    [{ han: '后发座星系团', name: 'Coma Cluster' }, 162.8],
+    [{ han: '哈勃超深空', name: 'Hubble Ultra Deep Field' }, 207.5]
   ])
-    close(lengthOf(n), width, 5, n.name);
+    close(lengthOf(n), width, 3, n.name);
   const n = { han: '本星系群', name: 'Local Group', strong: true };
-  close(lengthOf(n, 'We are here, and fall towards Hydra, 620 km every second'), 612, 5, 'what is spoken');
+  close(lengthOf(n, 'We are here, and fall towards Hydra, 620 km every second'), 514.6, 6, 'what is spoken');
 });
 
 test('the names touch nothing', () => {
@@ -347,7 +340,8 @@ test('the names touch nothing', () => {
       for (const time of [20, 200, 350]) {
         const picture = phone(i, { w, h, time, short: true }), { names } = picture;
         look(i, picture, `phone, ${time} s`, w, h);
-        assert.ok(names.length > 3 && names.length <= few, `${names.length} names on a phone, step ${i}`);
+        assert.ok(names.length > 2 && names.length <= few, `${names.length} names on a phone, step ${i}`);
+        for (const name of { 4: ['Milky Way', 'Andromeda'], 5: ['Local Group', 'Virgo Cluster'], 6: ['We are here'] }[i]) called(names, name);
         for (const n of names) assert.ok(!n.han !== !n.name, 'a phone has only room for one name of each thing');
       }
   }
@@ -408,7 +402,7 @@ test('the pointer finds the right things', () => {
     [4, 'Andromeda', /110 km/],
     [4, 'Triangulum', /^2.8 million/],
     [4, 'NGC 3109', /^4.2\d* million/],
-    [4, 'Leo I', /^842,000 light years/],
+    [4, 'Leo I', /^842,000 light-years/],
     [4, 'LMC', /^162,000/],
     [5, 'Virgo Cluster', /^54 million/],
     [5, 'Perseus Cluster', /B flat/],
@@ -497,19 +491,17 @@ test('where there is nothing, the light tells its age for a while', () => {
   assert.equal(heard(draw, 6, mouse, time + 6), null, 'and then it is silent');
 });
 
-test('the last steps can be drawn by day and at dusk, and are light enough', () => {
+test('the last steps can be drawn, and are light enough', () => {
   for (const i of [4, 5, 6]) {
-    const sizes = [{}, { w: 2560, h: 1440 }, { w: 390, h: 844, short: true }];
-    for (const colours of [DUSK, DAY])
-      for (const size of sizes) {
-        const draw = painter(i, colours);
-        for (let z = i - .55; z < Math.min(6.001, i + .95); z += .05)
-          for (const time of [0, 80, 210]) {
-            const { quads, S } = draw(z, { ...size, time });
-            assert.ok(quads < (Math.abs(z - i) < .03 ? 4900 : 5500), `${quads} pieces at ${z}`);
-            if (S > .1 && S < 5) assert.ok(quads > 200, `only ${quads} pieces at ${z}`);
-          }
-      }
+    for (const size of [{}, { w: 2560, h: 1440 }, { w: 390, h: 844, short: true }]) {
+      const draw = painter(i);
+      for (let z = i - .55; z < Math.min(6.001, i + .95); z += .05)
+        for (const time of [0, 80, 210]) {
+          const { quads, S } = draw(z, { ...size, time });
+          assert.ok(quads < (Math.abs(z - i) < .03 ? 4900 : 5500), `${quads} pieces at ${z}`);
+          if (S > .1 && S < 5) assert.ok(quads > 200, `only ${quads} pieces at ${z}`);
+        }
+    }
     assert.equal(painter(i)(i).sum, painter(i)(i).sum, 'chance is the same every time');
   }
 });

@@ -1,9 +1,10 @@
 ---
 step: nearest
-reach: 15 light years. A radio call to the rim and the answer to it would take thirty years.
-short: The forty nearest star systems. A blue circle marks a star with planets.
+reach: A radio call to the rim and the answer to it would take thirty years.
+short: The forty nearest star systems. A small circle marks a star with planets.
+also: Alpha Centauri, Proxima, Sirius, Procyon, 比邻星, 天狼星
 ---
-Forty systems lie within this ring, and 36 planets have been found there so far. A blue circle marks every star that has some. The thin stalks show how high above or how deep below the plane of the Sun's own planets a star is.
+Within this ring 36 planets have been found so far. The thin stalks show how high above or how deep below the plane of the Sun's own planets a star is.
 
 Most stars are not like the ones that people know. Of the 50 out here, 38 are red dwarfs, and the naked eye sees none of them, not even Proxima, the nearest star of all. Sirius, Procyon and Alpha Centauri are the loud exceptions.
 
@@ -13,7 +14,7 @@ The lanes between the stars are only drawn: they are the shortest net that joins
 
 The next ring is 67 times as wide. If the stars were as close together there as here, twelve million systems would fit inside.
 
-| Star | Light years | Planets |
+| Star | Light-years | Planets |
 |---|--:|--:|
 | Proxima | 4.25 | 2 |
 | Barnard's Star | 5.96 | 4 |

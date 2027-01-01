@@ -1,9 +1,10 @@
 /* Reads what is written in content/, apart from the posts (those are in posts.mjs). Every file starts with a few
    lines between two rows of dashes:
 
-     content/repos/<repo>.md      repo, plate, caption, summary, topics (a | b | c)       the page of one repo
-     content/models/<name>.md     title, han, short, who, when, year, plate, caption, summary
-                                                                                          one model of the universe
+     content/repos/<repo>.md      repo, summary, topics (a > notes/a.md | b | c), also (words for the search), and for the drawings:
+                                  plate, caption, chapter (which one gets it, else the second), live (on which side of it),
+                                  drawn (a | b), score (the order of the chapters: night / day)
+                                                                                          the page of one repo
      content/sky/<step>.md        step, reach, short                                      one step of Sky
      content/sky/ways/<name>.md   from, to, title, han                                    what one passes between two steps
      content/pages/<name>.md      title, han, summary                                     a page of its own
@@ -26,8 +27,11 @@ export function readText(file, where, wrong) {
   const about = {};
   for (const line of head.split(/\r?\n/)) {
     const [, key, value] = /^(\w+)\s*:\s*(.*?)\s*$/.exec(line) || [];
-    if (key)
-      about[key.toLowerCase()] = /^(["'])(.*)\1(?:\s+#\s.*)?$/.exec(value)?.[2] ?? value.replace(/\s+#\s.*$/, '');
+    if (key) {
+      const [, mark, inside] = /^(["'])(.*)\1(?:\s+#\s.*)?$/.exec(value) || [];
+      about[key.toLowerCase()] = !mark ? value.replace(/\s+#\s.*$/, '')
+        : mark === '"' ? inside.replace(/\\(["\\])/g, '$1') : inside.replace(/''/g, "'");
+    }
     else if (line.trim() && !line.trim().startsWith('#')) wrong.push(`${where}: I cannot read the line "${line}"`);
   }
   return { about, body };
